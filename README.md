@@ -156,7 +156,7 @@ MONNIFY_CONTRACT_CODE=your_contract_code
 ## 📬 Contact
 
 **Author:** Onyeka Benedict Omewu (IceBerg)
-**Email:** [your.email@example.com](mailto:benedictchrstn@gmail.com)
+**Email:** [benedictchrstn@gmail.com](mailto:benedictchrstn@gmail.com)
 **GitHub:** [Errix Originals](https://github.com/BenChris090/Errix)
 
 ---
