@@ -11,7 +11,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
 from pathlib import Path
-
+import os
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -20,10 +20,10 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-50zv31xn@i8bpvcox24=(qxvxqw)w=uhoqx6qi9uoam!jvox9i'
-MONNIFY_API_KEY = 'MK_PROD_LATEYXZ8K7'
-MONNIFY_SECRET_KEY = 'JC6Y95VW0BYDP5BJ5ETDQYQPELV2UKX2'
-MONNIFY_CONTRACT_CODE = '070181505626'
+SECRET_KEY = os.environ.get('SECRET_KEY')
+MONNIFY_API_KEY = os.environ.get('MONNIFY_API_KEY')
+MONNIFY_SECRET_KEY = os.environ.get('MONNIFY_SECRET_KEY')
+MONNIFY_CONTRACT_CODE = os.environ.get('MONNIFY_CONTRACT_CODE')
 MONNIFY_REDIRECT_URL = "http://127.0.0.1:8000/payment/monnify/callback/"
 
 
