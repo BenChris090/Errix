@@ -1,0 +1,456 @@
+{% extends 'ecommerce_admin/base.html' %}
+{% load static %}
+{% block title %}Expense Management{% endblock %}
+{% block page_title %}Expense Management{% endblock %}
+{% block content %}
+<div class="expenses-container">
+    <!-- Header Section -->
+    <div class="page-header">
+        <div class="header-content">
+            <h2>💰 Expense Management</h2>
+            <p>Track and manage all business expenses, costs, and financial outflows</p>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-primary" onclick="openCreateModal()">
+                <i class="fas fa-plus"></i> Add Expense
+            </button>
+            <button class="btn btn-secondary" onclick="exportExpenses()">
+                <i class="fas fa-download"></i> Export
+            </button>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-money-bill-wave"></i>
+            </div>
+            <div class="stat-content">
+                <h3>Total Expenses</h3>
+                <p class="stat-value">${{ total_expenses|default:"0.00" }}</p>
+                <span class="stat-period">This Month</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-chart-line"></i>
+            </div>
+            <div class="stat-content">
+                <h3>Avg. Daily</h3>
+                <p class="stat-value">${{ avg_daily|default:"0.00" }}</p>
+                <span class="stat-period">Last 30 Days</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-tags"></i>
+            </div>
+            <div class="stat-content">
+                <h3>Categories</h3>
+                <p class="stat-value">{{ categories_count|default:"0" }}</p>
+                <span class="stat-period">Active</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-calendar-alt"></i>
+            </div>
+            <div class="stat-content">
+                <h3>This Week</h3>
+                <p class="stat-value">${{ weekly_expenses|default:"0.00" }}</p>
+                <span class="stat-period">Current Week</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters Section -->
+    <div class="filters-section">
+        <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" id="expenseSearch" placeholder="Search expenses..." onkeyup="filterExpenses()">
+        </div>
+        <div class="filter-controls">
+            <select id="categoryFilter" onchange="filterExpenses()">
+                <option value="">All Categories</option>
+                {% for category in categories %}
+                <option value="{{ category.name }}">{{ category.name }}</option>
+                {% endfor %}
+            </select>
+            <select id="statusFilter" onchange="filterExpenses()">
+                <option value="">All Status</option>
+                <option value="pending">Pending</option>
+                <option value="approved">Approved</option>
+                <option value="rejected">Rejected</option>
+            </select>
+            <input type="date" id="dateFilter" onchange="filterExpenses()">
+        </div>
+    </div>
+
+    <!-- Expenses Table -->
+    <div class="table-container">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Expense ID</th>
+                    <th>Description</th>
+                    <th>Category</th>
+                    <th>Amount</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="expensesTableBody">
+                {% for expense in expenses %}
+                <tr data-category="{{ expense.category.name }}" data-status="{{ expense.status }}" data-date="{{ expense.expense_date|date:'Y-m-d' }}">
+                    <td>
+                        <span class="expense-id">#{{ expense.id }}</span>
+                    </td>
+                    <td>
+                        <div class="expense-description">
+                            <strong>{{ expense.description }}</strong>
+                            {% if expense.notes %}
+                            <small>{{ expense.notes|truncatechars:50 }}</small>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td>
+                        <span class="category-badge">{{ expense.category.name }}</span>
+                    </td>
+                    <td>
+                        <div class="amount-info">
+                            <span class="amount">${{ expense.amount }}</span>
+                            {% if expense.tax_amount %}
+                            <small>+${{ expense.tax_amount }} tax</small>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td>
+                        <div class="date-info">
+                            <span class="date">{{ expense.expense_date|date:"M d, Y" }}</span>
+                            <small>{{ expense.expense_date|date:"D" }}</small>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="status-badge status-{{ expense.status }}">
+                            {{ expense.status|title }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-sm btn-info" onclick="viewExpense({{ expense.id }})">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn btn-sm btn-warning" onclick="editExpense({{ expense.id }})">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteExpense({{ expense.id }})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="empty-state">
+                        <div class="empty-content">
+                            <i class="fas fa-receipt"></i>
+                            <h3>No Expenses Found</h3>
+                            <p>Start tracking your business expenses by adding the first one.</p>
+                            <button class="btn btn-primary" onclick="openCreateModal()">
+                                <i class="fas fa-plus"></i> Add First Expense
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Create/Edit Expense Modal -->
+<div id="expenseModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="modalTitle">Add New Expense</h3>
+            <span class="close" onclick="closeExpenseModal()">&times;</span>
+        </div>
+        <form id="expenseForm" onsubmit="submitExpense(event)">
+            <div class="modal-body">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="expenseDescription">Description *</label>
+                        <input type="text" id="expenseDescription" name="description" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="expenseCategory">Category *</label>
+                        <select id="expenseCategory" name="category" required>
+                            <option value="">Select Category</option>
+                            {% for category in categories %}
+                            <option value="{{ category.id }}">{{ category.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="expenseAmount">Amount *</label>
+                        <input type="number" id="expenseAmount" name="amount" step="0.01" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="expenseDate">Expense Date *</label>
+                        <input type="date" id="expenseDate" name="expense_date" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="expenseTax">Tax Amount</label>
+                        <input type="number" id="expenseTax" name="tax_amount" step="0.01" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="expenseStatus">Status</label>
+                        <select id="expenseStatus" name="status">
+                            <option value="pending">Pending</option>
+                            <option value="approved">Approved</option>
+                            <option value="rejected">Rejected</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="expenseNotes">Notes</label>
+                    <textarea id="expenseNotes" name="notes" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="expenseReceipt">Receipt/Invoice</label>
+                    <input type="file" id="expenseReceipt" name="receipt" accept="image/*,.pdf">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeExpenseModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary">
+                    <span id="submitText">Add Expense</span>
+                    <span id="loadingText" style="display: none;">
+                        <i class="fas fa-spinner fa-spin"></i> Saving...
+                    </span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- View Expense Modal -->
+<div id="viewExpenseModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Expense Details</h3>
+            <span class="close" onclick="closeViewModal()">&times;</span>
+        </div>
+        <div class="modal-body" id="expenseDetails">
+            <!-- Expense details will be populated here -->
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeViewModal()">Close</button>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentExpenseId = null;
+
+function openCreateModal() {
+    document.getElementById('modalTitle').textContent = 'Add New Expense';
+    document.getElementById('expenseForm').reset();
+    document.getElementById('submitText').textContent = 'Add Expense';
+    currentExpenseId = null;
+    document.getElementById('expenseModal').style.display = 'block';
+}
+
+function editExpense(expenseId) {
+    // Fetch expense data and populate form
+    fetch(`/custom-admin/expenses/${expenseId}/`)
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('modalTitle').textContent = 'Edit Expense';
+            document.getElementById('expenseDescription').value = data.description;
+            document.getElementById('expenseCategory').value = data.category;
+            document.getElementById('expenseAmount').value = data.amount;
+            document.getElementById('expenseDate').value = data.expense_date;
+            document.getElementById('expenseTax').value = data.tax_amount || '';
+            document.getElementById('expenseStatus').value = data.status;
+            document.getElementById('expenseNotes').value = data.notes || '';
+            document.getElementById('submitText').textContent = 'Update Expense';
+            currentExpenseId = expenseId;
+            document.getElementById('expenseModal').style.display = 'block';
+        });
+}
+
+function viewExpense(expenseId) {
+    fetch(`/custom-admin/expenses/${expenseId}/`)
+        .then(response => response.json())
+        .then(data => {
+            const details = document.getElementById('expenseDetails');
+            details.innerHTML = `
+                <div class="expense-details">
+                    <div class="detail-section">
+                        <h4>Basic Information</h4>
+                        <div class="detail-grid">
+                            <div class="detail-item">
+                                <span class="detail-label">Description:</span>
+                                <span class="detail-value">${data.description}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Category:</span>
+                                <span class="detail-value">${data.category_name}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Amount:</span>
+                                <span class="detail-value">$${data.amount}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Tax Amount:</span>
+                                <span class="detail-value">${data.tax_amount ? '$' + data.tax_amount : 'N/A'}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="detail-section">
+                        <h4>Timing & Status</h4>
+                        <div class="detail-grid">
+                            <div class="detail-item">
+                                <span class="detail-label">Expense Date:</span>
+                                <span class="detail-value">${new Date(data.expense_date).toLocaleDateString()}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Status:</span>
+                                <span class="detail-value">
+                                    <span class="status-badge status-${data.status}">${data.status}</span>
+                                </span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Created:</span>
+                                <span class="detail-value">${new Date(data.created_at).toLocaleDateString()}</span>
+                            </div>
+                        </div>
+                    </div>
+                    ${data.notes ? `
+                    <div class="detail-section">
+                        <h4>Notes</h4>
+                        <p>${data.notes}</p>
+                    </div>
+                    ` : ''}
+                </div>
+            `;
+            document.getElementById('viewExpenseModal').style.display = 'block';
+        });
+}
+
+function submitExpense(event) {
+    event.preventDefault();
+    
+    const submitText = document.getElementById('submitText');
+    const loadingText = document.getElementById('loadingText');
+    submitText.style.display = 'none';
+    loadingText.style.display = 'inline';
+    
+    const formData = new FormData(document.getElementById('expenseForm'));
+    
+    const url = currentExpenseId 
+        ? `/custom-admin/expenses/${currentExpenseId}/update/`
+        : '/custom-admin/expenses/create/';
+    
+    fetch(url, {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            closeExpenseModal();
+            location.reload();
+        } else {
+            alert('Error: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred while saving the expense.');
+    })
+    .finally(() => {
+        submitText.style.display = 'inline';
+        loadingText.style.display = 'none';
+    });
+}
+
+function deleteExpense(expenseId) {
+    if (confirm('Are you sure you want to delete this expense?')) {
+        fetch(`/custom-admin/expenses/${expenseId}/delete/`, {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Error: ' + data.message);
+            }
+        });
+    }
+}
+
+function closeExpenseModal() {
+    document.getElementById('expenseModal').style.display = 'none';
+}
+
+function closeViewModal() {
+    document.getElementById('viewExpenseModal').style.display = 'none';
+}
+
+function filterExpenses() {
+    const searchTerm = document.getElementById('expenseSearch').value.toLowerCase();
+    const categoryFilter = document.getElementById('categoryFilter').value;
+    const statusFilter = document.getElementById('statusFilter').value;
+    const dateFilter = document.getElementById('dateFilter').value;
+    
+    const rows = document.querySelectorAll('#expensesTableBody tr');
+    
+    rows.forEach(row => {
+        if (row.classList.contains('empty-state')) return;
+        
+        const description = row.querySelector('.expense-description strong').textContent.toLowerCase();
+        const category = row.dataset.category;
+        const status = row.dataset.status;
+        const date = row.dataset.date;
+        
+        const matchesSearch = description.includes(searchTerm);
+        const matchesCategory = !categoryFilter || category === categoryFilter;
+        const matchesStatus = !statusFilter || status === statusFilter;
+        const matchesDate = !dateFilter || date === dateFilter;
+        
+        if (matchesSearch && matchesCategory && matchesStatus && matchesDate) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+}
+
+function exportExpenses() {
+    // Implementation for exporting expenses data
+    alert('Export functionality will be implemented here');
+}
+
+// Close modal when clicking outside
+window.onclick = function(event) {
+    const expenseModal = document.getElementById('expenseModal');
+    const viewModal = document.getElementById('viewExpenseModal');
+    if (event.target === expenseModal) {
+        closeExpenseModal();
+    }
+    if (event.target === viewModal) {
+        closeViewModal();
+    }
+}
+</script>
+{% endblock %}
+

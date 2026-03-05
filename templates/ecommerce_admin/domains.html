@@ -1,0 +1,998 @@
+{% extends 'ecommerce_admin/base.html' %}
+{% load static %}
+{% block title %}Domains Management{% endblock %}
+{% block page_title %}Domains Management{% endblock %}
+{% block content %}
+<div class="domains-container">
+    <!-- Header Section -->
+    <div class="page-header">
+        <div class="header-content">
+            <h2>🌐 Domains Management</h2>
+            <p>Manage domain names, DNS settings, and website configurations</p>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-primary" onclick="openAddModal()">
+                <i class="fas fa-plus"></i> Add Domain
+            </button>
+            <button class="btn btn-secondary" onclick="refreshAllDomains()">
+                <i class="fas fa-sync-alt"></i> Refresh All
+            </button>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-globe"></i>
+            </div>
+            <div class="stat-content">
+                <h3>8</h3>
+                <p>Total Domains</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="stat-content">
+                <h3>6</h3>
+                <p>Active</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div class="stat-content">
+                <h3>1</h3>
+                <p>Pending</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div class="stat-content">
+                <h3>1</h3>
+                <p>Expired</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search and Filter -->
+    <div class="search-filter-section">
+        <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" placeholder="Search domains..." onkeyup="filterDomains()">
+        </div>
+        <div class="filter-options">
+            <select id="statusFilter" onchange="filterDomains()">
+                <option value="">All Status</option>
+                <option value="active">Active</option>
+                <option value="pending">Pending</option>
+                <option value="expired">Expired</option>
+                <option value="suspended">Suspended</option>
+            </select>
+            <select id="typeFilter" onchange="filterDomains()">
+                <option value="">All Types</option>
+                <option value="primary">Primary</option>
+                <option value="secondary">Secondary</option>
+                <option value="redirect">Redirect</option>
+                <option value="landing">Landing</option>
+            </select>
+            <select id="providerFilter" onchange="filterDomains()">
+                <option value="">All Providers</option>
+                <option value="GoDaddy">GoDaddy</option>
+                <option value="Namecheap">Namecheap</option>
+                <option value="Google Domains">Google Domains</option>
+                <option value="Cloudflare">Cloudflare</option>
+                <option value="Other">Other</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Domains Grid -->
+    <div class="domains-grid" id="domainsGrid">
+        <!-- Domain cards will be rendered here -->
+    </div>
+
+    <!-- Add/Edit Modal -->
+    <div id="domainModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Add Domain</h3>
+                <span class="close" onclick="closeModal()">&times;</span>
+            </div>
+            <form id="domainForm" onsubmit="saveDomain(event)">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="domain_name">Domain Name</label>
+                        <input type="text" id="domain_name" name="domain_name" required class="form-control" placeholder="example.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="domain_type">Domain Type</label>
+                        <select id="domain_type" name="domain_type" required class="form-control">
+                            <option value="">Select Type</option>
+                            <option value="primary">Primary</option>
+                            <option value="secondary">Secondary</option>
+                            <option value="redirect">Redirect</option>
+                            <option value="landing">Landing</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="domain_provider">Domain Provider</label>
+                        <select id="domain_provider" name="domain_provider" required class="form-control">
+                            <option value="">Select Provider</option>
+                            <option value="GoDaddy">GoDaddy</option>
+                            <option value="Namecheap">Namecheap</option>
+                            <option value="Google Domains">Google Domains</option>
+                            <option value="Cloudflare">Cloudflare</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="registration_date">Registration Date</label>
+                        <input type="date" id="registration_date" name="registration_date" required class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="expiry_date">Expiry Date</label>
+                        <input type="date" id="expiry_date" name="expiry_date" required class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="domain_status">Status</label>
+                        <select id="domain_status" name="domain_status" required class="form-control">
+                            <option value="active">Active</option>
+                            <option value="pending">Pending</option>
+                            <option value="expired">Expired</option>
+                            <option value="suspended">Suspended</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="nameservers">Nameservers</label>
+                        <textarea id="nameservers" name="nameservers" class="form-control" rows="3" placeholder="ns1.example.com&#10;ns2.example.com"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="dns_records">DNS Records</label>
+                        <textarea id="dns_records" name="dns_records" class="form-control" rows="4" placeholder="A @ 192.168.1.1&#10;CNAME www @&#10;MX @ mail.example.com 10"></textarea>
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="description">Description</label>
+                        <textarea id="description" name="description" class="form-control" rows="3" placeholder="Optional description or notes about this domain"></textarea>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Domain</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- View Modal -->
+    <div id="viewModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Domain Details</h3>
+                <span class="close" onclick="closeViewModal()">&times;</span>
+            </div>
+            <div id="domainDetails" class="modal-body">
+                <!-- Domain details will be rendered here -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="editCurrentDomain()">
+                    <i class="fas fa-edit"></i> Edit
+                </button>
+                <button class="btn btn-secondary" onclick="closeViewModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- DNS Settings Modal -->
+    <div id="dnsModal" class="modal">
+        <div class="modal-content large-modal">
+            <div class="modal-header">
+                <h3>DNS Settings</h3>
+                <span class="close" onclick="closeDnsModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="dns-settings">
+                    <div class="dns-section">
+                        <h4><i class="fas fa-server"></i> Nameservers</h4>
+                        <div class="nameserver-list" id="nameserverList">
+                            <!-- Nameservers will be rendered here -->
+                        </div>
+                        <button class="btn btn-outline" onclick="addNameserver()">
+                            <i class="fas fa-plus"></i> Add Nameserver
+                        </button>
+                    </div>
+                    
+                    <div class="dns-section">
+                        <h4><i class="fas fa-list"></i> DNS Records</h4>
+                        <div class="dns-records-table">
+                            <div class="table-header">
+                                <div>Type</div>
+                                <div>Name</div>
+                                <div>Value</div>
+                                <div>TTL</div>
+                                <div>Actions</div>
+                            </div>
+                            <div class="table-body" id="dnsRecordsBody">
+                                <!-- DNS records will be rendered here -->
+                            </div>
+                        </div>
+                        <button class="btn btn-outline" onclick="addDnsRecord()">
+                            <i class="fas fa-plus"></i> Add DNS Record
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="saveDnsSettings()">Save DNS Settings</button>
+                <button class="btn btn-secondary" onclick="closeDnsModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Confirm Deletion</h3>
+                <span class="close" onclick="closeDeleteModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete this domain? This action cannot be undone.</p>
+                <p><strong>Warning:</strong> Deleting a domain will remove all associated DNS records and configurations.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeDeleteModal()">Cancel</button>
+                <button class="btn btn-danger" onclick="confirmDelete()">Delete Domain</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentDomainId = null;
+let domains = [
+    {
+        id: 1,
+        name: "errixoriginals.com",
+        type: "primary",
+        provider: "GoDaddy",
+        status: "active",
+        registrationDate: "2023-01-15",
+        expiryDate: "2025-01-15",
+        nameservers: ["ns1.godaddy.com", "ns2.godaddy.com"],
+        dnsRecords: [
+            { type: "A", name: "@", value: "192.168.1.100", ttl: 3600 },
+            { type: "CNAME", name: "www", value: "@", ttl: 3600 },
+            { type: "MX", name: "@", value: "mail.errixoriginals.com", ttl: 3600, priority: 10 }
+        ],
+        description: "Main business website domain",
+        sslStatus: "active",
+        lastChecked: "2024-01-15T10:30:00Z",
+        createdAt: "2023-01-15T09:00:00Z"
+    },
+    {
+        id: 2,
+        name: "shop.errixoriginals.com",
+        type: "secondary",
+        provider: "Cloudflare",
+        status: "active",
+        registrationDate: "2023-02-01",
+        expiryDate: "2025-02-01",
+        nameservers: ["ns1.cloudflare.com", "ns2.cloudflare.com"],
+        dnsRecords: [
+            { type: "A", name: "@", value: "192.168.1.101", ttl: 3600 },
+            { type: "CNAME", name: "www", value: "@", ttl: 3600 }
+        ],
+        description: "E-commerce subdomain for online store",
+        sslStatus: "active",
+        lastChecked: "2024-01-15T10:30:00Z",
+        createdAt: "2023-02-01T11:00:00Z"
+    },
+    {
+        id: 3,
+        name: "errixoriginals.net",
+        type: "redirect",
+        provider: "Namecheap",
+        status: "active",
+        registrationDate: "2023-03-01",
+        expiryDate: "2025-03-01",
+        nameservers: ["ns1.namecheap.com", "ns2.namecheap.com"],
+        dnsRecords: [
+            { type: "CNAME", name: "@", value: "errixoriginals.com", ttl: 3600 }
+        ],
+        description: "Redirect domain to main site",
+        sslStatus: "active",
+        lastChecked: "2024-01-15T10:30:00Z",
+        createdAt: "2023-03-01T14:00:00Z"
+    },
+    {
+        id: 4,
+        name: "errixoriginals.org",
+        type: "landing",
+        provider: "Google Domains",
+        status: "pending",
+        registrationDate: "2024-01-01",
+        expiryDate: "2026-01-01",
+        nameservers: ["ns1.google.com", "ns2.google.com"],
+        dnsRecords: [],
+        description: "Organization domain for non-profit initiatives",
+        sslStatus: "pending",
+        lastChecked: "2024-01-15T10:30:00Z",
+        createdAt: "2024-01-01T10:00:00Z"
+    },
+    {
+        id: 5,
+        name: "errixoriginals.co.uk",
+        type: "secondary",
+        provider: "GoDaddy",
+        status: "expired",
+        registrationDate: "2022-06-01",
+        expiryDate: "2023-06-01",
+        nameservers: ["ns1.godaddy.com", "ns2.godaddy.com"],
+        dnsRecords: [
+            { type: "A", name: "@", value: "192.168.1.102", ttl: 3600 }
+        ],
+        description: "UK market domain",
+        sslStatus: "expired",
+        lastChecked: "2024-01-15T10:30:00Z",
+        createdAt: "2022-06-01T12:00:00Z"
+    }
+];
+
+// Initialize page
+document.addEventListener('DOMContentLoaded', function() {
+    renderDomains();
+});
+
+function renderDomains() {
+    const grid = document.getElementById('domainsGrid');
+    grid.innerHTML = '';
+    
+    domains.forEach(domain => {
+        const card = document.createElement('div');
+        card.className = 'domain-card';
+        card.innerHTML = `
+            <div class="card-header">
+                <div class="domain-info">
+                    <h4>${domain.name}</h4>
+                    <p class="domain-type">${domain.type} domain</p>
+                </div>
+                <div class="domain-status">
+                    <span class="badge badge-${domain.status}">${domain.status}</span>
+                    <span class="ssl-status ${domain.sslStatus}">
+                        <i class="fas fa-${domain.sslStatus === 'active' ? 'lock' : domain.sslStatus === 'pending' ? 'clock' : 'unlock'}"></i>
+                    </span>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="domain-details">
+                    <div class="detail-row">
+                        <span class="label">Provider:</span>
+                        <span class="value">${domain.provider}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="label">Registration:</span>
+                        <span class="value">${formatDate(domain.registrationDate)}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="label">Expiry:</span>
+                        <span class="value ${isExpiringSoon(domain.expiryDate) ? 'expiring-soon' : ''}">${formatDate(domain.expiryDate)}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="label">Nameservers:</span>
+                        <span class="value">${domain.nameservers.length}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="label">DNS Records:</span>
+                        <span class="value">${domain.dnsRecords.length}</span>
+                    </div>
+                </div>
+                ${domain.description ? `<div class="domain-description"><p>${domain.description}</p></div>` : ''}
+            </div>
+            <div class="card-footer">
+                <div class="last-checked">
+                    <small>Last checked: ${formatDate(domain.lastChecked)}</small>
+                </div>
+                <div class="card-actions">
+                    <button class="btn btn-sm btn-outline" onclick="viewDomain(${domain.id})">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                    <button class="btn btn-sm btn-outline" onclick="editDomain(${domain.id})">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="btn btn-sm btn-outline" onclick="openDnsSettings(${domain.id})">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                    <button class="btn btn-sm btn-outline" onclick="toggleDomainStatus(${domain.id})">
+                        <i class="fas fa-${domain.status === 'active' ? 'pause' : 'play'}"></i>
+                    </button>
+                    <button class="btn btn-sm btn-danger" onclick="deleteDomain(${domain.id})">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+        `;
+        grid.appendChild(card);
+    });
+}
+
+function filterDomains() {
+    const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+    const statusFilter = document.getElementById('statusFilter').value;
+    const typeFilter = document.getElementById('typeFilter').value;
+    const providerFilter = document.getElementById('providerFilter').value;
+    
+    const filteredDomains = domains.filter(domain => {
+        const matchesSearch = domain.name.toLowerCase().includes(searchTerm) || 
+                              domain.description.toLowerCase().includes(searchTerm);
+        const matchesStatus = !statusFilter || domain.status === statusFilter;
+        const matchesType = !typeFilter || domain.type === typeFilter;
+        const matchesProvider = !providerFilter || domain.provider === providerFilter;
+        
+        return matchesSearch && matchesStatus && matchesType && matchesProvider;
+    });
+    
+    renderFilteredDomains(filteredDomains);
+}
+
+function renderFilteredDomains(filteredDomains) {
+    const grid = document.getElementById('domainsGrid');
+    grid.innerHTML = '';
+    
+    if (filteredDomains.length === 0) {
+        grid.innerHTML = `
+            <div class="no-results">
+                <i class="fas fa-search"></i>
+                <p>No domains found matching your criteria</p>
+            </div>
+        `;
+        return;
+    }
+    
+    filteredDomains.forEach(domain => {
+        const card = document.createElement('div');
+        card.className = 'domain-card';
+        card.innerHTML = `
+            <div class="card-header">
+                <div class="domain-info">
+                    <h4>${domain.name}</h4>
+                    <p class="domain-type">${domain.type} domain</p>
+                </div>
+                <div class="domain-status">
+                    <span class="badge badge-${domain.status}">${domain.status}</span>
+                    <span class="ssl-status ${domain.sslStatus}">
+                        <i class="fas fa-${domain.sslStatus === 'active' ? 'lock' : domain.sslStatus === 'pending' ? 'clock' : 'unlock'}"></i>
+                    </span>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="domain-details">
+                    <div class="detail-row">
+                        <span class="label">Provider:</span>
+                        <span class="value">${domain.provider}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="label">Registration:</span>
+                        <span class="value">${formatDate(domain.registrationDate)}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="label">Expiry:</span>
+                        <span class="value ${isExpiringSoon(domain.expiryDate) ? 'expiring-soon' : ''}">${formatDate(domain.expiryDate)}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="label">Nameservers:</span>
+                        <span class="value">${domain.nameservers.length}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="label">DNS Records:</span>
+                        <span class="value">${domain.dnsRecords.length}</span>
+                    </div>
+                </div>
+                ${domain.description ? `<div class="domain-description"><p>${domain.description}</p></div>` : ''}
+            </div>
+            <div class="card-footer">
+                <div class="last-checked">
+                    <small>Last checked: ${formatDate(domain.lastChecked)}</small>
+                </div>
+                <div class="card-actions">
+                    <button class="btn btn-sm btn-outline" onclick="viewDomain(${domain.id})">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                    <button class="btn btn-sm btn-outline" onclick="editDomain(${domain.id})">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="btn btn-sm btn-outline" onclick="openDnsSettings(${domain.id})">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                    <button class="btn btn-sm btn-outline" onclick="toggleDomainStatus(${domain.id})">
+                        <i class="fas fa-${domain.status === 'active' ? 'pause' : 'play'}"></i>
+                    </button>
+                    <button class="btn btn-sm btn-danger" onclick="deleteDomain(${domain.id})">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+        `;
+        grid.appendChild(card);
+    });
+}
+
+function openAddModal() {
+    document.getElementById('modalTitle').textContent = 'Add Domain';
+    document.getElementById('domainForm').reset();
+    currentDomainId = null;
+    document.getElementById('domainModal').style.display = 'block';
+}
+
+function editDomain(id) {
+    const domain = domains.find(d => d.id === id);
+    if (!domain) return;
+    
+    currentDomainId = id;
+    document.getElementById('modalTitle').textContent = 'Edit Domain';
+    
+    // Populate form fields
+    document.getElementById('domain_name').value = domain.name;
+    document.getElementById('domain_type').value = domain.type;
+    document.getElementById('domain_provider').value = domain.provider;
+    document.getElementById('registration_date').value = domain.registrationDate;
+    document.getElementById('expiry_date').value = domain.expiryDate;
+    document.getElementById('domain_status').value = domain.status;
+    document.getElementById('nameservers').value = domain.nameservers.join('\n');
+    document.getElementById('dns_records').value = domain.dnsRecords.map(record => 
+        `${record.type} ${record.name} ${record.value} ${record.ttl}${record.priority ? ' ' + record.priority : ''}`
+    ).join('\n');
+    document.getElementById('description').value = domain.description || '';
+    
+    document.getElementById('domainModal').style.display = 'block';
+}
+
+function saveDomain(event) {
+    event.preventDefault();
+    
+    const form = document.getElementById('domainForm');
+    const formData = new FormData(form);
+    
+    const domainData = {
+        name: formData.get('domain_name'),
+        type: formData.get('domain_type'),
+        provider: formData.get('domain_provider'),
+        status: formData.get('domain_status'),
+        registrationDate: formData.get('registration_date'),
+        expiryDate: formData.get('expiry_date'),
+        nameservers: formData.get('nameservers').split('\n').filter(ns => ns.trim()),
+        dnsRecords: parseDnsRecords(formData.get('dns_records')),
+        description: formData.get('description') || null,
+        sslStatus: 'pending',
+        lastChecked: new Date().toISOString(),
+        createdAt: new Date().toISOString()
+    };
+    
+    if (currentDomainId) {
+        // Edit existing domain
+        const index = domains.findIndex(d => d.id === currentDomainId);
+        if (index !== -1) {
+            domainData.id = currentDomainId;
+            domainData.createdAt = domains[index].createdAt;
+            domains[index] = domainData;
+        }
+    } else {
+        // Add new domain
+        domainData.id = Math.max(...domains.map(d => d.id)) + 1;
+        domains.push(domainData);
+    }
+    
+    renderDomains();
+    closeModal();
+    
+    // Show success message
+    showNotification('Domain saved successfully!', 'success');
+}
+
+function parseDnsRecords(dnsText) {
+    if (!dnsText.trim()) return [];
+    
+    return dnsText.split('\n').filter(line => line.trim()).map(line => {
+        const parts = line.trim().split(/\s+/);
+        if (parts.length < 4) return null;
+        
+        const record = {
+            type: parts[0],
+            name: parts[1],
+            value: parts[2],
+            ttl: parseInt(parts[3]) || 3600
+        };
+        
+        if (parts[4] && (parts[0] === 'MX' || parts[0] === 'SRV')) {
+            record.priority = parseInt(parts[4]);
+        }
+        
+        return record;
+    }).filter(record => record !== null);
+}
+
+function viewDomain(id) {
+    const domain = domains.find(d => d.id === id);
+    if (!domain) return;
+    
+    document.getElementById('domainDetails').innerHTML = `
+        <div class="domain-detail-view">
+            <div class="detail-section">
+                <h4>Domain Information</h4>
+                <div class="detail-grid">
+                    <div class="detail-item">
+                        <label>Domain Name:</label>
+                        <span>${domain.name}</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Type:</label>
+                        <span>${domain.type}</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Provider:</label>
+                        <span>${domain.provider}</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Status:</label>
+                        <span class="badge badge-${domain.status}">${domain.status}</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>SSL Status:</label>
+                        <span class="ssl-status ${domain.sslStatus}">${domain.sslStatus}</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="detail-section">
+                <h4>Registration Details</h4>
+                <div class="detail-grid">
+                    <div class="detail-item">
+                        <label>Registration Date:</label>
+                        <span>${formatDate(domain.registrationDate)}</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Expiry Date:</label>
+                        <span class="${isExpiringSoon(domain.expiryDate) ? 'expiring-soon' : ''}">${formatDate(domain.expiryDate)}</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Days Until Expiry:</label>
+                        <span>${getDaysUntilExpiry(domain.expiryDate)}</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="detail-section">
+                <h4>Nameservers (${domain.nameservers.length})</h4>
+                <div class="nameserver-list">
+                    ${domain.nameservers.map(ns => `<div class="nameserver-item">${ns}</div>`).join('')}
+                </div>
+            </div>
+            
+            <div class="detail-section">
+                <h4>DNS Records (${domain.dnsRecords.length})</h4>
+                <div class="dns-records-preview">
+                    ${domain.dnsRecords.map(record => `
+                        <div class="dns-record-item">
+                            <span class="record-type">${record.type}</span>
+                            <span class="record-name">${record.name}</span>
+                            <span class="record-value">${record.value}</span>
+                            <span class="record-ttl">${record.ttl}s</span>
+                            ${record.priority ? `<span class="record-priority">Priority: ${record.priority}</span>` : ''}
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+            
+            ${domain.description ? `
+            <div class="detail-section">
+                <h4>Description</h4>
+                <div class="description-content">
+                    <p>${domain.description}</p>
+                </div>
+            </div>
+            ` : ''}
+            
+            <div class="detail-section">
+                <h4>Timestamps</h4>
+                <div class="detail-grid">
+                    <div class="detail-item">
+                        <label>Created:</label>
+                        <span>${formatDate(domain.createdAt)}</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Last Checked:</label>
+                        <span>${formatDate(domain.lastChecked)}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    currentDomainId = id;
+    document.getElementById('viewModal').style.display = 'block';
+}
+
+function openDnsSettings(id) {
+    const domain = domains.find(d => d.id === id);
+    if (!domain) return;
+    
+    currentDomainId = id;
+    
+    // Render nameservers
+    const nameserverList = document.getElementById('nameserverList');
+    nameserverList.innerHTML = '';
+    domain.nameservers.forEach((ns, index) => {
+        const nsItem = document.createElement('div');
+        nsItem.className = 'nameserver-item';
+        nsItem.innerHTML = `
+            <input type="text" value="${ns}" class="nameserver-input" data-index="${index}">
+            <button type="button" class="btn btn-sm btn-danger" onclick="removeNameserver(${index})">
+                <i class="fas fa-trash"></i>
+            </button>
+        `;
+        nameserverList.appendChild(nsItem);
+    });
+    
+    // Render DNS records
+    const dnsRecordsBody = document.getElementById('dnsRecordsBody');
+    dnsRecordsBody.innerHTML = '';
+    domain.dnsRecords.forEach((record, index) => {
+        const recordRow = document.createElement('div');
+        recordRow.className = 'table-row';
+        recordRow.innerHTML = `
+            <div class="table-cell">
+                <select class="record-type-select" data-index="${index}">
+                    <option value="A" ${record.type === 'A' ? 'selected' : ''}>A</option>
+                    <option value="AAAA" ${record.type === 'AAAA' ? 'selected' : ''}>AAAA</option>
+                    <option value="CNAME" ${record.type === 'CNAME' ? 'selected' : ''}>CNAME</option>
+                    <option value="MX" ${record.type === 'MX' ? 'selected' : ''}>MX</option>
+                    <option value="TXT" ${record.type === 'TXT' ? 'selected' : ''}>TXT</option>
+                    <option value="NS" ${record.type === 'NS' ? 'selected' : ''}>NS</option>
+                </select>
+            </div>
+            <div class="table-cell">
+                <input type="text" value="${record.name}" class="record-name-input" data-index="${index}">
+            </div>
+            <div class="table-cell">
+                <input type="text" value="${record.value}" class="record-value-input" data-index="${index}">
+            </div>
+            <div class="table-cell">
+                <input type="number" value="${record.ttl}" class="record-ttl-input" data-index="${index}" min="60" max="86400">
+            </div>
+            <div class="table-cell">
+                <button type="button" class="btn btn-sm btn-danger" onclick="removeDnsRecord(${index})">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </div>
+        `;
+        dnsRecordsBody.appendChild(recordRow);
+    });
+    
+    document.getElementById('dnsModal').style.display = 'block';
+}
+
+function addNameserver() {
+    const nameserverList = document.getElementById('nameserverList');
+    const nsItem = document.createElement('div');
+    nsItem.className = 'nameserver-item';
+    nsItem.innerHTML = `
+        <input type="text" placeholder="ns.example.com" class="nameserver-input" data-index="new">
+        <button type="button" class="btn btn-sm btn-danger" onclick="this.parentElement.remove()">
+            <i class="fas fa-trash"></i>
+        </button>
+    `;
+    nameserverList.appendChild(nsItem);
+}
+
+function removeNameserver(index) {
+    const nameserverList = document.getElementById('nameserverList');
+    const nsItems = nameserverList.querySelectorAll('.nameserver-item');
+    if (nsItems[index]) {
+        nsItems[index].remove();
+    }
+}
+
+function addDnsRecord() {
+    const dnsRecordsBody = document.getElementById('dnsRecordsBody');
+    const recordRow = document.createElement('div');
+    recordRow.className = 'table-row';
+    recordRow.innerHTML = `
+        <div class="table-cell">
+            <select class="record-type-select" data-index="new">
+                <option value="A">A</option>
+                <option value="AAAA">AAAA</option>
+                <option value="CNAME">CNAME</option>
+                <option value="MX">MX</option>
+                <option value="TXT">TXT</option>
+                <option value="NS">NS</option>
+            </select>
+        </div>
+        <div class="table-cell">
+            <input type="text" placeholder="@ or www" class="record-name-input" data-index="new">
+        </div>
+        <div class="table-cell">
+            <input type="text" placeholder="192.168.1.1 or example.com" class="record-value-input" data-index="new">
+        </div>
+        <div class="table-cell">
+            <input type="number" value="3600" class="record-ttl-input" data-index="new" min="60" max="86400">
+        </div>
+        <div class="table-cell">
+            <button type="button" class="btn btn-sm btn-danger" onclick="this.parentElement.remove()">
+                <i class="fas fa-trash"></i>
+            </button>
+        </div>
+    `;
+    dnsRecordsBody.appendChild(recordRow);
+}
+
+function removeDnsRecord(index) {
+    const dnsRecordsBody = document.getElementById('dnsRecordsBody');
+    const recordRows = dnsRecordsBody.querySelectorAll('.table-row');
+    if (recordRows[index]) {
+        recordRows[index].remove();
+    }
+}
+
+function saveDnsSettings() {
+    const domain = domains.find(d => d.id === currentDomainId);
+    if (!domain) return;
+    
+    // Collect nameservers
+    const nameserverInputs = document.querySelectorAll('.nameserver-input');
+    const nameservers = Array.from(nameserverInputs).map(input => input.value.trim()).filter(ns => ns);
+    
+    // Collect DNS records
+    const dnsRecords = [];
+    const recordRows = document.querySelectorAll('#dnsRecordsBody .table-row');
+    recordRows.forEach(row => {
+        const type = row.querySelector('.record-type-select').value;
+        const name = row.querySelector('.record-name-input').value.trim();
+        const value = row.querySelector('.record-value-input').value.trim();
+        const ttl = parseInt(row.querySelector('.record-ttl-input').value) || 3600;
+        
+        if (name && value) {
+            dnsRecords.push({ type, name, value, ttl });
+        }
+    });
+    
+    // Update domain
+    domain.nameservers = nameservers;
+    domain.dnsRecords = dnsRecords;
+    domain.lastChecked = new Date().toISOString();
+    
+    renderDomains();
+    closeDnsModal();
+    showNotification('DNS settings saved successfully!', 'success');
+}
+
+function toggleDomainStatus(id) {
+    const domain = domains.find(d => d.id === id);
+    if (!domain) return;
+    
+    if (domain.status === 'active') {
+        domain.status = 'suspended';
+    } else if (domain.status === 'suspended') {
+        domain.status = 'active';
+    }
+    
+    renderDomains();
+    showNotification(`Domain ${domain.status === 'active' ? 'activated' : 'suspended'} successfully!`, 'success');
+}
+
+function deleteDomain(id) {
+    currentDomainId = id;
+    document.getElementById('deleteModal').style.display = 'block';
+}
+
+function confirmDelete() {
+    if (currentDomainId) {
+        domains = domains.filter(d => d.id !== currentDomainId);
+        renderDomains();
+        closeDeleteModal();
+        showNotification('Domain deleted successfully!', 'success');
+    }
+}
+
+function refreshAllDomains() {
+    // Simulate refreshing all domains
+    domains.forEach(domain => {
+        domain.lastChecked = new Date().toISOString();
+        if (domain.status === 'active') {
+            domain.sslStatus = 'active';
+        }
+    });
+    
+    renderDomains();
+    showNotification('All domains refreshed successfully!', 'success');
+}
+
+function closeModal() {
+    document.getElementById('domainModal').style.display = 'none';
+}
+
+function closeViewModal() {
+    document.getElementById('viewModal').style.display = 'none';
+}
+
+function closeDnsModal() {
+    document.getElementById('dnsModal').style.display = 'none';
+}
+
+function closeDeleteModal() {
+    document.getElementById('deleteModal').style.display = 'none';
+}
+
+function editCurrentDomain() {
+    closeViewModal();
+    editDomain(currentDomainId);
+}
+
+function formatDate(dateString) {
+    if (!dateString) return 'N/A';
+    const date = new Date(dateString);
+    return date.toLocaleDateString();
+}
+
+function isExpiringSoon(expiryDate) {
+    const daysUntilExpiry = getDaysUntilExpiry(expiryDate);
+    return daysUntilExpiry <= 30 && daysUntilExpiry > 0;
+}
+
+function getDaysUntilExpiry(expiryDate) {
+    const today = new Date();
+    const expiry = new Date(expiryDate);
+    const diffTime = expiry - today;
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    return diffDays;
+}
+
+function showNotification(message, type = 'info') {
+    // Create notification element
+    const notification = document.createElement('div');
+    notification.className = `notification notification-${type}`;
+    notification.innerHTML = `
+        <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+        <span>${message}</span>
+    `;
+    
+    // Add to page
+    document.body.appendChild(notification);
+    
+    // Show notification
+    setTimeout(() => notification.classList.add('show'), 100);
+    
+    // Hide and remove after 3 seconds
+    setTimeout(() => {
+        notification.classList.remove('show');
+        setTimeout(() => document.body.removeChild(notification), 300);
+    }, 3000);
+}
+
+// Close modals when clicking outside
+window.onclick = function(event) {
+    const domainModal = document.getElementById('domainModal');
+    const viewModal = document.getElementById('viewModal');
+    const dnsModal = document.getElementById('dnsModal');
+    const deleteModal = document.getElementById('deleteModal');
+    
+    if (event.target === domainModal) {
+        closeModal();
+    }
+    if (event.target === viewModal) {
+        closeViewModal();
+    }
+    if (event.target === dnsModal) {
+        closeDnsModal();
+    }
+    if (event.target === deleteModal) {
+        closeDeleteModal();
+    }
+}
+</script>
+{% endblock %}
+

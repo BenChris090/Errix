@@ -1,0 +1,157 @@
+{% extends 'ecommerce_admin/staff_base.html' %}
+{% load static %}
+
+{% block title %}Staff Products{% endblock %}
+{% block page_title %}Product Management{% endblock %}
+
+{% block content %}
+<div class="staff-products">
+    <!-- Search and Filters -->
+    <div class="search-section">
+        <div class="search-filters">
+            <div class="search-box">
+                <input type="text" id="searchInput" class="admin-form-control" placeholder="Search products...">
+            </div>
+            <div class="filter-controls">
+                <select id="categoryFilter" class="admin-form-control">
+                    <option value="">All Categories</option>
+                    {% for category in categories %}
+                    <option value="{{ category.id }}">{{ category.name }}</option>
+                    {% endfor %}
+                </select>
+                <select id="stockFilter" class="admin-form-control">
+                    <option value="">All Stock Levels</option>
+                    <option value="low">Low Stock</option>
+                    <option value="out">Out of Stock</option>
+                    <option value="normal">Normal Stock</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- Products Table -->
+    <div class="table-responsive">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Stock</th>
+                    <th>Price</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for product in products %}
+                <tr class="product-row" data-category="{{ product.category.id }}" data-stock="{{ product.stock_status }}">
+                    <td>
+                        <div class="product-info">
+                            <div class="product-image">
+                                {% if product.image %}
+                                    <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-thumb">
+                                {% else %}
+                                    <div class="no-image">No Image</div>
+                                {% endif %}
+                            </div>
+                            <div class="product-details">
+                                <h4>{{ product.name }}</h4>
+                                <p class="product-id">{{ product.id }}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td>{{ product.category.name|default:"Uncategorized" }}</td>
+                    <td>
+                        <span class="stock-level stock-{{ product.stock_status }}">
+                            {{ product.stock_quantity }}
+                        </span>
+                                                 {% if product.stock_quantity <= 10 %}
+                             <span class="low-stock-warning">⚠️ Low Stock</span>
+                         {% endif %}
+                    </td>
+                    <td>₦{{ product.price|floatformat:2 }}</td>
+                    <td>
+                        <span class="status-badge status-{{ product.status }}">
+                            {{ product.get_status_display }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                                                    <a href="#" class="btn btn-sm btn-primary" onclick="editProduct('{{ product.id }}')">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+                        <a href="#" class="btn btn-sm btn-outline" onclick="viewProduct('{{ product.id }}')">
+                            <i class="fas fa-eye"></i> View
+                        </a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="empty-state">
+                        <div class="empty-content">
+                            <i class="fas fa-box-open"></i>
+                            <h3>No Products Found</h3>
+                            <p>Start by adding your first product to the inventory.</p>
+                                                         <a href="#" class="btn btn-primary" onclick="addNewProduct()">
+                                 <i class="fas fa-plus"></i> Add Product
+                             </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions-section">
+        <h3>Quick Actions</h3>
+        <div class="action-buttons">
+            <a href="#" class="btn btn-primary" onclick="addNewProduct()">
+                <i class="fas fa-plus"></i> Add New Product
+            </a>
+            <a href="#" class="btn btn-secondary" onclick="bulkUpdate()">
+                <i class="fas fa-edit"></i> Bulk Stock Update
+            </a>
+            <a href="#" class="btn btn-outline" onclick="generateStockReport()">
+                <i class="fas fa-chart-bar"></i> Stock Report
+            </a>
+        </div>
+    </div>
+</div>
+
+
+
+<script>
+// Search and filter functionality
+document.getElementById('searchInput').addEventListener('input', filterProducts);
+document.getElementById('categoryFilter').addEventListener('change', filterProducts);
+document.getElementById('stockFilter').addEventListener('change', filterProducts);
+
+function filterProducts() {
+    const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+    const categoryFilter = document.getElementById('categoryFilter').value;
+    const stockFilter = document.getElementById('stockFilter').value;
+    
+    const rows = document.querySelectorAll('.product-row');
+    
+    rows.forEach(row => {
+        const productName = row.querySelector('.product-details h4').textContent.toLowerCase();
+        const productId = row.querySelector('.product-id').textContent.toLowerCase();
+        const category = row.dataset.category;
+        const stock = row.dataset.stock;
+        
+        const matchesSearch = productName.includes(searchTerm) || productId.includes(searchTerm);
+        const matchesCategory = !categoryFilter || category === categoryFilter;
+        const matchesStock = !stockFilter || stock === stockFilter;
+        
+        if (matchesSearch && matchesCategory && matchesStock) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+}
+</script>
+{% endblock %}

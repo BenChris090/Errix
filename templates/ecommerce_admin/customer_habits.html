@@ -1,0 +1,614 @@
+{% extends 'ecommerce_admin/base.html' %}
+{% load static %}
+
+{% block title %}Customer Habits Analytics - Errix Admin{% endblock %}
+
+{% block content %}
+<div class="customer-habits-container">
+  <div class="page-header">
+    <h1><i class="fas fa-brain"></i> Customer Habits Analytics</h1>
+    <p>Understand your customers' behavior patterns, preferences, and journey through your website</p>
+  </div>
+
+  <!-- Key Metrics Overview -->
+  <div class="metrics-overview">
+    <div class="metric-card">
+      <div class="metric-icon">
+        <i class="fas fa-users"></i>
+      </div>
+      <div class="metric-content">
+        <h3>Total Behaviors Tracked</h3>
+        <div class="metric-value">{{ total_behaviors }}</div>
+        <div class="metric-label">Customer sessions analyzed</div>
+      </div>
+    </div>
+
+    <div class="metric-card">
+      <div class="metric-icon">
+        <i class="fas fa-route"></i>
+      </div>
+      <div class="metric-content">
+        <h3>Customer Journeys</h3>
+        <div class="metric-value">{{ total_journeys }}</div>
+        <div class="metric-label">User paths tracked</div>
+      </div>
+    </div>
+
+    <div class="metric-card">
+      <div class="metric-icon">
+        <i class="fas fa-bounce"></i>
+      </div>
+      <div class="metric-content">
+        <h3>Bounce Rate</h3>
+        <div class="metric-value">{{ bounce_percentage }}%</div>
+        <div class="metric-label">Single-page visits</div>
+      </div>
+    </div>
+
+    <div class="metric-card">
+      <div class="metric-icon">
+        <i class="fas fa-file-alt"></i>
+      </div>
+      <div class="metric-content">
+        <h3>Avg Pages/Session</h3>
+        <div class="metric-value">{{ avg_pages }}</div>
+        <div class="metric-label">Engagement depth</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Behavioral Insights Grid -->
+  <div class="insights-grid">
+    <!-- Device Preferences -->
+    <div class="insight-card">
+      <div class="insight-header">
+        <h3><i class="fas fa-mobile-alt"></i> Device Preferences</h3>
+        <p>How customers access your site</p>
+      </div>
+      <div class="insight-content">
+        {% for device in device_preferences %}
+        <div class="insight-item">
+          <div class="insight-label">{{ device.device_type|title }}</div>
+          <div class="insight-bar">
+            <div class="bar-fill" style="width: {{ device.percentage }}%"></div>
+          </div>
+          <div class="insight-value">{{ device.count }}</div>
+        </div>
+        {% empty %}
+        <div class="no-data">No device data available</div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Time Preferences -->
+    <div class="insight-card">
+      <div class="insight-header">
+        <h3><i class="fas fa-clock"></i> Time Preferences</h3>
+        <p>When customers are most active</p>
+      </div>
+      <div class="insight-content">
+        {% for time in time_preferences %}
+        <div class="insight-item">
+          <div class="insight-label">{{ time.visit_time|title }}</div>
+          <div class="insight-bar">
+            <div class="bar-fill" style="width: {{ time.percentage }}%"></div>
+          </div>
+          <div class="insight-value">{{ time.count }}</div>
+        </div>
+        {% empty %}
+        <div class="no-data">No time data available</div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Day Preferences -->
+    <div class="insight-card">
+      <div class="insight-header">
+        <h3><i class="fas fa-calendar"></i> Day Preferences</h3>
+        <p>Weekly activity patterns</p>
+      </div>
+      <div class="insight-content">
+        {% for day in day_preferences %}
+        <div class="insight-item">
+          <div class="insight-label">{{ day.visit_day|title }}</div>
+          <div class="insight-bar">
+            <div class="bar-fill" style="width: {{ day.percentage }}%"></div>
+          </div>
+          <div class="insight-value">{{ day.count }}</div>
+        </div>
+        {% empty %}
+        <div class="no-data">No day data available</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Customer Journey Analysis -->
+  <div class="journey-section">
+    <h3><i class="fas fa-route"></i> Customer Journey Analysis</h3>
+    <div class="journey-grid">
+      {% for stage in journey_stages %}
+      <div class="journey-stage">
+        <div class="stage-icon">
+          {% if stage.current_stage == 'landing' %}
+            <i class="fas fa-home"></i>
+          {% elif stage.current_stage == 'browsing' %}
+            <i class="fas fa-search"></i>
+          {% elif stage.current_stage == 'cart' %}
+            <i class="fas fa-shopping-cart"></i>
+          {% elif stage.current_stage == 'checkout' %}
+            <i class="fas fa-credit-card"></i>
+          {% elif stage.current_stage == 'purchase' %}
+            <i class="fas fa-check-circle"></i>
+          {% else %}
+            <i class="fas fa-times-circle"></i>
+          {% endif %}
+        </div>
+        <div class="stage-info">
+          <div class="stage-name">{{ stage.current_stage|title }}</div>
+          <div class="stage-count">{{ stage.count }} customers</div>
+        </div>
+      </div>
+      {% empty %}
+      <div class="no-data">No journey data available</div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Customer Segments -->
+  <div class="segments-section">
+    <h3><i class="fas fa-chart-pie"></i> Customer Segments</h3>
+    <div class="segments-grid">
+      <div class="segment-card">
+        <div class="segment-icon">
+          <i class="fas fa-crown"></i>
+        </div>
+        <div class="segment-content">
+          <h4>High-Value Customers</h4>
+          <div class="segment-value">{{ high_value_customers }}</div>
+          <div class="segment-description">Spent ₦10,000+</div>
+        </div>
+      </div>
+
+      <div class="segment-card">
+        <div class="segment-icon">
+          <i class="fas fa-repeat"></i>
+        </div>
+        <div class="segment-content">
+          <h4>Frequent Visitors</h4>
+          <div class="segment-value">{{ frequent_visitors }}</div>
+          <div class="segment-description">5+ visits</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Customer Behaviors -->
+  <div class="recent-behaviors">
+    <h3><i class="fas fa-history"></i> Recent Customer Behaviors</h3>
+    <div class="behaviors-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Session ID</th>
+            <th>Customer</th>
+            <th>Device</th>
+            <th>Pages</th>
+            <th>Time</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for behavior in recent_behaviors %}
+          <tr>
+            <td>{{ behavior.session_id|slice:":8" }}...</td>
+            <td>{{ behavior.customer.name|default:"Guest" }}</td>
+            <td>
+              <span class="device-badge device-{{ behavior.device_type }}">
+                {{ behavior.device_type|title }}
+              </span>
+            </td>
+            <td>{{ behavior.pages_visited }}</td>
+            <td>{{ behavior.visit_time|time:"H:i" }}</td>
+            <td>{{ behavior.date|date:"M d, Y" }}</td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="6" class="no-data">No recent behaviors found</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<style>
+.customer-habits-container {
+  padding: 2rem;
+}
+
+.page-header {
+  margin-bottom: 2rem;
+  text-align: center;
+}
+
+.page-header h1 {
+  font-size: 2.5rem;
+  color: #fff;
+  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.page-header p {
+  color: #ccc;
+  font-size: 1.1rem;
+}
+
+.metrics-overview {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.metric-card {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  transition: all 0.3s ease;
+}
+
+.metric-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.metric-icon {
+  width: 60px;
+  height: 60px;
+  background: linear-gradient(135deg, #ffffff, #e0e0e0);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  color: #000;
+}
+
+.metric-content h3 {
+  color: #ccc;
+  font-size: 0.9rem;
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.metric-value {
+  color: #fff;
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+
+.metric-label {
+  color: #999;
+  font-size: 0.8rem;
+}
+
+.insights-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+  gap: 2rem;
+  margin-bottom: 2rem;
+}
+
+.insight-card {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 1.5rem;
+}
+
+.insight-header {
+  margin-bottom: 1.5rem;
+}
+
+.insight-header h3 {
+  color: #fff;
+  font-size: 1.3rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.insight-header p {
+  color: #ccc;
+  font-size: 0.9rem;
+}
+
+.insight-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  padding: 0.75rem;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 8px;
+}
+
+.insight-label {
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 500;
+  min-width: 80px;
+}
+
+.insight-bar {
+  flex: 1;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #4CAF50, #45a049);
+  border-radius: 4px;
+  transition: width 0.3s ease;
+}
+
+.insight-value {
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 600;
+  min-width: 40px;
+  text-align: right;
+}
+
+.journey-section {
+  margin-bottom: 2rem;
+}
+
+.journey-section h3 {
+  color: #fff;
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.journey-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+}
+
+.journey-stage {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 1.5rem;
+  text-align: center;
+  transition: all 0.3s ease;
+}
+
+.journey-stage:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+}
+
+.stage-icon {
+  width: 50px;
+  height: 50px;
+  background: linear-gradient(135deg, #4CAF50, #45a049);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1rem;
+  font-size: 1.2rem;
+  color: #fff;
+}
+
+.stage-name {
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.stage-count {
+  color: #ccc;
+  font-size: 0.9rem;
+}
+
+.segments-section {
+  margin-bottom: 2rem;
+}
+
+.segments-section h3 {
+  color: #fff;
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.segments-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.5rem;
+}
+
+.segment-card {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  transition: all 0.3s ease;
+}
+
+.segment-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+}
+
+.segment-icon {
+  width: 50px;
+  height: 50px;
+  background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  color: #fff;
+}
+
+.segment-content h4 {
+  color: #fff;
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.segment-value {
+  color: #fff;
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+
+.segment-description {
+  color: #ccc;
+  font-size: 0.8rem;
+}
+
+.recent-behaviors {
+  margin-bottom: 2rem;
+}
+
+.recent-behaviors h3 {
+  color: #fff;
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.behaviors-table {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 1.5rem;
+  overflow-x: auto;
+}
+
+.behaviors-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.behaviors-table th,
+.behaviors-table td {
+  padding: 1rem;
+  text-align: left;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.behaviors-table th {
+  color: #ccc;
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.behaviors-table td {
+  color: #fff;
+}
+
+.device-badge {
+  padding: 0.25rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.device-mobile {
+  background: rgba(76, 175, 80, 0.2);
+  color: #4caf50;
+}
+
+.device-desktop {
+  background: rgba(33, 150, 243, 0.2);
+  color: #2196f3;
+}
+
+.device-tablet {
+  background: rgba(255, 193, 7, 0.2);
+  color: #ffc107;
+}
+
+.no-data {
+  text-align: center;
+  color: #666;
+  font-style: italic;
+  padding: 2rem;
+}
+
+@media (max-width: 768px) {
+  .customer-habits-container {
+    padding: 1rem;
+  }
+  
+  .insights-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .journey-grid {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  }
+  
+  .segments-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .metric-card {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+</style>
+{% endblock %}
+
+
+
+

@@ -1,0 +1,740 @@
+{% extends 'ecommerce_admin/base.html' %}
+{% load static %}
+{% block title %}Bank Details Management{% endblock %}
+{% block page_title %}Bank Details Management{% endblock %}
+{% block content %}
+<div class="bank-details-container">
+    <!-- Header Section -->
+    <div class="page-header">
+        <div class="header-content">
+            <h2>🏦 Bank Details Management</h2>
+            <p>Manage bank accounts, routing information, and payment processing details</p>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-primary" onclick="openAddModal()">
+                <i class="fas fa-plus"></i> Add Bank Account
+            </button>
+            <button class="btn btn-secondary" onclick="exportBankDetails()">
+                <i class="fas fa-download"></i> Export
+            </button>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-university"></i>
+            </div>
+            <div class="stat-content">
+                <h3>5</h3>
+                <p>Active Accounts</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-dollar-sign"></i>
+            </div>
+            <div class="stat-content">
+                <h3>$45,230</h3>
+                <p>Total Balance</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-exchange-alt"></i>
+            </div>
+            <div class="stat-content">
+                <h3>127</h3>
+                <p>Transactions</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            <div class="stat-content">
+                <h3>100%</h3>
+                <p>Verified</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search and Filter -->
+    <div class="search-filter-section">
+        <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" placeholder="Search bank accounts..." onkeyup="filterBankDetails()">
+        </div>
+        <div class="filter-options">
+            <select id="bankFilter" onchange="filterBankDetails()">
+                <option value="">All Banks</option>
+                <option value="Chase">Chase Bank</option>
+                <option value="Wells Fargo">Wells Fargo</option>
+                <option value="Bank of America">Bank of America</option>
+                <option value="Citibank">Citibank</option>
+                <option value="Other">Other</option>
+            </select>
+            <select id="statusFilter" onchange="filterBankDetails()">
+                <option value="">All Status</option>
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+                <option value="pending">Pending</option>
+                <option value="suspended">Suspended</option>
+            </select>
+            <select id="typeFilter" onchange="filterBankDetails()">
+                <option value="">All Types</option>
+                <option value="checking">Checking</option>
+                <option value="savings">Savings</option>
+                <option value="business">Business</option>
+                <option value="merchant">Merchant</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Bank Accounts Grid -->
+    <div class="bank-accounts-grid" id="bankAccountsGrid">
+        <!-- Bank account cards will be rendered here -->
+    </div>
+
+    <!-- Add/Edit Modal -->
+    <div id="bankModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Add Bank Account</h3>
+                <span class="close" onclick="closeModal()">&times;</span>
+            </div>
+            <form id="bankForm" onsubmit="saveBankDetails(event)">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="account_name">Account Name</label>
+                        <input type="text" id="account_name" name="account_name" required class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="bank_name">Bank Name</label>
+                        <input type="text" id="bank_name" name="bank_name" required class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="account_type">Account Type</label>
+                        <select id="account_type" name="account_type" required class="form-control">
+                            <option value="">Select Type</option>
+                            <option value="checking">Checking</option>
+                            <option value="savings">Savings</option>
+                            <option value="business">Business</option>
+                            <option value="merchant">Merchant</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="account_number">Account Number</label>
+                        <input type="text" id="account_number" name="account_number" required class="form-control" pattern="[0-9]+" minlength="8" maxlength="17">
+                    </div>
+                    <div class="form-group">
+                        <label for="routing_number">Routing Number</label>
+                        <input type="text" id="routing_number" name="routing_number" required class="form-control" pattern="[0-9]+" minlength="9" maxlength="9">
+                    </div>
+                    <div class="form-group">
+                        <label for="swift_code">SWIFT Code</label>
+                        <input type="text" id="swift_code" name="swift_code" class="form-control" pattern="[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?" maxlength="11">
+                    </div>
+                    <div class="form-group">
+                        <label for="iban">IBAN</label>
+                        <input type="text" id="iban" name="iban" class="form-control" maxlength="34">
+                    </div>
+                    <div class="form-group">
+                        <label for="currency">Currency</label>
+                        <select id="currency" name="currency" required class="form-control">
+                            <option value="USD" selected>USD - US Dollar</option>
+                            <option value="EUR">EUR - Euro</option>
+                            <option value="GBP">GBP - British Pound</option>
+                            <option value="INR">INR - Indian Rupee</option>
+                            <option value="CAD">CAD - Canadian Dollar</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="account_status">Status</label>
+                        <select id="account_status" name="account_status" required class="form-control">
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                            <option value="pending">Pending</option>
+                            <option value="suspended">Suspended</option>
+                        </select>
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="description">Description</label>
+                        <textarea id="description" name="description" class="form-control" rows="3" placeholder="Optional description or notes about this account"></textarea>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Account</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- View Modal -->
+    <div id="viewModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Bank Account Details</h3>
+                <span class="close" onclick="closeViewModal()">&times;</span>
+            </div>
+            <div id="bankDetails" class="modal-body">
+                <!-- Bank account details will be rendered here -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="editCurrentBank()">
+                    <i class="fas fa-edit"></i> Edit
+                </button>
+                <button class="btn btn-secondary" onclick="closeViewModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Confirm Deletion</h3>
+                <span class="close" onclick="closeDeleteModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete this bank account? This action cannot be undone.</p>
+                <p><strong>Note:</strong> Only inactive accounts can be deleted.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeDeleteModal()">Cancel</button>
+                <button class="btn btn-danger" onclick="confirmDelete()">Delete Account</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentBankId = null;
+let bankAccounts = [
+    {
+        id: 1,
+        accountName: "Main Business Account",
+        bankName: "Chase Bank",
+        accountType: "business",
+        accountNumber: "****1234",
+        routingNumber: "021000021",
+        swiftCode: "CHASUS33",
+        iban: null,
+        currency: "USD",
+        status: "active",
+        balance: 28450.75,
+        description: "Primary business account for daily operations",
+        lastTransaction: "2024-01-15T14:30:00Z",
+        createdAt: "2023-06-01T10:00:00Z",
+        isVerified: true
+    },
+    {
+        id: 2,
+        accountName: "Savings Account",
+        bankName: "Wells Fargo",
+        accountType: "savings",
+        accountNumber: "****5678",
+        routingNumber: "121000248",
+        swiftCode: "WFBIUS6S",
+        iban: null,
+        currency: "USD",
+        status: "active",
+        balance: 16779.25,
+        description: "High-yield savings for emergency funds",
+        lastTransaction: "2024-01-14T09:15:00Z",
+        createdAt: "2023-08-15T14:30:00Z",
+        isVerified: true
+    },
+    {
+        id: 3,
+        accountName: "Merchant Processing",
+        bankName: "Bank of America",
+        accountType: "merchant",
+        accountNumber: "****9012",
+        routingNumber: "026009593",
+        swiftCode: "BOFAUS3N",
+        iban: null,
+        currency: "USD",
+        status: "active",
+        balance: 0.00,
+        description: "Account for processing customer payments",
+        lastTransaction: "2024-01-15T16:45:00Z",
+        createdAt: "2023-09-01T11:00:00Z",
+        isVerified: true
+    },
+    {
+        id: 4,
+        accountName: "International Account",
+        bankName: "Citibank",
+        accountType: "business",
+        accountNumber: "****3456",
+        routingNumber: "021000089",
+        swiftCode: "CITIUS33",
+        iban: "US64CITI0000001234567890",
+        currency: "EUR",
+        status: "active",
+        balance: 12500.00,
+        description: "Account for European market transactions",
+        lastTransaction: "2024-01-13T12:20:00Z",
+        createdAt: "2023-11-01T15:45:00Z",
+        isVerified: true
+    },
+    {
+        id: 5,
+        accountName: "Reserve Account",
+        bankName: "Chase Bank",
+        accountType: "checking",
+        accountNumber: "****7890",
+        routingNumber: "021000021",
+        swiftCode: "CHASUS33",
+        iban: null,
+        currency: "USD",
+        status: "inactive",
+        balance: 0.00,
+        description: "Reserve account for future expansion",
+        lastTransaction: "2023-12-01T10:00:00Z",
+        createdAt: "2023-12-01T10:00:00Z",
+        isVerified: false
+    }
+];
+
+// Initialize page
+document.addEventListener('DOMContentLoaded', function() {
+    renderBankAccounts();
+});
+
+function renderBankAccounts() {
+    const grid = document.getElementById('bankAccountsGrid');
+    grid.innerHTML = '';
+    
+    bankAccounts.forEach(account => {
+        const card = document.createElement('div');
+        card.className = 'bank-account-card';
+        card.innerHTML = `
+            <div class="card-header">
+                <div class="account-info">
+                    <h4>${account.accountName}</h4>
+                    <p class="bank-name">${account.bankName}</p>
+                </div>
+                <div class="account-status">
+                    <span class="badge badge-${account.status}">${account.status}</span>
+                    ${account.isVerified ? '<i class="fas fa-check-circle verified-icon" title="Verified"></i>' : ''}
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="account-details">
+                    <div class="detail-row">
+                        <span class="label">Account Type:</span>
+                        <span class="value">${account.accountType}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="label">Account Number:</span>
+                        <span class="value">${account.accountNumber}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="label">Routing Number:</span>
+                        <span class="value">${account.routingNumber}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="label">Balance:</span>
+                        <span class="value balance">$${account.balance.toLocaleString('en-US', {minimumFractionDigits: 2})}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="label">Currency:</span>
+                        <span class="value">${account.currency}</span>
+                    </div>
+                </div>
+                ${account.description ? `<div class="account-description"><p>${account.description}</p></div>` : ''}
+            </div>
+            <div class="card-footer">
+                <div class="last-transaction">
+                    <small>Last Transaction: ${formatDate(account.lastTransaction)}</small>
+                </div>
+                <div class="card-actions">
+                    <button class="btn btn-sm btn-outline" onclick="viewBankAccount(${account.id})">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                    <button class="btn btn-sm btn-outline" onclick="editBankAccount(${account.id})">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="btn btn-sm btn-outline" onclick="toggleAccountStatus(${account.id})">
+                        <i class="fas fa-${account.status === 'active' ? 'pause' : 'play'}"></i>
+                    </button>
+                    ${account.status === 'inactive' ? `<button class="btn btn-sm btn-danger" onclick="deleteBankAccount(${account.id})"><i class="fas fa-trash"></i></button>` : ''}
+                </div>
+            </div>
+        `;
+        grid.appendChild(card);
+    });
+}
+
+function filterBankDetails() {
+    const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+    const bankFilter = document.getElementById('bankFilter').value;
+    const statusFilter = document.getElementById('statusFilter').value;
+    const typeFilter = document.getElementById('typeFilter').value;
+    
+    const filteredAccounts = bankAccounts.filter(account => {
+        const matchesSearch = account.accountName.toLowerCase().includes(searchTerm) || 
+                              account.bankName.toLowerCase().includes(searchTerm);
+        const matchesBank = !bankFilter || account.bankName === bankFilter;
+        const matchesStatus = !statusFilter || account.status === statusFilter;
+        const matchesType = !typeFilter || account.accountType === typeFilter;
+        
+        return matchesSearch && matchesBank && matchesStatus && matchesType;
+    });
+    
+    renderFilteredBankAccounts(filteredAccounts);
+}
+
+function renderFilteredBankAccounts(filteredAccounts) {
+    const grid = document.getElementById('bankAccountsGrid');
+    grid.innerHTML = '';
+    
+    if (filteredAccounts.length === 0) {
+        grid.innerHTML = `
+            <div class="no-results">
+                <i class="fas fa-search"></i>
+                <p>No bank accounts found matching your criteria</p>
+            </div>
+        `;
+        return;
+    }
+    
+    filteredAccounts.forEach(account => {
+        const card = document.createElement('div');
+        card.className = 'bank-account-card';
+        card.innerHTML = `
+            <div class="card-header">
+                <div class="account-info">
+                    <h4>${account.accountName}</h4>
+                    <p class="bank-name">${account.bankName}</p>
+                </div>
+                <div class="account-status">
+                    <span class="badge badge-${account.status}">${account.status}</span>
+                    ${account.isVerified ? '<i class="fas fa-check-circle verified-icon" title="Verified"></i>' : ''}
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="account-details">
+                    <div class="detail-row">
+                        <span class="label">Account Type:</span>
+                        <span class="value">${account.accountType}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="label">Account Number:</span>
+                        <span class="value">${account.accountNumber}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="label">Routing Number:</span>
+                        <span class="value">${account.routingNumber}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="label">Balance:</span>
+                        <span class="value balance">$${account.balance.toLocaleString('en-US', {minimumFractionDigits: 2})}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="label">Currency:</span>
+                        <span class="value">${account.currency}</span>
+                    </div>
+                </div>
+                ${account.description ? `<div class="account-description"><p>${account.description}</p></div>` : ''}
+            </div>
+            <div class="card-footer">
+                <div class="last-transaction">
+                    <small>Last Transaction: ${formatDate(account.lastTransaction)}</small>
+                </div>
+                <div class="card-actions">
+                    <button class="btn btn-sm btn-outline" onclick="viewBankAccount(${account.id})">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                    <button class="btn btn-sm btn-outline" onclick="editBankAccount(${account.id})">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="btn btn-sm btn-outline" onclick="toggleAccountStatus(${account.id})">
+                        <i class="fas fa-${account.status === 'active' ? 'pause' : 'play'}"></i>
+                    </button>
+                    ${account.status === 'inactive' ? `<button class="btn btn-sm btn-danger" onclick="deleteBankAccount(${account.id})"><i class="fas fa-trash"></i></button>` : ''}
+                </div>
+            </div>
+        `;
+        grid.appendChild(card);
+    });
+}
+
+function openAddModal() {
+    document.getElementById('modalTitle').textContent = 'Add Bank Account';
+    document.getElementById('bankForm').reset();
+    currentBankId = null;
+    document.getElementById('bankModal').style.display = 'block';
+}
+
+function editBankAccount(id) {
+    const account = bankAccounts.find(a => a.id === id);
+    if (!account) return;
+    
+    currentBankId = id;
+    document.getElementById('modalTitle').textContent = 'Edit Bank Account';
+    
+    // Populate form fields
+    document.getElementById('account_name').value = account.accountName;
+    document.getElementById('bank_name').value = account.bankName;
+    document.getElementById('account_type').value = account.accountType;
+    document.getElementById('account_number').value = account.accountNumber.replace('****', '');
+    document.getElementById('routing_number').value = account.routingNumber;
+    document.getElementById('swift_code').value = account.swiftCode || '';
+    document.getElementById('iban').value = account.iban || '';
+    document.getElementById('currency').value = account.currency;
+    document.getElementById('account_status').value = account.status;
+    document.getElementById('description').value = account.description || '';
+    
+    document.getElementById('bankModal').style.display = 'block';
+}
+
+function saveBankDetails(event) {
+    event.preventDefault();
+    
+    const form = document.getElementById('bankForm');
+    const formData = new FormData(form);
+    
+    const accountData = {
+        accountName: formData.get('account_name'),
+        bankName: formData.get('bank_name'),
+        accountType: formData.get('account_type'),
+        accountNumber: '****' + formData.get('account_number').slice(-4),
+        routingNumber: formData.get('routing_number'),
+        swiftCode: formData.get('swift_code') || null,
+        iban: formData.get('iban') || null,
+        currency: formData.get('currency'),
+        status: formData.get('account_status'),
+        balance: 0.00,
+        description: formData.get('description') || null,
+        lastTransaction: new Date().toISOString(),
+        createdAt: new Date().toISOString(),
+        isVerified: false
+    };
+    
+    if (currentBankId) {
+        // Edit existing account
+        const index = bankAccounts.findIndex(a => a.id === currentBankId);
+        if (index !== -1) {
+            accountData.id = currentBankId;
+            accountData.balance = bankAccounts[index].balance;
+            accountData.createdAt = bankAccounts[index].createdAt;
+            accountData.isVerified = bankAccounts[index].isVerified;
+            bankAccounts[index] = accountData;
+        }
+    } else {
+        // Add new account
+        accountData.id = Math.max(...bankAccounts.map(a => a.id)) + 1;
+        bankAccounts.push(accountData);
+    }
+    
+    renderBankAccounts();
+    closeModal();
+    
+    // Show success message
+    showNotification('Bank account saved successfully!', 'success');
+}
+
+function viewBankAccount(id) {
+    const account = bankAccounts.find(a => a.id === id);
+    if (!account) return;
+    
+    document.getElementById('bankDetails').innerHTML = `
+        <div class="bank-detail-view">
+            <div class="detail-section">
+                <h4>Account Information</h4>
+                <div class="detail-grid">
+                    <div class="detail-item">
+                        <label>Account Name:</label>
+                        <span>${account.accountName}</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Bank Name:</label>
+                        <span>${account.bankName}</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Account Type:</label>
+                        <span>${account.accountType}</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Status:</label>
+                        <span class="badge badge-${account.status}">${account.status}</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Verified:</label>
+                        <span>${account.isVerified ? 'Yes' : 'No'}</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Currency:</label>
+                        <span>${account.currency}</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="detail-section">
+                <h4>Account Details</h4>
+                <div class="detail-grid">
+                    <div class="detail-item">
+                        <label>Account Number:</label>
+                        <span>${account.accountNumber}</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Routing Number:</label>
+                        <span>${account.routingNumber}</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>SWIFT Code:</label>
+                        <span>${account.swiftCode || 'N/A'}</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>IBAN:</label>
+                        <span>${account.iban || 'N/A'}</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Current Balance:</label>
+                        <span class="balance">$${account.balance.toLocaleString('en-US', {minimumFractionDigits: 2})}</span>
+                    </div>
+                </div>
+            </div>
+            
+            ${account.description ? `
+            <div class="detail-section">
+                <h4>Description</h4>
+                <div class="description-content">
+                    <p>${account.description}</p>
+                </div>
+            </div>
+            ` : ''}
+            
+            <div class="detail-section">
+                <h4>Timestamps</h4>
+                <div class="detail-grid">
+                    <div class="detail-item">
+                        <label>Created:</label>
+                        <span>${formatDate(account.createdAt)}</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Last Transaction:</label>
+                        <span>${formatDate(account.lastTransaction)}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    currentBankId = id;
+    document.getElementById('viewModal').style.display = 'block';
+}
+
+function toggleAccountStatus(id) {
+    const account = bankAccounts.find(a => a.id === id);
+    if (!account) return;
+    
+    if (account.status === 'active') {
+        account.status = 'inactive';
+    } else if (account.status === 'inactive') {
+        account.status = 'active';
+    }
+    
+    renderBankAccounts();
+    showNotification(`Account ${account.status === 'active' ? 'activated' : 'deactivated'} successfully!`, 'success');
+}
+
+function deleteBankAccount(id) {
+    currentBankId = id;
+    document.getElementById('deleteModal').style.display = 'block';
+}
+
+function confirmDelete() {
+    if (currentBankId) {
+        bankAccounts = bankAccounts.filter(a => a.id !== currentBankId);
+        renderBankAccounts();
+        closeDeleteModal();
+        showNotification('Bank account deleted successfully!', 'success');
+    }
+}
+
+function closeModal() {
+    document.getElementById('bankModal').style.display = 'none';
+}
+
+function closeViewModal() {
+    document.getElementById('viewModal').style.display = 'none';
+}
+
+function closeDeleteModal() {
+    document.getElementById('deleteModal').style.display = 'none';
+}
+
+function editCurrentBank() {
+    closeViewModal();
+    editBankAccount(currentBankId);
+}
+
+function exportBankDetails() {
+    const csvContent = "data:text/csv;charset=utf-8," + 
+        "Account Name,Bank Name,Account Type,Status,Currency,Balance,Description\n" +
+        bankAccounts.map(a => 
+            `"${a.accountName}","${a.bankName}","${a.accountType}","${a.status}","${a.currency}",${a.balance},"${a.description || ''}"`
+        ).join("\n");
+    
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", "bank_details.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+function formatDate(dateString) {
+    if (!dateString) return 'N/A';
+    const date = new Date(dateString);
+    return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+}
+
+function showNotification(message, type = 'info') {
+    // Create notification element
+    const notification = document.createElement('div');
+    notification.className = `notification notification-${type}`;
+    notification.innerHTML = `
+        <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+        <span>${message}</span>
+    `;
+    
+    // Add to page
+    document.body.appendChild(notification);
+    
+    // Show notification
+    setTimeout(() => notification.classList.add('show'), 100);
+    
+    // Hide and remove after 3 seconds
+    setTimeout(() => {
+        notification.classList.remove('show');
+        setTimeout(() => document.body.removeChild(notification), 300);
+    }, 3000);
+}
+
+// Close modals when clicking outside
+window.onclick = function(event) {
+    const bankModal = document.getElementById('bankModal');
+    const viewModal = document.getElementById('viewModal');
+    const deleteModal = document.getElementById('deleteModal');
+    
+    if (event.target === bankModal) {
+        closeModal();
+    }
+    if (event.target === viewModal) {
+        closeViewModal();
+    }
+    if (event.target === deleteModal) {
+        closeDeleteModal();
+    }
+}
+</script>
+{% endblock %}
+

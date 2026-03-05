@@ -1,0 +1,725 @@
+{% extends 'ecommerce_admin/base.html' %}
+{% load static %}
+{% block title %}Shipping Management{% endblock %}
+{% block page_title %}Shipping Management{% endblock %}
+{% block content %}
+<div class="shipping-container">
+    <!-- Header Section -->
+    <div class="page-header">
+        <div class="header-content">
+            <h2>🚚 Shipping Management</h2>
+            <p>Configure shipping zones, methods, and rates for your store</p>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-primary" onclick="openAddZoneModal()">
+                <i class="fas fa-plus"></i> Add Shipping Zone
+            </button>
+            <button class="btn btn-secondary" onclick="openAddMethodModal()">
+                <i class="fas fa-plus"></i> Add Shipping Method
+            </button>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-globe"></i>
+            </div>
+            <div class="stat-content">
+                <h3>Shipping Zones</h3>
+                <p class="stat-value">{{ total_zones|default:"0" }}</p>
+                <span class="stat-period">Configured</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-truck"></i>
+            </div>
+            <div class="stat-content">
+                <h3>Shipping Methods</h3>
+                <p class="stat-value">{{ total_methods|default:"0" }}</p>
+                <span class="stat-period">Available</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-map-marker-alt"></i>
+            </div>
+            <div class="stat-content">
+                <h3>Countries Covered</h3>
+                <p class="stat-value">{{ countries_count|default:"0" }}</p>
+                <span class="stat-period">Worldwide</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-dollar-sign"></i>
+            </div>
+            <div class="stat-content">
+                <h3>Avg. Shipping Cost</h3>
+                <p class="stat-value">${{ avg_shipping_cost|default:"0.00" }}</p>
+                <span class="stat-period">Per Order</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Shipping Zones Section -->
+    <div class="shipping-section">
+        <div class="section-header">
+            <h3>🌍 Shipping Zones</h3>
+            <p>Manage shipping zones and their coverage areas</p>
+        </div>
+        
+        <div class="zones-grid">
+            {% for zone in shipping_zones %}
+            <div class="zone-card">
+                <div class="zone-header">
+                    <div class="zone-icon">
+                        <i class="fas fa-globe"></i>
+                    </div>
+                    <div class="zone-info">
+                        <h4>{{ zone.name }}</h4>
+                        <p>{{ zone.description|default:"No description" }}</p>
+                    </div>
+                    <div class="zone-status">
+                        <span class="status-badge status-{{ zone.is_active|yesno:'active,inactive' }}">
+                            {{ zone.is_active|yesno:'Active,Inactive' }}
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="zone-details">
+                    <div class="detail-row">
+                        <span class="detail-label">Countries:</span>
+                        <span class="detail-value">{{ zone.countries_count|default:"0" }} countries</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">States:</span>
+                        <span class="detail-value">{{ zone.states_count|default:"0" }} states</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Cities:</span>
+                        <span class="detail-value">{{ zone.cities_count|default:"0" }} cities</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Methods:</span>
+                        <span class="detail-value">{{ zone.shipping_methods.count }} methods</span>
+                    </div>
+                </div>
+                
+                <div class="zone-actions">
+                    <button class="btn btn-sm btn-info" onclick="viewZone({{ zone.id }})">
+                        <i class="fas fa-eye"></i> View
+                    </button>
+                    <button class="btn btn-sm btn-warning" onclick="editZone({{ zone.id }})">
+                        <i class="fas fa-edit"></i> Edit
+                    </button>
+                    <button class="btn btn-sm btn-success" onclick="manageZoneMethods({{ zone.id }})">
+                        <i class="fas fa-cog"></i> Methods
+                    </button>
+                    <button class="btn btn-sm btn-danger" onclick="deleteZone({{ zone.id }})">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+            {% empty %}
+            <div class="empty-state">
+                <div class="empty-content">
+                    <i class="fas fa-globe"></i>
+                    <h3>No Shipping Zones Found</h3>
+                    <p>Create your first shipping zone to start offering shipping options.</p>
+                    <button class="btn btn-primary" onclick="openAddZoneModal()">
+                        <i class="fas fa-plus"></i> Add First Shipping Zone
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Shipping Methods Section -->
+    <div class="shipping-section">
+        <div class="section-header">
+            <h3>🚚 Shipping Methods</h3>
+            <p>Configure different shipping methods and their rates</p>
+        </div>
+        
+        <div class="methods-grid">
+            {% for method in shipping_methods %}
+            <div class="method-card">
+                <div class="method-header">
+                    <div class="method-icon">
+                        <i class="{{ method.icon_class|default:'fas fa-truck' }}"></i>
+                    </div>
+                    <div class="method-info">
+                        <h4>{{ method.name }}</h4>
+                        <p>{{ method.description|default:"No description" }}</p>
+                        <div class="method-meta">
+                            <span class="method-type">{{ method.method_type }}</span>
+                            <span class="method-cost">${{ method.base_cost }}</span>
+                        </div>
+                    </div>
+                    <div class="method-status">
+                        <span class="status-badge status-{{ method.is_active|yesno:'active,inactive' }}">
+                            {{ method.is_active|yesno:'Active,Inactive' }}
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="method-details">
+                    <div class="detail-row">
+                        <span class="detail-label">Type:</span>
+                        <span class="detail-value">{{ method.method_type }}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Base Cost:</span>
+                        <span class="detail-value">${{ method.base_cost }}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Weight Rate:</span>
+                        <span class="detail-value">${{ method.weight_rate|default:"0.00" }}/lb</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Free Above:</span>
+                        <span class="detail-value">${{ method.free_shipping_threshold|default:"N/A" }}</span>
+                    </div>
+                </div>
+                
+                <div class="method-actions">
+                    <button class="btn btn-sm btn-info" onclick="viewMethod({{ method.id }})">
+                        <i class="fas fa-eye"></i> View
+                    </button>
+                    <button class="btn btn-sm btn-warning" onclick="editMethod({{ method.id }})">
+                        <i class="fas fa-edit"></i> Edit
+                    </button>
+                    <button class="btn btn-sm btn-secondary" onclick="toggleMethodStatus({{ method.id }})">
+                        <i class="fas fa-power-off"></i> {{ method.is_active|yesno:'Disable,Enable' }}
+                    </button>
+                    <button class="btn btn-sm btn-danger" onclick="deleteMethod({{ method.id }})">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+            {% empty %}
+            <div class="empty-state">
+                <div class="empty-content">
+                    <i class="fas fa-truck"></i>
+                    <h3>No Shipping Methods Found</h3>
+                    <p>Create your first shipping method to start offering shipping options.</p>
+                    <button class="btn btn-primary" onclick="openAddMethodModal()">
+                        <i class="fas fa-plus"></i> Add First Shipping Method
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Add/Edit Shipping Zone Modal -->
+<div id="zoneModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="zoneModalTitle">Add New Shipping Zone</h3>
+            <span class="close" onclick="closeZoneModal()">&times;</span>
+        </div>
+        <form id="zoneForm" onsubmit="submitZone(event)">
+            <div class="modal-body">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="zoneName">Zone Name *</label>
+                        <input type="text" id="zoneName" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="zoneDescription">Description</label>
+                        <textarea id="zoneDescription" name="description" rows="2"></textarea>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="zoneCountries">Countries *</label>
+                    <select id="zoneCountries" name="countries" multiple required>
+                        <option value="US">United States</option>
+                        <option value="CA">Canada</option>
+                        <option value="GB">United Kingdom</option>
+                        <option value="DE">Germany</option>
+                        <option value="FR">France</option>
+                        <option value="AU">Australia</option>
+                        <option value="JP">Japan</option>
+                        <option value="IN">India</option>
+                        <option value="BR">Brazil</option>
+                        <option value="MX">Mexico</option>
+                    </select>
+                    <small>Hold Ctrl/Cmd to select multiple countries</small>
+                </div>
+                <div class="form-group">
+                    <label for="zoneStates">States/Provinces</label>
+                    <input type="text" id="zoneStates" name="states" placeholder="CA, NY, TX (comma separated)">
+                </div>
+                <div class="form-group">
+                    <label for="zoneCities">Cities</label>
+                    <input type="text" id="zoneCities" name="cities" placeholder="Los Angeles, New York, Houston (comma separated)">
+                </div>
+                <div class="form-group">
+                    <label for="zonePostalCodes">Postal Codes</label>
+                    <input type="text" id="zonePostalCodes" name="postal_codes" placeholder="90210, 10001, 77001 (comma separated)">
+                </div>
+                <div class="form-group">
+                    <label for="zoneIsActive">Active</label>
+                    <select id="zoneIsActive" name="is_active">
+                        <option value="true">Yes</option>
+                        <option value="false">No</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeZoneModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary">
+                    <span id="zoneSubmitText">Add Zone</span>
+                    <span id="zoneLoadingText" style="display: none;">
+                        <i class="fas fa-spinner fa-spin"></i> Saving...
+                    </span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Add/Edit Shipping Method Modal -->
+<div id="methodModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="methodModalTitle">Add New Shipping Method</h3>
+            <span class="close" onclick="closeMethodModal()">&times;</span>
+        </div>
+        <form id="methodForm" onsubmit="submitMethod(event)">
+            <div class="modal-body">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="methodName">Method Name *</label>
+                        <input type="text" id="methodName" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="methodType">Method Type *</label>
+                        <select id="methodType" name="method_type" required>
+                            <option value="">Select Type</option>
+                            <option value="flat_rate">Flat Rate</option>
+                            <option value="free_shipping">Free Shipping</option>
+                            <option value="weight_based">Weight Based</option>
+                            <option value="price_based">Price Based</option>
+                            <option value="local_pickup">Local Pickup</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="methodDescription">Description</label>
+                        <textarea id="methodDescription" name="description" rows="2"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="methodIcon">Icon Class</label>
+                        <input type="text" id="methodIcon" name="icon_class" placeholder="fas fa-truck">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="methodBaseCost">Base Cost ($)</label>
+                        <input type="number" id="methodBaseCost" name="base_cost" step="0.01" min="0" value="0.00">
+                    </div>
+                    <div class="form-group">
+                        <label for="methodWeightRate">Weight Rate ($/lb)</label>
+                        <input type="number" id="methodWeightRate" name="weight_rate" step="0.01" min="0" value="0.00">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="methodFreeThreshold">Free Shipping Threshold ($)</label>
+                        <input type="number" id="methodFreeThreshold" name="free_shipping_threshold" step="0.01" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="methodIsActive">Active</label>
+                        <select id="methodIsActive" name="is_active">
+                            <option value="true">Yes</option>
+                            <option value="false">No</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="methodZones">Available in Zones</label>
+                    <select id="methodZones" name="zones" multiple>
+                        {% for zone in shipping_zones %}
+                        <option value="{{ zone.id }}">{{ zone.name }}</option>
+                        {% endfor %}
+                    </select>
+                    <small>Hold Ctrl/Cmd to select multiple zones</small>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeMethodModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary">
+                    <span id="methodSubmitText">Add Method</span>
+                    <span id="methodLoadingText" style="display: none;">
+                        <i class="fas fa-spinner fa-spin"></i> Saving...
+                    </span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- View Zone Modal -->
+<div id="viewZoneModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Shipping Zone Details</h3>
+            <span class="close" onclick="closeViewZoneModal()">&times;</span>
+        </div>
+        <div class="modal-body" id="zoneDetails">
+            <!-- Zone details will be populated here -->
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeViewZoneModal()">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- View Method Modal -->
+<div id="viewMethodModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Shipping Method Details</h3>
+            <span class="close" onclick="closeViewMethodModal()">&times;</span>
+        </div>
+        <div class="modal-body" id="methodDetails">
+            <!-- Method details will be populated here -->
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeViewMethodModal()">Close</button>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentZoneId = null;
+let currentMethodId = null;
+
+function openAddZoneModal() {
+    document.getElementById('zoneModalTitle').textContent = 'Add New Shipping Zone';
+    document.getElementById('zoneForm').reset();
+    document.getElementById('zoneSubmitText').textContent = 'Add Zone';
+    currentZoneId = null;
+    document.getElementById('zoneModal').style.display = 'block';
+}
+
+function openAddMethodModal() {
+    document.getElementById('methodModalTitle').textContent = 'Add New Shipping Method';
+    document.getElementById('methodForm').reset();
+    document.getElementById('methodSubmitText').textContent = 'Add Method';
+    currentMethodId = null;
+    document.getElementById('methodModal').style.display = 'block';
+}
+
+function editZone(zoneId) {
+    fetch(`/custom-admin/shipping/zones/${zoneId}/`)
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('zoneModalTitle').textContent = 'Edit Shipping Zone';
+            document.getElementById('zoneName').value = data.name;
+            document.getElementById('zoneDescription').value = data.description || '';
+            // Handle countries, states, cities, postal codes arrays
+            document.getElementById('zoneIsActive').value = data.is_active.toString();
+            document.getElementById('zoneSubmitText').textContent = 'Update Zone';
+            currentZoneId = zoneId;
+            document.getElementById('zoneModal').style.display = 'block';
+        });
+}
+
+function editMethod(methodId) {
+    fetch(`/custom-admin/shipping/methods/${methodId}/`)
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('methodModalTitle').textContent = 'Edit Shipping Method';
+            document.getElementById('methodName').value = data.name;
+            document.getElementById('methodType').value = data.method_type;
+            document.getElementById('methodDescription').value = data.description || '';
+            document.getElementById('methodIcon').value = data.icon_class || '';
+            document.getElementById('methodBaseCost').value = data.base_cost;
+            document.getElementById('methodWeightRate').value = data.weight_rate || 0;
+            document.getElementById('methodFreeThreshold').value = data.free_shipping_threshold || '';
+            document.getElementById('methodIsActive').value = data.is_active.toString();
+            document.getElementById('methodSubmitText').textContent = 'Update Method';
+            currentMethodId = methodId;
+            document.getElementById('methodModal').style.display = 'block';
+        });
+}
+
+function viewZone(zoneId) {
+    fetch(`/custom-admin/shipping/zones/${zoneId}/`)
+        .then(response => response.json())
+        .then(data => {
+            const details = document.getElementById('zoneDetails');
+            details.innerHTML = `
+                <div class="zone-details-view">
+                    <div class="detail-section">
+                        <h4>Basic Information</h4>
+                        <div class="detail-grid">
+                            <div class="detail-item">
+                                <span class="detail-label">Name:</span>
+                                <span class="detail-value">${data.name}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Description:</span>
+                                <span class="detail-value">${data.description || 'N/A'}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Status:</span>
+                                <span class="detail-value">
+                                    <span class="status-badge status-${data.is_active ? 'active' : 'inactive'}">${data.is_active ? 'Active' : 'Inactive'}</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="detail-section">
+                        <h4>Coverage Area</h4>
+                        <div class="detail-grid">
+                            <div class="detail-item">
+                                <span class="detail-label">Countries:</span>
+                                <span class="detail-value">${data.countries ? data.countries.join(', ') : 'N/A'}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">States:</span>
+                                <span class="detail-value">${data.states ? data.states.join(', ') : 'N/A'}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Cities:</span>
+                                <span class="detail-value">${data.cities ? data.cities.join(', ') : 'N/A'}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Postal Codes:</span>
+                                <span class="detail-value">${data.postal_codes ? data.postal_codes.join(', ') : 'N/A'}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('viewZoneModal').style.display = 'block';
+        });
+}
+
+function viewMethod(methodId) {
+    fetch(`/custom-admin/shipping/methods/${methodId}/`)
+        .then(response => response.json())
+        .then(data => {
+            const details = document.getElementById('methodDetails');
+            details.innerHTML = `
+                <div class="method-details-view">
+                    <div class="detail-section">
+                        <h4>Basic Information</h4>
+                        <div class="detail-grid">
+                            <div class="detail-item">
+                                <span class="detail-label">Name:</span>
+                                <span class="detail-value">${data.name}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Type:</span>
+                                <span class="detail-value">${data.method_type}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Status:</span>
+                                <span class="detail-value">
+                                    <span class="status-badge status-${data.is_active ? 'active' : 'inactive'}">${data.is_active ? 'Active' : 'Inactive'}</span>
+                                </span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Description:</span>
+                                <span class="detail-value">${data.description || 'N/A'}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="detail-section">
+                        <h4>Pricing</h4>
+                        <div class="detail-grid">
+                            <div class="detail-item">
+                                <span class="detail-label">Base Cost:</span>
+                                <span class="detail-value">$${data.base_cost}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Weight Rate:</span>
+                                <span class="detail-value">$${data.weight_rate || 0}/lb</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Free Shipping Above:</span>
+                                <span class="detail-value">$${data.free_shipping_threshold || 'N/A'}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('viewMethodModal').style.display = 'block';
+        });
+}
+
+function submitZone(event) {
+    event.preventDefault();
+    
+    const submitText = document.getElementById('zoneSubmitText');
+    const loadingText = document.getElementById('zoneLoadingText');
+    submitText.style.display = 'none';
+    loadingText.style.display = 'inline';
+    
+    const formData = new FormData(document.getElementById('zoneForm'));
+    
+    const url = currentZoneId 
+        ? `/custom-admin/shipping/zones/${currentZoneId}/update/`
+        : '/custom-admin/shipping/zones/create/';
+    
+    fetch(url, {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            closeZoneModal();
+            location.reload();
+        } else {
+            alert('Error: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred while saving the zone.');
+    })
+    .finally(() => {
+        submitText.style.display = 'inline';
+        loadingText.style.display = 'none';
+    });
+}
+
+function submitMethod(event) {
+    event.preventDefault();
+    
+    const submitText = document.getElementById('methodSubmitText');
+    const loadingText = document.getElementById('methodLoadingText');
+    submitText.style.display = 'none';
+    loadingText.style.display = 'inline';
+    
+    const formData = new FormData(document.getElementById('methodForm'));
+    
+    const url = currentMethodId 
+        ? `/custom-admin/shipping/methods/${currentMethodId}/update/`
+        : '/custom-admin/shipping/methods/create/';
+    
+    fetch(url, {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            closeMethodModal();
+            location.reload();
+        } else {
+            alert('Error: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred while saving the method.');
+    })
+    .finally(() => {
+        submitText.style.display = 'inline';
+        loadingText.style.display = 'none';
+    });
+}
+
+function manageZoneMethods(zoneId) {
+    // Implementation for managing methods within a zone
+    alert('Zone methods management will be implemented here');
+}
+
+function toggleMethodStatus(methodId) {
+    fetch(`/custom-admin/shipping/methods/${methodId}/toggle-status/`, {
+        method: 'POST'
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        } else {
+            alert('Error: ' + data.message);
+        }
+    });
+}
+
+function deleteZone(zoneId) {
+    if (confirm('Are you sure you want to delete this shipping zone?')) {
+        fetch(`/custom-admin/shipping/zones/${zoneId}/delete/`, {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Error: ' + data.message);
+            }
+        });
+    }
+}
+
+function deleteMethod(methodId) {
+    if (confirm('Are you sure you want to delete this shipping method?')) {
+        fetch(`/custom-admin/shipping/methods/${methodId}/delete/`, {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Error: ' + data.message);
+            }
+        });
+    }
+}
+
+function closeZoneModal() {
+    document.getElementById('zoneModal').style.display = 'none';
+}
+
+function closeMethodModal() {
+    document.getElementById('methodModal').style.display = 'none';
+}
+
+function closeViewZoneModal() {
+    document.getElementById('viewZoneModal').style.display = 'none';
+}
+
+function closeViewMethodModal() {
+    document.getElementById('viewMethodModal').style.display = 'none';
+}
+
+// Close modal when clicking outside
+window.onclick = function(event) {
+    const zoneModal = document.getElementById('zoneModal');
+    const methodModal = document.getElementById('methodModal');
+    const viewZoneModal = document.getElementById('viewZoneModal');
+    const viewMethodModal = document.getElementById('viewMethodModal');
+    
+    if (event.target === zoneModal) {
+        closeZoneModal();
+    }
+    if (event.target === methodModal) {
+        closeMethodModal();
+    }
+    if (event.target === viewZoneModal) {
+        closeViewZoneModal();
+    }
+    if (event.target === viewMethodModal) {
+        closeViewMethodModal();
+    }
+}
+</script>
+{% endblock %}
+

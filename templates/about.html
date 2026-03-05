@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}About Us - Errix Originals{% endblock %}
+
+
+
+{% block content %}
+<!-- Premium Page Header -->
+<div class="page-header">
+  <div class="floating-element"></div>
+  <div class="floating-element"></div>
+  <div class="floating-element"></div>
+  <h1>About Errix Originals</h1>
+  <p class="subtitle">Empowering communities through handmade footwear and sustainable impact</p>
+</div>
+
+<div class="content-container">
+  <!-- Our Story Section -->
+  <section class="section">
+    <div class="section-header">
+      <h2 class="section-title">Our Story</h2>
+      <p class="section-subtitle">From humble beginnings to community transformation</p>
+    </div>
+    
+    <div class="story-section">
+      <div class="story-content">
+        <p>Errix Originals was born from a simple yet powerful vision: to create beautiful, handmade footwear while making a meaningful difference in the lives of Nigerian communities. What started as a small workshop has grown into a movement for positive change.</p>
+        
+        <p>Our journey began when our founder, inspired by the rich cultural heritage of Nigerian craftsmanship, decided to combine traditional shoemaking techniques with modern design principles. But we didn't stop there – we made a commitment that every pair of shoes would contribute to something bigger than fashion.</p>
+        
+        <p>Today, Errix Originals stands as a testament to what happens when business meets purpose. Every purchase directly supports girl-child education initiatives and provides sustainable livelihoods for local artisans. We're not just selling shoes; we're building futures, one step at a time.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- What We Do Section -->
+  <section class="section">
+    <div class="section-header">
+      <h2 class="section-title">What We Do</h2>
+      <p class="section-subtitle">Creating impact through craftsmanship and community</p>
+    </div>
+    
+    <div class="content-grid">
+      <div class="content-card">
+        <div class="card-icon">👟</div>
+        <h3 class="card-title">Handcrafted Footwear</h3>
+        <p class="card-content">We create premium, handmade shoes and sandals using traditional Nigerian techniques combined with contemporary design. Each piece is unique, comfortable, and built to last.</p>
+      </div>
+      
+      <div class="content-card">
+        <div class="card-icon">🎓</div>
+        <h3 class="card-title">Girl-Child Education</h3>
+        <p class="card-content">A portion of every sale goes directly to supporting girls' education in Nigeria. We believe education is the foundation for breaking cycles of poverty and building stronger communities.</p>
+      </div>
+      
+      <div class="content-card">
+        <div class="card-icon">🤝</div>
+        <h3 class="card-title">Artisan Empowerment</h3>
+        <p class="card-content">We work directly with local artisans, providing fair wages and sustainable employment opportunities. This helps preserve traditional crafts while improving livelihoods.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Our Values Section -->
+  <section class="section">
+    <div class="section-header">
+      <h2 class="section-title">Our Values</h2>
+      <p class="section-subtitle">The principles that guide everything we do</p>
+    </div>
+    
+    <div class="values-grid">
+      <div class="value-item">
+        <div class="value-icon">✨</div>
+        <h3 class="value-title">Quality</h3>
+        <p class="value-description">We never compromise on the quality of our products, ensuring every pair meets the highest standards of craftsmanship.</p>
+      </div>
+      
+      <div class="value-item">
+        <div class="value-icon">🌱</div>
+        <h3 class="value-title">Sustainability</h3>
+        <p class="value-description">We're committed to sustainable practices, from sourcing materials to supporting long-term community development.</p>
+      </div>
+      
+      <div class="value-item">
+        <div class="value-icon">❤️</div>
+        <h3 class="value-title">Community</h3>
+        <p class="value-description">Every decision we make considers the impact on our community, from artisans to customers to the girls we support.</p>
+      </div>
+      
+      <div class="value-item">
+        <div class="value-icon">🚀</div>
+        <h3 class="value-title">Innovation</h3>
+        <p class="value-description">We continuously innovate in design and social impact, finding new ways to create positive change.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Call to Action Section -->
+  <section class="section">
+    <div class="cta-section">
+      <h2 class="cta-title">Join Our Mission</h2>
+      <p class="cta-description">Every purchase you make contributes to a larger story of community transformation and empowerment. Be part of something meaningful.</p>
+      <a href="{% url 'shop_page' %}" class="cta-button">Shop Our Collection</a>
+    </div>
+  </section>
+</div>
+
+<style>
+  .story-content {
+    text-align: justify;
+  }
+</style>
+{% endblock %}
+

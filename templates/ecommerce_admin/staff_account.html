@@ -1,0 +1,675 @@
+{% extends 'ecommerce_admin/base.html' %}
+{% load static %}
+{% block title %}Staff Account Management{% endblock %}
+{% block page_title %}Staff Account Management{% endblock %}
+{% block content %}
+<div class="staff-account-container">
+    <!-- Header Section -->
+    <div class="page-header">
+        <div class="header-content">
+            <h2>👥 Staff Account Management</h2>
+            <p>Manage staff accounts, roles, permissions, and access control for your ecommerce platform</p>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-primary" onclick="openAddStaffModal()">
+                <i class="fas fa-plus"></i> Add Staff
+            </button>
+            <button class="btn btn-secondary" onclick="openRoleModal()">
+                <i class="fas fa-user-tag"></i> Manage Roles
+            </button>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-content">
+                <h3>24</h3>
+                <p>Total Staff</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-user-shield"></i>
+            </div>
+            <div class="stat-content">
+                <h3>8</h3>
+                <p>Active Roles</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div class="stat-content">
+                <h3>18</h3>
+                <p>Online Now</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            <div class="stat-content">
+                <h3>5</h3>
+                <p>Admin Users</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search and Filter -->
+    <div class="search-filter-section">
+        <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" id="staffSearch" placeholder="Search staff members..." onkeyup="filterStaff()">
+        </div>
+        <div class="filter-options">
+            <select id="roleFilter" onchange="filterStaff()">
+                <option value="">All Roles</option>
+                <option value="admin">Administrator</option>
+                <option value="manager">Manager</option>
+                <option value="support">Customer Support</option>
+                <option value="inventory">Inventory Manager</option>
+                <option value="marketing">Marketing Specialist</option>
+            </select>
+            <select id="statusFilter" onchange="filterStaff()">
+                <option value="">All Status</option>
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+                <option value="suspended">Suspended</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Staff Members Table -->
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Staff Member</th>
+                    <th>Role</th>
+                    <th>Email</th>
+                    <th>Status</th>
+                    <th>Last Login</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="staffTable">
+                <tr>
+                    <td>
+                        <div class="staff-info">
+                            <div class="staff-avatar">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="staff-details">
+                                <div class="staff-name">John Admin</div>
+                                <div class="staff-id">#STAFF001</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td><span class="role-badge admin">Administrator</span></td>
+                    <td>john.admin@errix.com</td>
+                    <td><span class="status-badge active">Active</span></td>
+                    <td>2 hours ago</td>
+                    <td class="actions">
+                        <button class="btn-icon" onclick="viewStaff(1)" title="View">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="btn-icon" onclick="editStaff(1)" title="Edit">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn-icon" onclick="toggleStaffStatus(1)" title="Toggle Status">
+                            <i class="fas fa-toggle-on"></i>
+                        </button>
+                        <button class="btn-icon" onclick="deleteStaff(1)" title="Delete">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <div class="staff-info">
+                            <div class="staff-avatar">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="staff-details">
+                                <div class="staff-name">Sarah Manager</div>
+                                <div class="staff-id">#STAFF002</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td><span class="role-badge manager">Manager</span></td>
+                    <td>sarah.manager@errix.com</td>
+                    <td><span class="status-badge active">Active</span></td>
+                    <td>1 day ago</td>
+                    <td class="actions">
+                        <button class="btn-icon" onclick="viewStaff(2)" title="View">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="btn-icon" onclick="editStaff(2)" title="Edit">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn-icon" onclick="toggleStaffStatus(2)" title="Toggle Status">
+                            <i class="fas fa-toggle-on"></i>
+                        </button>
+                        <button class="btn-icon" onclick="deleteStaff(2)" title="Delete">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <div class="staff-info">
+                            <div class="staff-avatar">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="staff-details">
+                                <div class="staff-name">Mike Support</div>
+                                <div class="staff-id">#STAFF003</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td><span class="role-badge support">Customer Support</span></td>
+                    <td>mike.support@errix.com</td>
+                    <td><span class="status-badge active">Active</span></td>
+                    <td>Online now</td>
+                    <td class="actions">
+                        <button class="btn-icon" onclick="viewStaff(3)" title="View">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="btn-icon" onclick="editStaff(3)" title="Edit">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn-icon" onclick="toggleStaffStatus(3)" title="Toggle Status">
+                            <i class="fas fa-toggle-on"></i>
+                        </button>
+                        <button class="btn-icon" onclick="deleteStaff(3)" title="Delete">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Add/Edit Staff Modal -->
+<div id="staffModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="staffModalTitle">Add Staff Member</h3>
+            <span class="close" onclick="closeStaffModal()">&times;</span>
+        </div>
+        <form id="staffForm" onsubmit="saveStaff(event)">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="staffFirstName">First Name *</label>
+                    <input type="text" id="staffFirstName" name="staffFirstName" required>
+                </div>
+                <div class="form-group">
+                    <label for="staffLastName">Last Name *</label>
+                    <input type="text" id="staffLastName" name="staffLastName" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="staffEmail">Email *</label>
+                <input type="email" id="staffEmail" name="staffEmail" required>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="staffRole">Role *</label>
+                    <select id="staffRole" name="staffRole" required>
+                        <option value="">Select Role</option>
+                        <option value="admin">Administrator</option>
+                        <option value="manager">Manager</option>
+                        <option value="support">Customer Support</option>
+                        <option value="inventory">Inventory Manager</option>
+                        <option value="marketing">Marketing Specialist</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="staffDepartment">Department</label>
+                    <select id="staffDepartment" name="staffDepartment">
+                        <option value="">Select Department</option>
+                        <option value="operations">Operations</option>
+                        <option value="customer-service">Customer Service</option>
+                        <option value="inventory">Inventory</option>
+                        <option value="marketing">Marketing</option>
+                        <option value="finance">Finance</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="staffPhone">Phone</label>
+                    <input type="tel" id="staffPhone" name="staffPhone">
+                </div>
+                <div class="form-group">
+                    <label for="staffExtension">Extension</label>
+                    <input type="text" id="staffExtension" name="staffExtension">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="staffPermissions">Permissions</label>
+                <div class="permissions-grid">
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="permissions" value="products">
+                        <span class="checkmark"></span>
+                        Manage Products
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="permissions" value="orders">
+                        <span class="checkmark"></span>
+                        Manage Orders
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="permissions" value="customers">
+                        <span class="checkmark"></span>
+                        Manage Customers
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="permissions" value="inventory">
+                        <span class="checkmark"></span>
+                        Manage Inventory
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="permissions" value="reports">
+                        <span class="checkmark"></span>
+                        View Reports
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="permissions" value="settings">
+                        <span class="checkmark"></span>
+                        System Settings
+                    </label>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="staffActive" name="staffActive" checked>
+                    <span class="checkmark"></span>
+                    Active Account
+                </label>
+            </div>
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeStaffModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary">
+                    <span id="staffSubmitText">Save Staff</span>
+                    <span id="staffSubmitLoading" style="display: none;">Saving...</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- View Staff Modal -->
+<div id="viewStaffModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Staff Member Details</h3>
+            <span class="close" onclick="closeViewStaffModal()">&times;</span>
+        </div>
+        <div class="staff-details-view">
+            <div class="detail-row">
+                <div class="detail-label">Full Name:</div>
+                <div class="detail-value" id="viewStaffName">-</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Staff ID:</div>
+                <div class="detail-value" id="viewStaffId">-</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Email:</div>
+                <div class="detail-value" id="viewStaffEmail">-</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Role:</div>
+                <div class="detail-value" id="viewStaffRole">-</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Department:</div>
+                <div class="detail-value" id="viewStaffDepartment">-</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Phone:</div>
+                <div class="detail-value" id="viewStaffPhone">-</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Status:</div>
+                <div class="detail-value" id="viewStaffStatus">-</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Last Login:</div>
+                <div class="detail-value" id="viewStaffLastLogin">-</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Permissions:</div>
+                <div class="detail-value" id="viewStaffPermissions">-</div>
+            </div>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="closeViewStaffModal()">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- Role Management Modal -->
+<div id="roleModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Role Management</h3>
+            <span class="close" onclick="closeRoleModal()">&times;</span>
+        </div>
+        <div class="role-management">
+            <div class="roles-list">
+                <h4>Available Roles</h4>
+                <div class="role-item">
+                    <div class="role-header">
+                        <h5>Administrator</h5>
+                        <span class="role-count">3 users</span>
+                    </div>
+                    <p>Full access to all system features and settings</p>
+                    <div class="role-permissions">
+                        <span class="permission-tag">All Permissions</span>
+                    </div>
+                </div>
+                <div class="role-item">
+                    <div class="role-header">
+                        <h5>Manager</h5>
+                        <span class="role-count">5 users</span>
+                    </div>
+                    <p>Manage products, orders, customers, and view reports</p>
+                    <div class="role-permissions">
+                        <span class="permission-tag">Products</span>
+                        <span class="permission-tag">Orders</span>
+                        <span class="permission-tag">Customers</span>
+                        <span class="permission-tag">Reports</span>
+                    </div>
+                </div>
+                <div class="role-item">
+                    <div class="role-header">
+                        <h5>Customer Support</h5>
+                        <span class="role-count">8 users</span>
+                    </div>
+                    <p>Handle customer inquiries and manage orders</p>
+                    <div class="role-permissions">
+                        <span class="permission-tag">Orders</span>
+                        <span class="permission-tag">Customers</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="closeRoleModal()">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="deleteStaffModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Delete Staff Member</h3>
+            <span class="close" onclick="closeDeleteStaffModal()">&times;</span>
+        </div>
+        <div class="delete-confirmation">
+            <p>Are you sure you want to delete this staff member?</p>
+            <p><strong>This action cannot be undone.</strong></p>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="closeDeleteStaffModal()">Cancel</button>
+            <button class="btn btn-danger" onclick="confirmDeleteStaff()">Delete</button>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentStaffId = null;
+let staffMembers = [
+    {
+        id: 1,
+        firstName: 'John',
+        lastName: 'Admin',
+        email: 'john.admin@errix.com',
+        role: 'admin',
+        department: 'operations',
+        phone: '+91 98765 43210',
+        extension: '101',
+        permissions: ['products', 'orders', 'customers', 'inventory', 'reports', 'settings'],
+        status: 'active',
+        lastLogin: '2 hours ago'
+    },
+    {
+        id: 2,
+        firstName: 'Sarah',
+        lastName: 'Manager',
+        email: 'sarah.manager@errix.com',
+        role: 'manager',
+        department: 'operations',
+        phone: '+91 98765 43211',
+        extension: '102',
+        permissions: ['products', 'orders', 'customers', 'reports'],
+        status: 'active',
+        lastLogin: '1 day ago'
+    },
+    {
+        id: 3,
+        firstName: 'Mike',
+        lastName: 'Support',
+        email: 'mike.support@errix.com',
+        role: 'support',
+        department: 'customer-service',
+        phone: '+91 98765 43212',
+        extension: '103',
+        permissions: ['orders', 'customers'],
+        status: 'active',
+        lastLogin: 'Online now'
+    }
+];
+
+function openAddStaffModal() {
+    currentStaffId = null;
+    document.getElementById('staffModalTitle').textContent = 'Add Staff Member';
+    document.getElementById('staffForm').reset();
+    document.getElementById('staffSubmitText').textContent = 'Save Staff';
+    document.getElementById('staffModal').style.display = 'block';
+}
+
+function editStaff(id) {
+    const staff = staffMembers.find(s => s.id === id);
+    if (!staff) return;
+    
+    currentStaffId = id;
+    document.getElementById('staffModalTitle').textContent = 'Edit Staff Member';
+    document.getElementById('staffFirstName').value = staff.firstName;
+    document.getElementById('staffLastName').value = staff.lastName;
+    document.getElementById('staffEmail').value = staff.email;
+    document.getElementById('staffRole').value = staff.role;
+    document.getElementById('staffDepartment').value = staff.department;
+    document.getElementById('staffPhone').value = staff.phone;
+    document.getElementById('staffExtension').value = staff.extension;
+    document.getElementById('staffActive').checked = staff.status === 'active';
+    
+    // Reset permissions
+    document.querySelectorAll('input[name="permissions"]').forEach(checkbox => {
+        checkbox.checked = staff.permissions.includes(checkbox.value);
+    });
+    
+    document.getElementById('staffSubmitText').textContent = 'Update Staff';
+    document.getElementById('staffModal').style.display = 'block';
+}
+
+function closeStaffModal() {
+    document.getElementById('staffModal').style.display = 'none';
+}
+
+function viewStaff(id) {
+    const staff = staffMembers.find(s => s.id === id);
+    if (!staff) return;
+    
+    document.getElementById('viewStaffName').textContent = staff.firstName + ' ' + staff.lastName;
+    document.getElementById('viewStaffId').textContent = '#STAFF' + staff.id.toString().padStart(3, '0');
+    document.getElementById('viewStaffEmail').textContent = staff.email;
+    document.getElementById('viewStaffRole').textContent = staff.role.charAt(0).toUpperCase() + staff.role.slice(1);
+    document.getElementById('viewStaffDepartment').textContent = staff.department ? staff.department.charAt(0).toUpperCase() + staff.department.slice(1) : 'Not assigned';
+    document.getElementById('viewStaffPhone').textContent = staff.phone || 'Not provided';
+    document.getElementById('viewStaffStatus').textContent = staff.status.charAt(0).toUpperCase() + staff.status.slice(1);
+    document.getElementById('viewStaffLastLogin').textContent = staff.lastLogin;
+    document.getElementById('viewStaffPermissions').textContent = staff.permissions.map(p => p.charAt(0).toUpperCase() + p.slice(1)).join(', ');
+    
+    document.getElementById('viewStaffModal').style.display = 'block';
+}
+
+function closeViewStaffModal() {
+    document.getElementById('viewStaffModal').style.display = 'none';
+}
+
+function openRoleModal() {
+    document.getElementById('roleModal').style.display = 'block';
+}
+
+function closeRoleModal() {
+    document.getElementById('roleModal').style.display = 'none';
+}
+
+function toggleStaffStatus(id) {
+    const staff = staffMembers.find(s => s.id === id);
+    if (!staff) return;
+    
+    staff.status = staff.status === 'active' ? 'inactive' : 'active';
+    renderStaffTable();
+}
+
+function deleteStaff(id) {
+    currentStaffId = id;
+    document.getElementById('deleteStaffModal').style.display = 'block';
+}
+
+function closeDeleteStaffModal() {
+    document.getElementById('deleteStaffModal').style.display = 'none';
+}
+
+function confirmDeleteStaff() {
+    if (currentStaffId) {
+        staffMembers = staffMembers.filter(s => s.id !== currentStaffId);
+        renderStaffTable();
+        closeDeleteStaffModal();
+    }
+}
+
+function saveStaff(event) {
+    event.preventDefault();
+    
+    const formData = new FormData(event.target);
+    const permissions = Array.from(formData.getAll('permissions'));
+    
+    const staffData = {
+        firstName: formData.get('staffFirstName'),
+        lastName: formData.get('staffLastName'),
+        email: formData.get('staffEmail'),
+        role: formData.get('staffRole'),
+        department: formData.get('staffDepartment'),
+        phone: formData.get('staffPhone'),
+        extension: formData.get('staffExtension'),
+        permissions: permissions,
+        status: formData.get('staffActive') ? 'active' : 'inactive'
+    };
+    
+    if (currentStaffId) {
+        // Edit existing
+        const index = staffMembers.findIndex(s => s.id === currentStaffId);
+        if (index !== -1) {
+            staffMembers[index] = { ...staffMembers[index], ...staffData };
+        }
+    } else {
+        // Add new
+        const newId = Math.max(...staffMembers.map(s => s.id), 0) + 1;
+        staffMembers.push({
+            id: newId,
+            ...staffData,
+            lastLogin: 'Never'
+        });
+    }
+    
+    renderStaffTable();
+    closeStaffModal();
+}
+
+function filterStaff() {
+    const searchTerm = document.getElementById('staffSearch').value.toLowerCase();
+    const roleFilter = document.getElementById('roleFilter').value;
+    const statusFilter = document.getElementById('statusFilter').value;
+    
+    const filtered = staffMembers.filter(staff => {
+        const matchesSearch = (staff.firstName + ' ' + staff.lastName).toLowerCase().includes(searchTerm) ||
+                            staff.email.toLowerCase().includes(searchTerm);
+        const matchesRole = !roleFilter || staff.role === roleFilter;
+        const matchesStatus = !statusFilter || staff.status === statusFilter;
+        
+        return matchesSearch && matchesRole && matchesStatus;
+    });
+    
+    renderStaffTable(filtered);
+}
+
+function renderStaffTable(data = staffMembers) {
+    const tbody = document.getElementById('staffTable');
+    tbody.innerHTML = '';
+    
+    data.forEach(staff => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td>
+                <div class="staff-info">
+                    <div class="staff-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="staff-details">
+                        <div class="staff-name">${staff.firstName} ${staff.lastName}</div>
+                        <div class="staff-id">#STAFF${staff.id.toString().padStart(3, '0')}</div>
+                    </div>
+                </div>
+            </td>
+            <td><span class="role-badge ${staff.role}">${staff.role.charAt(0).toUpperCase() + staff.role.slice(1)}</span></td>
+            <td>${staff.email}</td>
+            <td><span class="status-badge ${staff.status}">${staff.status.charAt(0).toUpperCase() + staff.status.slice(1)}</span></td>
+            <td>${staff.lastLogin}</td>
+            <td class="actions">
+                <button class="btn-icon" onclick="viewStaff(${staff.id})" title="View">
+                    <i class="fas fa-eye"></i>
+                </button>
+                <button class="btn-icon" onclick="editStaff(${staff.id})" title="Edit">
+                    <i class="fas fa-edit"></i>
+                </button>
+                <button class="btn-icon" onclick="toggleStaffStatus(${staff.id})" title="Toggle Status">
+                    <i class="fas fa-toggle-${staff.status === 'active' ? 'on' : 'off'}"></i>
+                </button>
+                <button class="btn-icon" onclick="deleteStaff(${staff.id})" title="Delete">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </td>
+        `;
+        tbody.appendChild(row);
+    });
+}
+
+// Close modals when clicking outside
+window.onclick = function(event) {
+    const modals = document.querySelectorAll('.modal');
+    modals.forEach(modal => {
+        if (event.target === modal) {
+            modal.style.display = 'none';
+        }
+    });
+}
+
+// Initialize
+document.addEventListener('DOMContentLoaded', function() {
+    renderStaffTable();
+});
+</script>
+{% endblock %}
+

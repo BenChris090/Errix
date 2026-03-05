@@ -1,0 +1,542 @@
+{% extends 'ecommerce_admin/base.html' %}
+{% load static %}
+{% block title %}Integrations Management{% endblock %}
+{% block page_title %}Integrations Management{% endblock %}
+{% block content %}
+<div class="integrations-container">
+    <!-- Header Section -->
+    <div class="page-header">
+        <div class="header-content">
+            <h2>🔌 Integrations Management</h2>
+            <p>Connect and manage third-party services, APIs, and external platforms</p>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-primary" onclick="openAddModal()">
+                <i class="fas fa-plus"></i> Add Integration
+            </button>
+            <button class="btn btn-secondary" onclick="refreshAllIntegrations()">
+                <i class="fas fa-sync-alt"></i> Refresh All
+            </button>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-plug"></i>
+            </div>
+            <div class="stat-content">
+                <h3>Total Integrations</h3>
+                <p class="stat-value">{{ total_integrations|default:"0" }}</p>
+                <span class="stat-period">Connected</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="stat-content">
+                <h3>Active</h3>
+                <p class="stat-value">{{ active_integrations|default:"0" }}</p>
+                <span class="stat-period">Working</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div class="stat-content">
+                <h3>Issues</h3>
+                <p class="stat-value">{{ issues_count|default:"0" }}</p>
+                <span class="stat-period">Need Attention</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div class="stat-content">
+                <h3>Last Sync</h3>
+                <p class="stat-value">{{ last_sync|default:"Never" }}</p>
+                <span class="stat-period">Data Update</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Integration Categories -->
+    <div class="integration-categories">
+        <div class="category-section">
+            <h3>📊 Analytics & Marketing</h3>
+            <div class="integrations-grid">
+                {% for integration in integrations %}
+                {% if integration.category == 'analytics' %}
+                <div class="integration-card" data-status="{{ integration.status }}">
+                    <div class="integration-header">
+                        <div class="integration-logo">
+                            <i class="{{ integration.icon_class }}"></i>
+                        </div>
+                        <div class="integration-info">
+                            <h4>{{ integration.name }}</h4>
+                            <p>{{ integration.description }}</p>
+                        </div>
+                        <div class="integration-status">
+                            <span class="status-badge status-{{ integration.status }}">
+                                {{ integration.status|title }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="integration-details">
+                        <div class="detail-row">
+                            <span class="detail-label">API Key:</span>
+                            <span class="detail-value">{{ integration.api_key|truncatechars:20 }}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Last Sync:</span>
+                            <span class="detail-value">{{ integration.last_sync|date:"M d, Y H:i"|default:"Never" }}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Data Points:</span>
+                            <span class="detail-value">{{ integration.data_points|default:"0" }}</span>
+                        </div>
+                    </div>
+                    <div class="integration-actions">
+                        <button class="btn btn-sm btn-info" onclick="viewIntegration({{ integration.id }})">
+                            <i class="fas fa-eye"></i> View
+                        </button>
+                        <button class="btn btn-sm btn-warning" onclick="editIntegration({{ integration.id }})">
+                            <i class="fas fa-edit"></i> Edit
+                        </button>
+                        <button class="btn btn-sm btn-success" onclick="testIntegration({{ integration.id }})">
+                            <i class="fas fa-play"></i> Test
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteIntegration({{ integration.id }})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+                {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="category-section">
+            <h3>💳 Payment & Shipping</h3>
+            <div class="integrations-grid">
+                {% for integration in integrations %}
+                {% if integration.category == 'payment' %}
+                <div class="integration-card" data-status="{{ integration.status }}">
+                    <div class="integration-header">
+                        <div class="integration-logo">
+                            <i class="{{ integration.icon_class }}"></i>
+                        </div>
+                        <div class="integration-info">
+                            <h4>{{ integration.name }}</h4>
+                            <p>{{ integration.description }}</p>
+                        </div>
+                        <div class="integration-status">
+                            <span class="status-badge status-{{ integration.status }}">
+                                {{ integration.status|title }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="integration-details">
+                        <div class="detail-row">
+                            <span class="detail-label">API Key:</span>
+                            <span class="detail-value">{{ integration.api_key|truncatechars:20 }}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Last Sync:</span>
+                            <span class="detail-value">{{ integration.last_sync|date:"M d, Y H:i"|default:"Never" }}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Data Points:</span>
+                            <span class="detail-value">{{ integration.data_points|default:"0" }}</span>
+                        </div>
+                    </div>
+                    <div class="integration-actions">
+                        <button class="btn btn-sm btn-info" onclick="viewIntegration({{ integration.id }})">
+                            <i class="fas fa-eye"></i> View
+                        </button>
+                        <button class="btn btn-sm btn-warning" onclick="editIntegration({{ integration.id }})">
+                            <i class="fas fa-edit"></i> Edit
+                        </button>
+                        <button class="btn btn-sm btn-success" onclick="testIntegration({{ integration.id }})">
+                            <i class="fas fa-play"></i> Test
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteIntegration({{ integration.id }})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+                {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="category-section">
+            <h3>📧 Communication & Social</h3>
+            <div class="integrations-grid">
+                {% for integration in integrations %}
+                {% if integration.category == 'communication' %}
+                <div class="integration-card" data-status="{{ integration.status }}">
+                    <div class="integration-header">
+                        <div class="integration-logo">
+                            <i class="{{ integration.icon_class }}"></i>
+                        </div>
+                        <div class="integration-info">
+                            <h4>{{ integration.name }}</h4>
+                            <p>{{ integration.description }}</p>
+                        </div>
+                        <div class="integration-status">
+                            <span class="status-badge status-{{ integration.status }}">
+                                {{ integration.status|title }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="integration-details">
+                        <div class="detail-row">
+                            <span class="detail-label">API Key:</span>
+                            <span class="detail-value">{{ integration.api_key|truncatechars:20 }}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Last Sync:</span>
+                            <span class="detail-value">{{ integration.last_sync|date:"M d, Y H:i"|default:"Never" }}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Data Points:</span>
+                            <span class="detail-value">{{ integration.data_points|default:"0" }}</span>
+                        </div>
+                    </div>
+                    <div class="integration-actions">
+                        <button class="btn btn-sm btn-info" onclick="viewIntegration({{ integration.id }})">
+                            <i class="fas fa-eye"></i> View
+                        </button>
+                        <button class="btn btn-sm btn-warning" onclick="editIntegration({{ integration.id }})">
+                            <i class="fas fa-edit"></i> Edit
+                        </button>
+                        <button class="btn btn-sm btn-success" onclick="testIntegration({{ integration.id }})">
+                            <i class="fas fa-play"></i> Test
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteIntegration({{ integration.id }})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+                {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+
+        {% if integrations|length == 0 %}
+        <div class="empty-state">
+            <div class="empty-content">
+                <i class="fas fa-plug"></i>
+                <h3>No Integrations Found</h3>
+                <p>Start connecting your store with third-party services to enhance functionality.</p>
+                <button class="btn btn-primary" onclick="openAddModal()">
+                    <i class="fas fa-plus"></i> Add First Integration
+                </button>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Add/Edit Integration Modal -->
+<div id="integrationModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="modalTitle">Add New Integration</h3>
+            <span class="close" onclick="closeIntegrationModal()">&times;</span>
+        </div>
+        <form id="integrationForm" onsubmit="submitIntegration(event)">
+            <div class="modal-body">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="integrationName">Integration Name *</label>
+                        <input type="text" id="integrationName" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="integrationCategory">Category *</label>
+                        <select id="integrationCategory" name="category" required>
+                            <option value="">Select Category</option>
+                            <option value="analytics">Analytics & Marketing</option>
+                            <option value="payment">Payment & Shipping</option>
+                            <option value="communication">Communication & Social</option>
+                            <option value="inventory">Inventory Management</option>
+                            <option value="accounting">Accounting & Finance</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="integrationDescription">Description</label>
+                        <textarea id="integrationDescription" name="description" rows="2"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="integrationIcon">Icon Class</label>
+                        <input type="text" id="integrationIcon" name="icon_class" placeholder="fas fa-chart-line">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="integrationApiKey">API Key *</label>
+                        <input type="text" id="integrationApiKey" name="api_key" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="integrationSecret">API Secret</label>
+                        <input type="password" id="integrationSecret" name="api_secret">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="integrationEndpoint">API Endpoint</label>
+                        <input type="url" id="integrationEndpoint" name="api_endpoint" placeholder="https://api.example.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="integrationStatus">Status</label>
+                        <select id="integrationStatus" name="status">
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                            <option value="testing">Testing</option>
+                            <option value="error">Error</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="integrationConfig">Configuration (JSON)</label>
+                    <textarea id="integrationConfig" name="configuration" rows="4" placeholder='{"key": "value"}'></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeIntegrationModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary">
+                    <span id="submitText">Add Integration</span>
+                    <span id="loadingText" style="display: none;">
+                        <i class="fas fa-spinner fa-spin"></i> Saving...
+                    </span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- View Integration Modal -->
+<div id="viewIntegrationModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Integration Details</h3>
+            <span class="close" onclick="closeViewModal()">&times;</span>
+        </div>
+        <div class="modal-body" id="integrationDetails">
+            <!-- Integration details will be populated here -->
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeViewModal()">Close</button>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentIntegrationId = null;
+
+function openAddModal() {
+    document.getElementById('modalTitle').textContent = 'Add New Integration';
+    document.getElementById('integrationForm').reset();
+    document.getElementById('submitText').textContent = 'Add Integration';
+    currentIntegrationId = null;
+    document.getElementById('integrationModal').style.display = 'block';
+}
+
+function editIntegration(integrationId) {
+    fetch(`/custom-admin/integrations/${integrationId}/`)
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('modalTitle').textContent = 'Edit Integration';
+            document.getElementById('integrationName').value = data.name;
+            document.getElementById('integrationCategory').value = data.category;
+            document.getElementById('integrationDescription').value = data.description || '';
+            document.getElementById('integrationIcon').value = data.icon_class || '';
+            document.getElementById('integrationApiKey').value = data.api_key;
+            document.getElementById('integrationSecret').value = data.api_secret || '';
+            document.getElementById('integrationEndpoint').value = data.api_endpoint || '';
+            document.getElementById('integrationStatus').value = data.status;
+            document.getElementById('integrationConfig').value = data.configuration || '';
+            document.getElementById('submitText').textContent = 'Update Integration';
+            currentIntegrationId = integrationId;
+            document.getElementById('integrationModal').style.display = 'block';
+        });
+}
+
+function viewIntegration(integrationId) {
+    fetch(`/custom-admin/integrations/${integrationId}/`)
+        .then(response => response.json())
+        .then(data => {
+            const details = document.getElementById('integrationDetails');
+            details.innerHTML = `
+                <div class="integration-details">
+                    <div class="detail-section">
+                        <h4>Basic Information</h4>
+                        <div class="detail-grid">
+                            <div class="detail-item">
+                                <span class="detail-label">Name:</span>
+                                <span class="detail-value">${data.name}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Category:</span>
+                                <span class="detail-value">${data.category}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Status:</span>
+                                <span class="detail-value">
+                                    <span class="status-badge status-${data.status}">${data.status}</span>
+                                </span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Description:</span>
+                                <span class="detail-value">${data.description || 'N/A'}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="detail-section">
+                        <h4>API Configuration</h4>
+                        <div class="detail-grid">
+                            <div class="detail-item">
+                                <span class="detail-label">API Key:</span>
+                                <span class="detail-value">${data.api_key}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">API Secret:</span>
+                                <span class="detail-value">${data.api_secret ? '***' + data.api_secret.slice(-4) : 'N/A'}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Endpoint:</span>
+                                <span class="detail-value">${data.api_endpoint || 'N/A'}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Last Sync:</span>
+                                <span class="detail-value">${data.last_sync ? new Date(data.last_sync).toLocaleString() : 'Never'}</span>
+                            </div>
+                        </div>
+                    </div>
+                    ${data.configuration ? `
+                    <div class="detail-section">
+                        <h4>Configuration</h4>
+                        <pre class="config-json">${JSON.stringify(JSON.parse(data.configuration), null, 2)}</pre>
+                    </div>
+                    ` : ''}
+                </div>
+            `;
+            document.getElementById('viewIntegrationModal').style.display = 'block';
+        });
+}
+
+function submitIntegration(event) {
+    event.preventDefault();
+    
+    const submitText = document.getElementById('submitText');
+    const loadingText = document.getElementById('loadingText');
+    submitText.style.display = 'none';
+    loadingText.style.display = 'inline';
+    
+    const formData = new FormData(document.getElementById('integrationForm'));
+    
+    const url = currentIntegrationId 
+        ? `/custom-admin/integrations/${currentIntegrationId}/update/`
+        : '/custom-admin/integrations/create/';
+    
+    fetch(url, {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            closeIntegrationModal();
+            location.reload();
+        } else {
+            alert('Error: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred while saving the integration.');
+    })
+    .finally(() => {
+        submitText.style.display = 'inline';
+        loadingText.style.display = 'none';
+    });
+}
+
+function testIntegration(integrationId) {
+    if (confirm('Test this integration connection?')) {
+        fetch(`/custom-admin/integrations/${integrationId}/test/`, {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Integration test successful!');
+            } else {
+                alert('Integration test failed: ' + data.message);
+            }
+        });
+    }
+}
+
+function deleteIntegration(integrationId) {
+    if (confirm('Are you sure you want to delete this integration?')) {
+        fetch(`/custom-admin/integrations/${integrationId}/delete/`, {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Error: ' + data.message);
+            }
+        });
+    }
+}
+
+function refreshAllIntegrations() {
+    if (confirm('Refresh all integrations? This may take a few moments.')) {
+        fetch('/custom-admin/integrations/refresh-all/', {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('All integrations refreshed successfully!');
+                location.reload();
+            } else {
+                alert('Error refreshing integrations: ' + data.message);
+            }
+        });
+    }
+}
+
+function closeIntegrationModal() {
+    document.getElementById('integrationModal').style.display = 'none';
+}
+
+function closeViewModal() {
+    document.getElementById('viewIntegrationModal').style.display = 'none';
+}
+
+// Close modal when clicking outside
+window.onclick = function(event) {
+    const integrationModal = document.getElementById('integrationModal');
+    const viewModal = document.getElementById('viewIntegrationModal');
+    if (event.target === integrationModal) {
+        closeIntegrationModal();
+    }
+    if (event.target === viewModal) {
+        closeViewModal();
+    }
+}
+</script>
+{% endblock %}
+

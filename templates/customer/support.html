@@ -1,0 +1,467 @@
+{% extends 'customer/base.html' %}
+{% load static %}
+
+{% block customer_title %}Support Center{% endblock %}
+
+{% block customer_content %}
+<div class="support-dashboard">
+  <!-- Back to Dashboard Button -->
+  <div class="back-navigation">
+    <a href="{% url 'customer:dashboard' %}" class="btn btn-outline">
+      <i class="fas fa-arrow-left"></i> Back to Dashboard
+    </a>
+  </div>
+
+  <!-- Support Header -->
+  <div class="support-header">
+    <h2><i class="fas fa-headset"></i> Support Center</h2>
+    <p>Get help with your orders, account, or any questions you may have</p>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="quick-actions">
+    <button class="btn-primary" onclick="openNewTicketModal()">
+      <i class="fas fa-plus"></i> Create New Ticket
+    </button>
+    <button class="btn-secondary" onclick="showQuickHelp()">
+      <i class="fas fa-question-circle"></i> Quick Help
+    </button>
+    <button class="btn-secondary" onclick="showFAQ()">
+      <i class="fas fa-book"></i> FAQ
+    </button>
+  </div>
+
+  <!-- Quick Help Section -->
+  <div class="quick-help-section">
+    <h3><i class="fas fa-lightbulb"></i> Quick Help</h3>
+    <div class="help-grid">
+      <div class="help-card">
+        <div class="help-icon">
+          <i class="fas fa-shipping-fast"></i>
+        </div>
+        <h4>Order Tracking</h4>
+        <p>Track your order status and delivery updates</p>
+        <a href="{% url 'customer:orders' %}" class="help-link">View Orders</a>
+      </div>
+      
+      <div class="help-card">
+        <div class="help-icon">
+          <i class="fas fa-undo"></i>
+        </div>
+        <h4>Returns & Refunds</h4>
+        <p>Learn about our return policy and request refunds</p>
+        <button class="help-link" onclick="showReturnPolicy()">Learn More</button>
+      </div>
+      
+      <div class="help-card">
+        <div class="help-icon">
+          <i class="fas fa-credit-card"></i>
+        </div>
+        <h4>Payment Issues</h4>
+        <p>Resolve payment problems and billing questions</p>
+        <button class="help-link" onclick="showPaymentHelp()">Get Help</button>
+      </div>
+      
+      <div class="help-card">
+        <div class="help-icon">
+          <i class="fas fa-user-cog"></i>
+        </div>
+        <h4>Account Settings</h4>
+        <p>Update your profile and account preferences</p>
+        <a href="{% url 'customer:profile' %}" class="help-link">Manage Profile</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Support Tickets Section -->
+  <div class="tickets-section">
+    <div class="section-header">
+      <h3><i class="fas fa-ticket-alt"></i> My Support Tickets</h3>
+      <div class="ticket-filters">
+        <select id="statusFilter" onchange="filterTickets()">
+          <option value="">All Status</option>
+          <option value="open">Open</option>
+          <option value="in_progress">In Progress</option>
+          <option value="resolved">Resolved</option>
+          <option value="closed">Closed</option>
+        </select>
+        <select id="priorityFilter" onchange="filterTickets()">
+          <option value="">All Priority</option>
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+          <option value="urgent">Urgent</option>
+        </select>
+        <input type="text" id="searchTickets" placeholder="Search tickets..." onkeyup="searchTickets()">
+      </div>
+    </div>
+
+    <div class="tickets-grid" id="ticketsGrid">
+      {% if tickets %}
+        {% for ticket in tickets %}
+          <div class="ticket-card" data-status="{{ ticket.status }}" data-priority="{{ ticket.priority }}">
+            <div class="ticket-header">
+              <h4 class="ticket-subject">{{ ticket.subject }}</h4>
+              <span class="ticket-status {{ ticket.status }}">{{ ticket.get_status_display }}</span>
+            </div>
+            <div class="ticket-meta">
+              <span class="ticket-priority {{ ticket.priority }}">{{ ticket.priority|title }}</span>
+              <span class="ticket-date">{{ ticket.created_at|date:"M d, Y" }}</span>
+              <span class="ticket-number">#{{ ticket.ticket_number }}</span>
+            </div>
+            <p class="ticket-preview">{{ ticket.message|truncatechars:100 }}</p>
+            <div class="ticket-actions">
+              <a href="{% url 'customer:ticket_detail' ticket.id %}" class="btn-primary">View Details</a>
+              {% if ticket.status != 'closed' and ticket.status != 'resolved' %}
+                <button class="btn-secondary" onclick="replyToTicket('{{ ticket.id }}')">Reply</button>
+              {% else %}
+                <button class="btn-secondary" onclick="reopenTicket('{{ ticket.id }}')">Reopen</button>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      {% endif %}
+    </div>
+
+    <!-- Empty State -->
+    {% if not tickets %}
+    <div class="empty-state" id="emptyTickets" style="display: block;">
+      <div class="empty-icon">
+        <i class="fas fa-ticket-alt"></i>
+      </div>
+      <h4>No Support Tickets</h4>
+      <p>You haven't created any support tickets yet. Need help? Create your first ticket!</p>
+      <button class="btn-primary" onclick="openNewTicketModal()">Create Ticket</button>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- New Ticket Modal -->
+<div class="modal" id="newTicketModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>Create New Support Ticket</h3>
+      <button class="modal-close" onclick="closeNewTicketModal()">&times;</button>
+    </div>
+    <form class="ticket-form" id="newTicketForm">
+      <div class="form-group">
+        <label for="ticketSubject">Subject *</label>
+        <input type="text" id="ticketSubject" name="subject" required placeholder="Brief description of your issue">
+      </div>
+      
+      <div class="form-group">
+        <label for="ticketCategory">Category *</label>
+        <select id="ticketCategory" name="category" required>
+          <option value="">Select category</option>
+          <option value="order">Order Issue</option>
+          <option value="product">Product Question</option>
+          <option value="payment">Payment Problem</option>
+          <option value="account">Account Issue</option>
+          <option value="technical">Technical Problem</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      
+      <div class="form-group">
+        <label for="ticketPriority">Priority *</label>
+        <select id="ticketPriority" name="priority" required>
+          <option value="low">Low</option>
+          <option value="medium" selected>Medium</option>
+          <option value="high">High</option>
+          <option value="urgent">Urgent</option>
+        </select>
+      </div>
+      
+      <div class="form-group">
+        <label for="ticketMessage">Message *</label>
+        <textarea id="ticketMessage" name="message" rows="5" required placeholder="Please describe your issue in detail..."></textarea>
+      </div>
+      
+      <div class="form-group">
+        <label for="ticketOrder">Related Order (Optional)</label>
+        <select id="ticketOrder" name="order">
+          <option value="">Select order if applicable</option>
+          {% for order in orders %}
+            <option value="{{ order.id }}">Order #{{ order.id }} - {{ order.created_at|date:"M d, Y" }} - ₦{{ order.total_amount|floatformat:2 }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" onclick="closeNewTicketModal()">Cancel</button>
+        <button type="submit" class="btn-primary">Create Ticket</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- View Ticket Modal -->
+<div class="modal" id="viewTicketModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>Ticket Details</h3>
+      <button class="modal-close" onclick="closeViewTicketModal()">&times;</button>
+    </div>
+    <div class="ticket-detail-view" id="ticketDetailContent">
+      <!-- Dynamic content will be loaded here -->
+    </div>
+  </div>
+</div>
+
+<!-- Reply Modal -->
+<div class="modal" id="replyModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>Reply to Ticket</h3>
+      <button class="modal-close" onclick="closeReplyModal()">&times;</button>
+    </div>
+    <form class="reply-form" id="replyForm">
+      <div class="form-group">
+        <label for="replyMessage">Your Reply *</label>
+        <textarea id="replyMessage" name="message" rows="4" required placeholder="Type your reply here..."></textarea>
+      </div>
+      
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" onclick="closeReplyModal()">Cancel</button>
+        <button type="submit" class="btn-primary">Send Reply</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+// Support functionality
+function openNewTicketModal() {
+  document.getElementById('newTicketModal').style.display = 'block';
+}
+
+function closeNewTicketModal() {
+  document.getElementById('newTicketModal').style.display = 'none';
+  document.getElementById('newTicketForm').reset();
+}
+
+function openViewTicketModal() {
+  document.getElementById('viewTicketModal').style.display = 'block';
+}
+
+function closeViewTicketModal() {
+  document.getElementById('viewTicketModal').style.display = 'none';
+}
+
+function openReplyModal() {
+  document.getElementById('replyModal').style.display = 'block';
+}
+
+function closeReplyModal() {
+  document.getElementById('replyModal').style.display = 'none';
+  document.getElementById('replyForm').reset();
+}
+
+function viewTicket(ticketId) {
+  // Load ticket details and open modal
+  openViewTicketModal();
+  // Here you would fetch ticket details from the server
+}
+
+function replyToTicket(ticketId) {
+  openReplyModal();
+  // Set ticket ID for the reply form
+}
+
+function reopenTicket(ticketId) {
+  if (confirm('Are you sure you want to reopen this ticket?')) {
+    // Send request to reopen ticket
+    fetch(`/customer/support/ticket/${ticketId}/reopen/`, {
+      method: 'POST',
+      headers: {
+        'X-CSRFToken': getCookie('csrftoken')
+      }
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        showNotification(data.message, false);
+        setTimeout(() => location.reload(), 1500);
+      } else {
+        showNotification(data.message, true);
+      }
+    })
+    .catch(error => {
+      console.error('Error:', error);
+      showNotification('Error reopening ticket', true);
+    });
+  }
+}
+
+function filterTickets() {
+  const statusFilter = document.getElementById('statusFilter').value;
+  const priorityFilter = document.getElementById('priorityFilter').value;
+  const tickets = document.querySelectorAll('.ticket-card');
+  
+  tickets.forEach(ticket => {
+    const status = ticket.dataset.status;
+    const priority = ticket.dataset.priority;
+    
+    const statusMatch = !statusFilter || status === statusFilter;
+    const priorityMatch = !priorityFilter || priority === priorityFilter;
+    
+    if (statusMatch && priorityMatch) {
+      ticket.style.display = 'block';
+    } else {
+      ticket.style.display = 'none';
+    }
+  });
+}
+
+function searchTickets() {
+  const searchTerm = document.getElementById('searchTickets').value.toLowerCase();
+  const tickets = document.querySelectorAll('.ticket-card');
+  
+  tickets.forEach(ticket => {
+    const subject = ticket.querySelector('.ticket-subject').textContent.toLowerCase();
+    const preview = ticket.querySelector('.ticket-preview').textContent.toLowerCase();
+    
+    if (subject.includes(searchTerm) || preview.includes(searchTerm)) {
+      ticket.style.display = 'block';
+    } else {
+      ticket.style.display = 'none';
+    }
+  });
+}
+
+// Form submission handlers
+document.getElementById('newTicketForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  
+  const formData = new FormData(this);
+  
+  // Show loading state
+  const submitBtn = this.querySelector('button[type="submit"]');
+  const originalText = submitBtn.textContent;
+  submitBtn.textContent = 'Creating...';
+  submitBtn.disabled = true;
+  
+  fetch('{% url "customer:create_ticket" %}', {
+    method: 'POST',
+    body: formData,
+    headers: {
+      'X-CSRFToken': getCookie('csrftoken')
+    }
+  })
+  .then(response => response.json())
+  .then(data => {
+    if (data.success) {
+      showNotification(data.message, false);
+      closeNewTicketModal();
+      // Reload page to show new ticket
+      setTimeout(() => location.reload(), 1500);
+    } else {
+      showNotification(data.message, true);
+    }
+  })
+  .catch(error => {
+    console.error('Error:', error);
+    showNotification('Error creating ticket. Please try again.', true);
+  })
+  .finally(() => {
+    submitBtn.textContent = originalText;
+    submitBtn.disabled = false;
+  });
+});
+
+document.getElementById('replyForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  
+  const formData = new FormData(this);
+  const ticketId = currentTicketId; // This will be set when opening reply modal
+  
+  if (!ticketId) {
+    showNotification('Ticket ID not found', true);
+    return;
+  }
+  
+  // Show loading state
+  const submitBtn = this.querySelector('button[type="submit"]');
+  const originalText = submitBtn.textContent;
+  submitBtn.textContent = 'Sending...';
+  submitBtn.disabled = true;
+  
+     fetch(`/customer/support/ticket/${ticketId}/reply/`, {
+    method: 'POST',
+    body: formData,
+    headers: {
+      'X-CSRFToken': getCookie('csrftoken')
+    }
+  })
+  .then(response => response.json())
+  .then(data => {
+    if (data.success) {
+      showNotification(data.message, false);
+      closeReplyModal();
+      // Reload page to show new reply
+      setTimeout(() => location.reload(), 1500);
+    } else {
+      showNotification(data.message, true);
+    }
+  })
+  .catch(error => {
+    console.error('Error:', error);
+    showNotification('Error sending reply. Please try again.', true);
+  })
+  .finally(() => {
+    submitBtn.textContent = originalText;
+    submitBtn.disabled = false;
+  });
+});
+
+// Utility functions
+let currentTicketId = null;
+
+function replyToTicket(ticketId) {
+  currentTicketId = ticketId;
+  openReplyModal();
+}
+
+function showNotification(message, isError = false) {
+  // Create notification element
+  const notification = document.createElement('div');
+  notification.className = `notification ${isError ? 'error' : 'success'}`;
+  notification.textContent = message;
+  
+  // Add to page
+  document.body.appendChild(notification);
+  
+  // Show notification
+  setTimeout(() => notification.classList.add('show'), 100);
+  
+  // Remove after 5 seconds
+  setTimeout(() => {
+    notification.classList.remove('show');
+    setTimeout(() => notification.remove(), 300);
+  }, 5000);
+}
+
+function getCookie(name) {
+  let cookieValue = null;
+  if (document.cookie && document.cookie !== '') {
+    const cookies = document.cookie.split(';');
+    for (let i = 0; i < cookies.length; i++) {
+      const cookie = cookies[i].trim();
+      if (cookie.substring(0, name.length + 1) === (name + '=')) {
+        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+        break;
+      }
+    }
+  }
+  return cookieValue;
+}
+
+// Close modals when clicking outside
+window.onclick = function(event) {
+  if (event.target.classList.contains('modal')) {
+    event.target.style.display = 'none';
+  }
+}
+</script>
+{% endblock %}

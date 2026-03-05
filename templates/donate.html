@@ -1,0 +1,805 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<!-- Premium Page Header -->
+<div class="page-header">
+  <div class="floating-element"></div>
+  <div class="floating-element"></div>
+  <div class="floating-element"></div>
+  <h1>Support Our Mission</h1>
+  <p class="subtitle">Every donation helps us create lasting change in communities across Nigeria</p>
+</div>
+
+<!-- Donate Container -->
+<div class="donate-container">
+  <!-- Impact Overview -->
+  <div class="impact-overview">
+    <h2>Your Impact</h2>
+    <div class="impact-grid">
+      <div class="impact-card">
+        <div class="impact-icon">👧</div>
+        <div class="impact-number">500+</div>
+        <div class="impact-label">Girls Educated</div>
+      </div>
+      <div class="impact-card">
+        <div class="impact-icon">🏫</div>
+        <div class="impact-number">15</div>
+        <div class="impact-label">Communities Served</div>
+      </div>
+      <div class="impact-card">
+        <div class="impact-icon">🎨</div>
+        <div class="impact-number">50+</div>
+        <div class="impact-label">Artisans Trained</div>
+      </div>
+      <div class="impact-card">
+        <div class="impact-icon">💧</div>
+        <div class="impact-number">8</div>
+        <div class="impact-label">Wells Built</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Donation Options -->
+  <div class="donation-options">
+    <h2>Choose Your Impact</h2>
+    <div class="donation-grid">
+      <div class="donation-card">
+        <div class="donation-header">
+          <div class="donation-icon">📚</div>
+          <h3>Education Fund</h3>
+        </div>
+        <p>Support girl-child education with school supplies, uniforms, and learning resources.</p>
+        <div class="donation-amounts">
+          <button class="amount-btn" data-amount="5000">₦5,000</button>
+          <button class="amount-btn" data-amount="10000">₦10,000</button>
+          <button class="amount-btn" data-amount="25000">₦25,000</button>
+          <button class="amount-btn custom-amount">Custom</button>
+        </div>
+        <button class="donate-btn" onclick="selectDonation('Education Fund', 5000)">
+          <i class="fas fa-heart"></i> Donate to Education
+        </button>
+      </div>
+
+      <div class="donation-card">
+        <div class="donation-header">
+          <div class="donation-icon">🏗️</div>
+          <h3>Infrastructure</h3>
+        </div>
+        <p>Help build and renovate schools, community centers, and essential facilities.</p>
+        <div class="donation-amounts">
+          <button class="amount-btn" data-amount="10000">₦10,000</button>
+          <button class="amount-btn" data-amount="25000">₦25,000</button>
+          <button class="amount-btn" data-amount="50000">₦50,000</button>
+          <button class="amount-btn custom-amount">Custom</button>
+        </div>
+        <button class="donate-btn" onclick="selectDonation('Infrastructure', 10000)">
+          <i class="fas fa-heart"></i> Donate to Infrastructure
+        </button>
+      </div>
+
+      <div class="donation-card">
+        <div class="donation-header">
+          <div class="donation-icon">🎨</div>
+          <h3>Artisan Training</h3>
+        </div>
+        <p>Empower local artisans with skills training, tools, and market access.</p>
+        <div class="donation-amounts">
+          <button class="amount-btn" data-amount="15000">₦15,000</button>
+          <button class="amount-btn" data-amount="30000">₦30,000</button>
+          <button class="amount-btn" data-amount="75000">₦75,000</button>
+          <button class="amount-btn custom-amount">Custom</button>
+        </div>
+        <button class="donate-btn" onclick="selectDonation('Artisan Training', 15000)">
+          <i class="fas fa-heart"></i> Donate to Training
+        </button>
+      </div>
+
+      <div class="donation-card">
+        <div class="donation-header">
+          <div class="donation-icon">🌱</div>
+          <h3>Sustainability</h3>
+        </div>
+        <p>Support environmental initiatives and sustainable community development projects.</p>
+        <div class="donation-amounts">
+          <button class="amount-btn" data-amount="8000">₦8,000</button>
+          <button class="amount-btn" data-amount="20000">₦20,000</button>
+          <button class="amount-btn" data-amount="40000">₦40,000</button>
+          <button class="amount-btn custom-amount">Custom</button>
+        </div>
+        <button class="donate-btn" onclick="selectDonation('Sustainability', 8000)">
+          <i class="fas fa-heart"></i> Donate to Sustainability
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Donation Form -->
+  <div class="donation-form" id="donation-form" style="display: none;">
+    <h2>Complete Your Donation</h2>
+    <form id="donate-form">
+      <div class="form-group">
+        <label for="donor-name">Full Name *</label>
+        <input type="text" id="donor-name" name="donor-name" required>
+      </div>
+      
+      <div class="form-group">
+        <label for="donor-email">Email Address *</label>
+        <input type="email" id="donor-email" name="donor-email" required>
+      </div>
+      
+      <div class="form-group">
+        <label for="donor-phone">Phone Number</label>
+        <input type="tel" id="donor-phone" name="donor-phone">
+      </div>
+      
+      <div class="form-group">
+        <label for="donation-cause">Donation Cause *</label>
+        <input type="text" id="donation-cause" name="donation-cause" readonly>
+      </div>
+      
+      <div class="form-group">
+        <label for="donation-amount">Donation Amount (₦) *</label>
+        <input type="number" id="donation-amount" name="donation-amount" min="1000" step="1000" required>
+      </div>
+      
+      <div class="form-group">
+        <label for="donation-message">Message (Optional)</label>
+        <textarea id="donation-message" name="donation-message" rows="4" placeholder="Share why you're donating or any special message..."></textarea>
+      </div>
+      
+      <div class="form-group checkbox-group">
+        <input type="checkbox" id="anonymous" name="anonymous">
+        <label for="anonymous">Make this donation anonymous</label>
+      </div>
+      
+      <div class="form-group checkbox-group">
+        <input type="checkbox" id="newsletter" name="newsletter">
+        <label for="newsletter">Subscribe to our newsletter for updates</label>
+      </div>
+      
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" onclick="cancelDonation()">Cancel</button>
+        <button type="submit" class="btn-primary">
+          <i class="fas fa-heart"></i> Complete Donation
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Other Ways to Support -->
+  <div class="other-ways">
+    <h2>Other Ways to Support</h2>
+    <div class="support-grid">
+      <div class="support-card">
+        <div class="support-icon">🛍️</div>
+        <h3>Shop with Purpose</h3>
+        <p>Every purchase from our collection contributes to our community programs.</p>
+        <a href="{% url 'shop_page' %}" class="support-link">Shop Now</a>
+      </div>
+      
+      <div class="support-card">
+        <div class="support-icon">📢</div>
+        <h3>Spread the Word</h3>
+        <p>Share our mission with friends and family to help us reach more people.</p>
+        <div class="social-share">
+          <button onclick="shareOnSocial('facebook')" class="share-btn facebook">
+            <i class="fab fa-facebook-f"></i>
+          </button>
+          <button onclick="shareOnSocial('twitter')" class="share-btn twitter">
+            <i class="fab fa-twitter"></i>
+          </button>
+          <button onclick="shareOnSocial('whatsapp')" class="share-btn whatsapp">
+            <i class="fab fa-whatsapp"></i>
+          </button>
+        </div>
+      </div>
+      
+      <div class="support-card">
+        <div class="support-icon">🤝</div>
+        <h3>Volunteer</h3>
+        <p>Join our team of volunteers and contribute your time and skills.</p>
+        <a href="{% url 'contact_page' %}" class="support-link">Get Involved</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Transparency Section -->
+  <div class="transparency-section">
+    <h2>Transparency & Accountability</h2>
+    <div class="transparency-grid">
+      <div class="transparency-item">
+        <div class="transparency-icon">📊</div>
+        <h4>Financial Reports</h4>
+        <p>We publish detailed financial reports showing how every naira is spent.</p>
+      </div>
+      
+      <div class="transparency-item">
+        <div class="transparency-icon">📸</div>
+        <h4>Impact Photos</h4>
+        <p>See real-time photos and updates from our projects and beneficiaries.</p>
+      </div>
+      
+      <div class="transparency-item">
+        <div class="transparency-icon">📞</div>
+        <h4>Direct Contact</h4>
+        <p>Have questions? Contact us directly for detailed information about any project.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Premium Donate Page Styles */
+  .donate-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 2rem;
+    padding-top: 8rem; /* Add top padding to prevent navbar overlap */
+  }
+
+  /* Page Header with proper spacing */
+  .page-header {
+    padding-top: 6rem; /* Ensure header is below navbar */
+    margin-bottom: 2rem;
+  }
+
+  /* Impact Overview */
+  .impact-overview {
+    text-align: center;
+    margin-bottom: 6rem;
+  }
+
+  .impact-overview h2 {
+    font-size: 2.5rem;
+    font-weight: 800;
+    margin-bottom: 3rem;
+    background: linear-gradient(135deg, #ffffff 0%, #e0e0e0 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .impact-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 2rem;
+  }
+
+  .impact-card {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 15px;
+    padding: 2rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(20px);
+    transition: all 0.3s ease;
+  }
+
+  .impact-card:hover {
+    transform: translateY(-10px);
+    border-color: rgba(255, 255, 255, 0.3);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+  }
+
+  .impact-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+  }
+
+  .impact-number {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: #ffffff;
+    margin-bottom: 0.5rem;
+  }
+
+  .impact-label {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* Donation Options */
+  .donation-options {
+    margin-bottom: 6rem;
+  }
+
+  .donation-options h2 {
+    text-align: center;
+    font-size: 2.5rem;
+    font-weight: 800;
+    margin-bottom: 3rem;
+    background: linear-gradient(135deg, #ffffff 0%, #e0e0e0 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .donation-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+  }
+
+  .donation-card {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 15px;
+    padding: 2rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(20px);
+    transition: all 0.3s ease;
+  }
+
+  .donation-card:hover {
+    transform: translateY(-10px);
+    border-color: rgba(255, 255, 255, 0.3);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+  }
+
+  .donation-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .donation-icon {
+    font-size: 2.5rem;
+  }
+
+  .donation-header h3 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #ffffff;
+  }
+
+  .donation-card p {
+    color: rgba(255, 255, 255, 0.8);
+    line-height: 1.6;
+    margin-bottom: 2rem;
+  }
+
+  .donation-amounts {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .amount-btn {
+    padding: 0.8rem;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    background: transparent;
+    color: #ffffff;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: 600;
+  }
+
+  .amount-btn:hover, .amount-btn.active {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.6);
+  }
+
+  .custom-amount {
+    grid-column: span 2;
+  }
+
+  .donate-btn {
+    width: 100%;
+    padding: 1rem;
+    background: #ffffff;
+    color: #000000;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  .donate-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(255, 255, 255, 0.3);
+  }
+
+  /* Donation Form */
+  .donation-form {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 20px;
+    padding: 3rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(20px);
+    margin-bottom: 6rem;
+  }
+
+  .donation-form h2 {
+    text-align: center;
+    font-size: 2.5rem;
+    font-weight: 800;
+    margin-bottom: 3rem;
+    background: linear-gradient(135deg, #ffffff 0%, #e0e0e0 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .form-group {
+    margin-bottom: 2rem;
+  }
+
+  .form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: #ffffff;
+    font-weight: 600;
+  }
+
+  .form-group input,
+  .form-group textarea {
+    width: 100%;
+    padding: 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    color: #ffffff;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+  }
+
+  .form-group input:focus,
+  .form-group textarea:focus {
+    outline: none;
+    border-color: rgba(255, 255, 255, 0.6);
+    background: rgba(255, 255, 255, 0.15);
+  }
+
+  .form-group input::placeholder,
+  .form-group textarea::placeholder {
+    color: rgba(255, 255, 255, 0.5);
+  }
+
+  .checkbox-group {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .checkbox-group input[type="checkbox"] {
+    width: auto;
+    margin: 0;
+  }
+
+  .form-actions {
+    display: flex;
+    gap: 2rem;
+    justify-content: center;
+    margin-top: 3rem;
+  }
+
+  .btn-secondary {
+    padding: 1rem 2rem;
+    background: transparent;
+    color: #ffffff;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.6);
+  }
+
+  /* Other Ways to Support */
+  .other-ways {
+    margin-bottom: 6rem;
+  }
+
+  .other-ways h2 {
+    text-align: center;
+    font-size: 2.5rem;
+    font-weight: 800;
+    margin-bottom: 3rem;
+    background: linear-gradient(135deg, #ffffff 0%, #e0e0e0 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .support-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+  }
+
+  .support-card {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 15px;
+    padding: 2rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(20px);
+    text-align: center;
+    transition: all 0.3s ease;
+  }
+
+  .support-card:hover {
+    transform: translateY(-10px);
+    border-color: rgba(255, 255, 255, 0.3);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+  }
+
+  .support-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+  }
+
+  .support-card h3 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    color: #ffffff;
+  }
+
+  .support-card p {
+    color: rgba(255, 255, 255, 0.8);
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+  }
+
+  .support-link {
+    display: inline-block;
+    padding: 0.8rem 1.5rem;
+    background: #ffffff;
+    color: #000000;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+  }
+
+  .support-link:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(255, 255, 255, 0.3);
+  }
+
+  .social-share {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+  }
+
+  .share-btn {
+    width: 50px;
+    height: 50px;
+    border: none;
+    border-radius: 50%;
+    color: #ffffff;
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .share-btn.facebook { background: #1877f2; }
+  .share-btn.twitter { background: #1da1f2; }
+  .share-btn.whatsapp { background: #25d366; }
+
+  .share-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  }
+
+  /* Transparency Section */
+  .transparency-section {
+    text-align: center;
+  }
+
+  .transparency-section h2 {
+    font-size: 2.5rem;
+    font-weight: 800;
+    margin-bottom: 3rem;
+    background: linear-gradient(135deg, #ffffff 0%, #e0e0e0 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .transparency-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+  }
+
+  .transparency-item {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 15px;
+    padding: 2rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(20px);
+  }
+
+  .transparency-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+  }
+
+  .transparency-item h4 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    color: #ffffff;
+  }
+
+  .transparency-item p {
+    color: rgba(255, 255, 255, 0.8);
+    line-height: 1.6;
+  }
+
+  /* Responsive Design */
+  @media (max-width: 768px) {
+    .donation-amounts {
+      grid-template-columns: 1fr;
+    }
+    
+    .custom-amount {
+      grid-column: span 1;
+    }
+    
+    .form-actions {
+      flex-direction: column;
+      align-items: center;
+    }
+    
+    .btn-secondary, .btn-primary {
+      width: 100%;
+      max-width: 300px;
+    }
+  }
+</style>
+
+<script>
+  // Donation functionality
+  function selectDonation(cause, amount) {
+    document.getElementById('donation-cause').value = cause;
+    document.getElementById('donation-amount').value = amount;
+    document.getElementById('donation-form').style.display = 'block';
+    
+    // Scroll to form
+    document.getElementById('donation-form').scrollIntoView({
+      behavior: 'smooth',
+      block: 'start'
+    });
+    
+    // Update amount buttons
+    document.querySelectorAll('.amount-btn').forEach(btn => {
+      btn.classList.remove('active');
+      if (btn.dataset.amount == amount) {
+        btn.classList.add('active');
+      }
+    });
+  }
+
+  function cancelDonation() {
+    document.getElementById('donation-form').style.display = 'none';
+    document.getElementById('donate-form').reset();
+  }
+
+  // Handle form submission
+  document.getElementById('donate-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    // Get form data
+    const formData = new FormData(this);
+    const donationData = {
+      email: formData.get('donor-email'),
+      amount: parseFloat(formData.get('donation-amount')),
+      cause: formData.get('donation-cause'),
+      donor_name: formData.get('donor-name'),
+      message: formData.get('donation-message'),
+      anonymous: formData.get('anonymous') === 'on',
+      newsletter: formData.get('newsletter') === 'on'
+    };
+    
+    // Initialize Paystack payment
+    initializePaystackDonation(donationData);
+  });
+  
+  // Initialize Paystack donation
+  function initializePaystackDonation(donationData) {
+    const callbackUrl = window.location.origin + '/donate/success/';
+    
+    fetch('/api/monnify/initialize-payment/', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': getCookie('csrftoken')
+      },
+      body: JSON.stringify({
+        email: donationData.email,
+        amount: donationData.amount,
+        cause: donationData.cause,
+        donor_name: donationData.donor_name,
+        callback_url: callbackUrl
+      })
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        // Redirect to Paystack payment page
+        window.location.href = data.authorization_url;
+      } else {
+        alert('Error: ' + data.message);
+      }
+    })
+    .catch(error => {
+      alert('Error initializing payment. Please try again.');
+      console.error('Error:', error);
+    });
+  }
+  
+  // Get CSRF token from cookies
+  function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+      const cookies = document.cookie.split(';');
+      for (let i = 0; i < cookies.length; i++) {
+        const cookie = cookies[i].trim();
+        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+          cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+          break;
+        }
+      }
+    }
+    return cookieValue;
+  }
+
+  // Amount button functionality
+  document.querySelectorAll('.amount-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      if (this.classList.contains('custom-amount')) {
+        const customAmount = prompt('Enter your custom donation amount (₦):');
+        if (customAmount && !isNaN(customAmount)) {
+          document.getElementById('donation-amount').value = customAmount;
+        }
+      } else {
+        const amount = this.dataset.amount;
+        document.getElementById('donation-amount').value = amount;
+        
+        // Update active state
+        document.querySelectorAll('.amount-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+      }
+    });
+  });
+
+  // Social sharing functionality
+  function shareOnSocial(platform) {
+    const url = window.location.href;
+    const text = 'Support Errix Originals in creating lasting change in communities across Nigeria!';
+    
+    let shareUrl;
+    switch(platform) {
+      case 'facebook':
+        shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
+        break;
+      case 'twitter':
+        shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`;
+        break;
+      case 'whatsapp':
+        shareUrl = `https://wa.me/?text=${encodeURIComponent(text + ' ' + url)}`;
+        break;
+    }
+    
+    if (shareUrl) {
+      window.open(shareUrl, '_blank', 'width=600,height=400');
+    }
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,841 @@
+{% extends 'ecommerce_admin/base.html' %}
+{% load static %}
+
+{% block title %}Discounts Management - Errix Admin{% endblock %}
+
+{% block content %}
+<div class="discounts-container">
+  <div class="page-header">
+    <h1><i class="fas fa-percentage"></i> Discounts Management</h1>
+    <p>Create and manage discount codes to boost sales and customer retention</p>
+    <button class="create-discount-btn" onclick="openCreateDiscountModal()">
+      <i class="fas fa-plus"></i> Create New Discount
+    </button>
+  </div>
+
+  <!-- Discount Stats -->
+  <div class="discount-stats">
+    <div class="stat-card">
+      <div class="stat-icon">
+        <i class="fas fa-tags"></i>
+      </div>
+      <div class="stat-content">
+        <h3>Active Discounts</h3>
+        <div class="stat-value">{{ active_discounts|default:"0" }}</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon">
+        <i class="fas fa-shopping-cart"></i>
+      </div>
+      <div class="stat-content">
+        <h3>Total Usage</h3>
+        <div class="stat-value">{{ total_usage|default:"0" }}</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon">
+        <i class="fas fa-dollar-sign"></i>
+      </div>
+      <div class="stat-content">
+        <h3>Total Savings</h3>
+        <div class="stat-value">₦{{ total_savings|default:"0"|floatformat:0 }}</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon">
+        <i class="fas fa-users"></i>
+      </div>
+      <div class="stat-content">
+        <h3>Customers Saved</h3>
+        <div class="stat-value">{{ customers_saved|default:"0" }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Discounts List -->
+  <div class="discounts-section">
+    <div class="section-header">
+      <h2>All Discounts</h2>
+      <div class="filters">
+        <select id="status-filter">
+          <option value="">All Status</option>
+          <option value="active">Active</option>
+          <option value="expired">Expired</option>
+          <option value="paused">Paused</option>
+        </select>
+        <select id="type-filter">
+          <option value="">All Types</option>
+          <option value="percentage">Percentage</option>
+          <option value="fixed">Fixed Amount</option>
+          <option value="free_shipping">Free Shipping</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="discounts-grid">
+      {% for discount in discounts %}
+      <div class="discount-card">
+        <div class="discount-header">
+          <div class="discount-code">{{ discount.code }}</div>
+          <div class="discount-status status-{{ discount.status }}">
+            {{ discount.status|title }}
+          </div>
+        </div>
+
+        <div class="discount-content">
+          <h3>{{ discount.name }}</h3>
+          <p class="discount-description">{{ discount.description }}</p>
+          
+          <div class="discount-details">
+            <div class="detail-item">
+              <span class="label">Type:</span>
+              <span class="value">{{ discount.discount_type|title }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="label">Value:</span>
+              <span class="value">
+                {% if discount.discount_type == 'percentage' %}
+                  {{ discount.value }}%
+                {% elif discount.discount_type == 'fixed' %}
+                  ₦{{ discount.value|floatformat:0 }}
+                {% else %}
+                  {{ discount.value|title }}
+                {% endif %}
+              </span>
+            </div>
+            <div class="detail-item">
+              <span class="label">Min. Order:</span>
+              <span class="value">₦{{ discount.minimum_order_amount|default:"0"|floatformat:0 }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="label">Max. Usage:</span>
+              <span class="value">{{ discount.max_usage|default:"Unlimited" }}</span>
+            </div>
+          </div>
+
+          <div class="discount-dates">
+            <div class="date-item">
+              <i class="fas fa-calendar-alt"></i>
+              <span>Valid: {{ discount.start_date|date:"M d, Y" }} - {{ discount.end_date|date:"M d, Y" }}</span>
+            </div>
+          </div>
+
+          <div class="discount-usage">
+            <div class="usage-bar">
+              <div class="usage-fill" style="width: {{ discount.usage_percentage|default:0 }}%"></div>
+            </div>
+            <div class="usage-text">
+              {{ discount.usage_count|default:"0" }} of {{ discount.max_usage|default:"∞" }} used
+            </div>
+          </div>
+        </div>
+
+        <div class="discount-actions">
+          <button class="action-btn" onclick="editDiscount({{ discount.id }})" title="Edit">
+            <i class="fas fa-edit"></i>
+          </button>
+          <button class="action-btn" onclick="toggleDiscount({{ discount.id }})" title="Toggle Status">
+            <i class="fas fa-{% if discount.status == 'active' %}pause{% else %}play{% endif %}"></i>
+          </button>
+          <button class="action-btn delete" onclick="deleteDiscount({{ discount.id }})" title="Delete">
+            <i class="fas fa-trash"></i>
+          </button>
+        </div>
+      </div>
+      {% empty %}
+      <div class="no-discounts">
+        <i class="fas fa-percentage"></i>
+        <h3>No discounts yet</h3>
+        <p>Create your first discount code to start boosting sales</p>
+        <button class="create-discount-btn" onclick="openCreateDiscountModal()">
+          <i class="fas fa-plus"></i> Create Discount
+        </button>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- Create/Edit Discount Modal -->
+<div id="discountModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 id="modalTitle">Create New Discount</h2>
+      <button class="close-btn" onclick="closeDiscountModal()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <form id="discountForm" method="POST">
+      {% csrf_token %}
+      <div class="form-row">
+        <div class="form-group">
+          <label for="discount_name">Discount Name *</label>
+          <input type="text" id="discount_name" name="name" required>
+        </div>
+
+        <div class="form-group">
+          <label for="discount_code">Discount Code *</label>
+          <input type="text" id="discount_code" name="code" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="discount_description">Description</label>
+        <textarea id="discount_description" name="description" rows="3"></textarea>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="discount_type">Discount Type *</label>
+          <select id="discount_type" name="discount_type" required>
+            <option value="">Select Type</option>
+            <option value="percentage">Percentage Off</option>
+            <option value="fixed">Fixed Amount Off</option>
+            <option value="free_shipping">Free Shipping</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="discount_value">Discount Value *</label>
+          <input type="number" id="discount_value" name="value" required min="0" step="0.01">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="discount_start_date">Start Date *</label>
+          <input type="date" id="discount_start_date" name="start_date" required>
+        </div>
+
+        <div class="form-group">
+          <label for="discount_end_date">End Date *</label>
+          <input type="date" id="discount_end_date" name="end_date" required>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="discount_min_order">Minimum Order Amount (₦)</label>
+          <input type="number" id="discount_min_order" name="minimum_order_amount" min="0" step="1000">
+        </div>
+
+        <div class="form-group">
+          <label for="discount_max_usage">Maximum Usage</label>
+          <input type="number" id="discount_max_usage" name="max_usage" min="1" placeholder="Leave empty for unlimited">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="discount_status">Status *</label>
+        <select id="discount_status" name="status" required>
+          <option value="active">Active</option>
+          <option value="paused">Paused</option>
+          <option value="draft">Draft</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="discount_conditions">Usage Conditions</label>
+        <textarea id="discount_conditions" name="conditions" rows="3" placeholder="Any special conditions for using this discount?"></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" onclick="closeDiscountModal()">Cancel</button>
+        <button type="submit" class="btn-primary">Save Discount</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<style>
+.discounts-container {
+  padding: 2rem;
+}
+
+.page-header {
+  margin-bottom: 2rem;
+  text-align: center;
+}
+
+.page-header h1 {
+  font-size: 2.5rem;
+  color: #fff;
+  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.page-header p {
+  color: #ccc;
+  font-size: 1.1rem;
+  margin-bottom: 1.5rem;
+}
+
+.create-discount-btn {
+  background: linear-gradient(135deg, #ffffff, #e0e0e0);
+  color: #000;
+  border: none;
+  padding: 1rem 2rem;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: all 0.3s ease;
+}
+
+.create-discount-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+}
+
+.discount-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.stat-card {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  transition: all 0.3s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.stat-icon {
+  width: 50px;
+  height: 50px;
+  background: linear-gradient(135deg, #ffffff, #e0e0e0);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  color: #000;
+}
+
+.stat-content h3 {
+  color: #ccc;
+  font-size: 0.8rem;
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.stat-value {
+  color: #fff;
+  font-size: 1.8rem;
+  font-weight: 700;
+}
+
+.discounts-section {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 2rem;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.section-header h2 {
+  color: #fff;
+  font-size: 1.8rem;
+  font-weight: 600;
+}
+
+.filters {
+  display: flex;
+  gap: 1rem;
+}
+
+.filters select {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+
+.discounts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  gap: 1.5rem;
+}
+
+.discount-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 1.5rem;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.discount-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+}
+
+.discount-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.discount-code {
+  background: linear-gradient(135deg, #ffffff, #e0e0e0);
+  color: #000;
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  font-family: 'Courier New', monospace;
+  font-weight: 700;
+  font-size: 1.1rem;
+  letter-spacing: 1px;
+}
+
+.discount-status {
+  padding: 0.25rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.status-active {
+  background: rgba(76, 175, 80, 0.2);
+  color: #4caf50;
+}
+
+.status-expired {
+  background: rgba(244, 67, 54, 0.2);
+  color: #f44336;
+}
+
+.status-paused {
+  background: rgba(255, 193, 7, 0.2);
+  color: #ffc107;
+}
+
+.discount-content h3 {
+  color: #fff;
+  font-size: 1.3rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.discount-description {
+  color: #ccc;
+  font-size: 0.9rem;
+  margin-bottom: 1rem;
+  line-height: 1.5;
+}
+
+.discount-details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.detail-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.detail-item .label {
+  color: #888;
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.detail-item .value {
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.discount-dates {
+  margin-bottom: 1rem;
+}
+
+.date-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #ccc;
+  font-size: 0.8rem;
+}
+
+.date-item i {
+  color: #888;
+}
+
+.discount-usage {
+  margin-bottom: 1rem;
+}
+
+.usage-bar {
+  width: 100%;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 0.5rem;
+}
+
+.usage-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #4caf50, #8bc34a);
+  transition: width 0.3s ease;
+}
+
+.usage-text {
+  text-align: center;
+  color: #888;
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.discount-actions {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.action-btn {
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  color: #fff;
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.action-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.action-btn.delete:hover {
+  background: rgba(244, 67, 54, 0.2);
+  color: #f44336;
+}
+
+.no-discounts {
+  text-align: center;
+  padding: 4rem 2rem;
+  color: #666;
+}
+
+.no-discounts i {
+  font-size: 4rem;
+  margin-bottom: 1rem;
+  opacity: 0.5;
+}
+
+.no-discounts h3 {
+  color: #ccc;
+  margin-bottom: 0.5rem;
+}
+
+.no-discounts p {
+  margin-bottom: 2rem;
+}
+
+/* Modal Styles */
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 1000;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(10px);
+}
+
+.modal-content {
+  background: linear-gradient(135deg, #1a1a1a 0%, #000000 100%);
+  margin: 5% auto;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  width: 90%;
+  max-width: 600px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.5rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.modal-header h2 {
+  color: #fff;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  color: #ccc;
+  font-size: 1.5rem;
+  cursor: pointer;
+  padding: 0.5rem;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+
+.close-btn:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+#discountForm {
+  padding: 1.5rem;
+}
+
+.form-group {
+  margin-bottom: 1.5rem;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.form-group label {
+  display: block;
+  color: #fff;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  padding: 0.75rem;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  color: #fff;
+  font-size: 0.9rem;
+  transition: all 0.2s ease;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  outline: none;
+  border-color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.1);
+}
+
+.form-group textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+
+.form-actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: flex-end;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #ffffff, #e0e0e0);
+  color: #000;
+  border: none;
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+}
+
+@media (max-width: 768px) {
+  .discounts-container {
+    padding: 1rem;
+  }
+  
+  .discounts-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+  
+  .section-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .filters {
+    justify-content: center;
+  }
+  
+  .discount-details {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+
+<script>
+let currentDiscountId = null;
+
+function openCreateDiscountModal() {
+  currentDiscountId = null;
+  document.getElementById('modalTitle').textContent = 'Create New Discount';
+  document.getElementById('discountForm').reset();
+  document.getElementById('discountModal').style.display = 'block';
+}
+
+function closeDiscountModal() {
+  document.getElementById('discountModal').style.display = 'none';
+  currentDiscountId = null;
+}
+
+function editDiscount(discountId) {
+  currentDiscountId = discountId;
+  document.getElementById('modalTitle').textContent = 'Edit Discount';
+  
+  // Here you would fetch discount data and populate the form
+  // For now, we'll just show the modal
+  document.getElementById('discountModal').style.display = 'block';
+}
+
+function toggleDiscount(discountId) {
+  // Toggle discount status (active/paused)
+  if (confirm('Are you sure you want to change this discount status?')) {
+    // Send AJAX request to toggle status
+    console.log('Toggling discount:', discountId);
+  }
+}
+
+function deleteDiscount(discountId) {
+  if (confirm('Are you sure you want to delete this discount? This action cannot be undone.')) {
+    // Send AJAX request to delete discount
+    console.log('Deleting discount:', discountId);
+  }
+}
+
+// Close modal when clicking outside
+window.onclick = function(event) {
+  const modal = document.getElementById('discountModal');
+  if (event.target === modal) {
+    closeDiscountModal();
+  }
+}
+
+// Handle form submission
+document.getElementById('discountForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  
+  const formData = new FormData(this);
+  const discountData = Object.fromEntries(formData.entries());
+  
+  if (currentDiscountId) {
+    // Update existing discount
+    console.log('Updating discount:', currentDiscountId, discountData);
+  } else {
+    // Create new discount
+    console.log('Creating new discount:', discountData);
+  }
+  
+  // Here you would send the data to your Django backend
+  // For now, we'll just close the modal
+  closeDiscountModal();
+});
+
+// Filter discounts
+document.getElementById('status-filter').addEventListener('change', function() {
+  const status = this.value;
+  console.log('Filtering by status:', status);
+  // Implement filtering logic
+});
+
+document.getElementById('type-filter').addEventListener('change', function() {
+  const type = this.value;
+  console.log('Filtering by type:', type);
+  // Implement filtering logic
+});
+
+// Auto-generate discount code
+document.getElementById('discount_name').addEventListener('input', function() {
+  const name = this.value;
+  const code = name.toUpperCase().replace(/[^A-Z0-9]/g, '').substring(0, 8);
+  document.getElementById('discount_code').value = code;
+});
+</script>
+{% endblock %}

@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% block customer_title %}Customer Dashboard{% endblock %} - Errix Originals{% endblock %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'css/admin_base.css' %}">
+  <style>
+    /* Customer-specific overrides using admin theme */
+    .customer-dashboard {
+      min-height: 100vh;
+      padding-top: 80px; /* Account for navbar */
+    }
+    
+    .customer-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+    
+    .customer-header {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 20px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(20px);
+    }
+    
+    .customer-nav {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-top: 1.5rem;
+    }
+    
+    .customer-nav a {
+      padding: 0.75rem 1.5rem;
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--primary-white);
+      text-decoration: none;
+      border-radius: 25px;
+      transition: all 0.3s ease;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .customer-nav a:hover,
+    .customer-nav a.active {
+      background: rgba(255, 255, 255, 0.2);
+      border-color: rgba(255, 255, 255, 0.4);
+      transform: translateY(-2px);
+    }
+    
+    .customer-content {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 20px;
+      padding: 2rem;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(20px);
+    }
+    
+    .customer-welcome {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    
+    .customer-welcome h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--primary-white) 0%, #e0e0e0 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 1rem;
+    }
+    
+    .customer-welcome p {
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 1.1rem;
+    }
+    
+    @media (max-width: 768px) {
+      .customer-container {
+        padding: 1rem;
+      }
+      
+      .customer-header,
+      .customer-content {
+        padding: 1.5rem;
+      }
+      
+      .customer-nav {
+        flex-direction: column;
+      }
+      
+      .customer-nav a {
+        text-align: center;
+      }
+      
+      .customer-welcome h1 {
+        font-size: 2rem;
+      }
+    }
+  </style>
+{% endblock %}
+
+{% block content %}
+  <div class="customer-dashboard">
+    <div class="customer-container">
+      <div class="customer-header">
+        <div class="customer-welcome">
+          <h1>Welcome back, {{ user.first_name|default:user.username }}!</h1>
+          <p>Manage your account, view orders, and track your impact</p>
+        </div>
+        
+        <nav class="customer-nav">
+          <a href="{% url 'customer:dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+            <i class="fas fa-tachometer-alt"></i> Dashboard
+          </a>
+          <a href="{% url 'customer:profile' %}" class="{% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
+            <i class="fas fa-user"></i> Profile
+          </a>
+          <a href="{% url 'customer:orders' %}" class="{% if request.resolver_match.url_name == 'orders' %}active{% endif %}">
+            <i class="fas fa-shopping-bag"></i> Orders
+          </a>
+          <a href="{% url 'customer:wishlist' %}" class="{% if request.resolver_match.url_name == 'wishlist' %}active{% endif %}">
+            <i class="fas fa-heart"></i> Wishlist
+          </a>
+          <a href="{% url 'customer:logout' %}" style="background: rgba(255, 107, 107, 0.2); border-color: rgba(255, 107, 107, 0.4);">
+            <i class="fas fa-sign-out-alt"></i> Logout
+          </a>
+        </nav>
+      </div>
+      
+      <div class="customer-content">
+        {% block customer_content %}{% endblock %}
+      </div>
+    </div>
+  </div>
+{% endblock %}
+

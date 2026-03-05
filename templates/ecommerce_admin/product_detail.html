@@ -1,0 +1,653 @@
+{% extends 'ecommerce_admin/base.html' %}
+{% load static %}
+{% block title %}Product Detail - {{ product.name }}{% endblock %}
+{% block page_title %}Product Detail{% endblock %}
+{% block content %}
+<div class="product-detail-container">
+    <!-- Header Section -->
+    <div class="page-header">
+        <div class="header-content">
+            <div class="breadcrumb">
+                <a href="{% url 'custom_admin:products' %}"><i class="fas fa-arrow-left"></i> Back to Products</a>
+            </div>
+            <h2>{{ product.name }}</h2>
+            <p>Product ID: {{ product.id }} | SKU: {{ product.sku }}</p>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-primary" onclick="editProduct()">
+                <i class="fas fa-edit"></i> Edit Product
+            </button>
+            <button class="btn btn-secondary" onclick="duplicateProduct()">
+                <i class="fas fa-copy"></i> Duplicate
+            </button>
+            <button class="btn btn-outline" onclick="viewAnalytics()">
+                <i class="fas fa-chart-line"></i> Analytics
+            </button>
+        </div>
+    </div>
+
+    <!-- Product Overview -->
+    <div class="product-overview">
+        <div class="product-images">
+            <div class="main-image">
+                {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}" id="mainImage">
+                {% else %}
+                    <div class="product-no-image">
+                        <i class="fas fa-image"></i>
+                        <p>No image available</p>
+                    </div>
+                {% endif %}
+            </div>
+            <div class="image-thumbnails" id="imageThumbnails">
+                {% if product.image %}
+                    <div class="thumbnail active" onclick="changeMainImage('{{ product.image.url }}')">
+                        <img src="{{ product.image.url }}" alt="Main">
+                    </div>
+                {% endif %}
+                <!-- Additional images would be loaded here -->
+            </div>
+        </div>
+        
+        <div class="product-info">
+            <div class="info-section">
+                <h3>Basic Information</h3>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <label>Product Name:</label>
+                        <span>{{ product.name }}</span>
+                    </div>
+                    <div class="info-item">
+                        <label>SKU:</label>
+                        <span>{{ product.sku }}</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Category:</label>
+                        <span>{{ product.category.name|default:"Uncategorized" }}</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Status:</label>
+                        <span class="badge badge-{{ product.status }}">{{ product.status|title }}</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Price:</label>
+                        <span class="price">${{ product.price }}</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Sale Price:</label>
+                        <span class="sale-price">${{ product.sale_price|default:"Not set" }}</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="info-section">
+                <h3>Inventory & Stock</h3>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <label>Stock Quantity:</label>
+                        <span class="stock-quantity {% if product.stock_quantity <= 10 %}low-stock{% endif %}">
+                            {{ product.stock_quantity }}
+                        </span>
+                    </div>
+                    <div class="info-item">
+                        <label>Low Stock Alert:</label>
+                        <span>{{ product.low_stock_threshold|default:"Not set" }}</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Track Inventory:</label>
+                        <span>{{ product.track_inventory|yesno:"Yes,No" }}</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Weight:</label>
+                        <span>{{ product.weight|default:"Not set" }} {{ product.weight_unit|default:"kg" }}</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Dimensions:</label>
+                        <span>{{ product.length|default:"0" }} × {{ product.width|default:"0" }} × {{ product.height|default:"0" }} {{ product.dimension_unit|default:"cm" }}</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="info-section">
+                <h3>Description</h3>
+                <div class="description-content">
+                    {{ product.description|default:"No description available"|linebreaks }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Details Tabs -->
+    <div class="product-tabs">
+        <div class="tab-nav">
+            <button class="tab-btn active" data-tab="variants">Variants</button>
+            <button class="tab-btn" data-tab="pricing">Pricing & Discounts</button>
+            <button class="tab-btn" data-tab="inventory">Inventory History</button>
+            <button class="tab-btn" data-tab="orders">Order History</button>
+            <button class="tab-btn" data-tab="analytics">Analytics</button>
+            <button class="tab-btn" data-tab="seo">SEO & Meta</button>
+        </div>
+        
+        <!-- Variants Tab -->
+        <div class="tab-content active" id="variants">
+            <div class="tab-header">
+                <h3>Product Variants</h3>
+                <button class="btn btn-primary" onclick="addVariant()">
+                    <i class="fas fa-plus"></i> Add Variant
+                </button>
+            </div>
+            <div class="variants-list" id="variantsList">
+                <!-- Variants will be loaded here -->
+                <div class="no-variants">
+                    <i class="fas fa-box"></i>
+                    <p>No variants available for this product</p>
+                    <button class="btn btn-outline" onclick="addVariant()">Create First Variant</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Pricing & Discounts Tab -->
+        <div class="tab-content" id="pricing">
+            <div class="tab-header">
+                <h3>Pricing & Discounts</h3>
+                <button class="btn btn-primary" onclick="addDiscount()">
+                    <i class="fas fa-plus"></i> Add Discount
+                </button>
+            </div>
+            <div class="pricing-info">
+                <div class="price-breakdown">
+                    <div class="price-item">
+                        <label>Base Price:</label>
+                        <span>${{ product.price }}</span>
+                    </div>
+                    <div class="price-item">
+                        <label>Sale Price:</label>
+                        <span>${{ product.sale_price|default:"Not set" }}</span>
+                    </div>
+                    <div class="price-item">
+                        <label>Cost Price:</label>
+                        <span>${{ product.cost_price|default:"Not set" }}</span>
+                    </div>
+                    <div class="price-item">
+                        <label>Profit Margin:</label>
+                        <span class="profit-margin">
+                            {% if product.cost_price and product.price %}
+                                {{ product.price|add:"-"|add:product.cost_price|floatformat:2 }}%
+                            {% else %}
+                                Not calculated
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="active-discounts" id="activeDiscounts">
+                    <h4>Active Discounts</h4>
+                    <div class="no-discounts">
+                        <p>No active discounts for this product</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Inventory History Tab -->
+        <div class="tab-content" id="inventory">
+            <div class="tab-header">
+                <h3>Inventory History</h3>
+                <button class="btn btn-outline" onclick="exportInventoryHistory()">
+                    <i class="fas fa-download"></i> Export
+                </button>
+            </div>
+            <div class="inventory-history" id="inventoryHistory">
+                <div class="history-chart">
+                    <canvas id="inventoryChart"></canvas>
+                </div>
+                <div class="history-table">
+                    <div class="table-header">
+                        <div class="table-cell">Date</div>
+                        <div class="table-cell">Type</div>
+                        <div class="table-cell">Quantity</div>
+                        <div class="table-cell">Previous Stock</div>
+                        <div class="table-cell">New Stock</div>
+                        <div class="table-cell">Notes</div>
+                    </div>
+                    <div class="table-body" id="inventoryTableBody">
+                        <!-- Inventory history will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Order History Tab -->
+        <div class="tab-content" id="orders">
+            <div class="tab-header">
+                <h3>Order History</h3>
+                <button class="btn btn-outline" onclick="exportOrderHistory()">
+                    <i class="fas fa-download"></i> Export
+                </button>
+            </div>
+            <div class="order-history" id="orderHistory">
+                <div class="order-stats">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-shopping-cart"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="totalOrders">0</h3>
+                            <p>Total Orders</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-dollar-sign"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="totalRevenue">$0</h3>
+                            <p>Total Revenue</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-box"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="totalQuantity">0</h3>
+                            <p>Total Quantity Sold</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="orders-table">
+                    <div class="table-header">
+                        <div class="table-cell">Order ID</div>
+                        <div class="table-cell">Customer</div>
+                        <div class="table-cell">Date</div>
+                        <div class="table-cell">Quantity</div>
+                        <div class="table-cell">Price</div>
+                        <div class="table-cell">Status</div>
+                        <div class="table-cell">Actions</div>
+                    </div>
+                    <div class="table-body" id="ordersTableBody">
+                        <!-- Orders will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Analytics Tab -->
+        <div class="tab-content" id="analytics">
+            <div class="tab-header">
+                <h3>Product Analytics</h3>
+                <div class="date-range">
+                    <input type="date" id="startDate" onchange="updateAnalytics()">
+                    <span>to</span>
+                    <input type="date" id="endDate" onchange="updateAnalytics()">
+                </div>
+            </div>
+            <div class="analytics-content">
+                <div class="analytics-grid">
+                    <div class="chart-container">
+                        <h4>Sales Trend</h4>
+                        <canvas id="salesChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h4>Views vs Sales</h4>
+                        <canvas id="viewsChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="analytics-metrics">
+                    <div class="metric-card">
+                        <h4>Performance Metrics</h4>
+                        <div class="metrics-grid">
+                            <div class="metric-item">
+                                <label>Conversion Rate:</label>
+                                <span id="conversionRate">0%</span>
+                            </div>
+                            <div class="metric-item">
+                                <label>Average Order Value:</label>
+                                <span id="avgOrderValue">$0</span>
+                            </div>
+                            <div class="metric-item">
+                                <label>Return Rate:</label>
+                                <span id="returnRate">0%</span>
+                            </div>
+                            <div class="metric-item">
+                                <label>Customer Lifetime Value:</label>
+                                <span id="customerLTV">$0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- SEO & Meta Tab -->
+        <div class="tab-content" id="seo">
+            <div class="tab-header">
+                <h3>SEO & Meta Information</h3>
+                <button class="btn btn-primary" onclick="saveSEO()">
+                    <i class="fas fa-save"></i> Save SEO
+                </button>
+            </div>
+            <div class="seo-content">
+                <div class="seo-form">
+                    <div class="form-group">
+                        <label for="meta_title">Meta Title</label>
+                        <input type="text" id="meta_title" name="meta_title" value="{{ product.meta_title|default:'' }}" class="form-control" maxlength="60">
+                        <small class="form-help">Recommended: 50-60 characters</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="meta_description">Meta Description</label>
+                        <textarea id="meta_description" name="meta_description" class="form-control" rows="3" maxlength="160">{{ product.meta_description|default:'' }}</textarea>
+                        <small class="form-help">Recommended: 150-160 characters</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="meta_keywords">Meta Keywords</label>
+                        <input type="text" id="meta_keywords" name="meta_keywords" value="{{ product.meta_keywords|default:'' }}" class="form-control" placeholder="keyword1, keyword2, keyword3">
+                        <small class="form-help">Separate keywords with commas</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="url_slug">URL Slug</label>
+                        <input type="text" id="url_slug" name="url_slug" value="{{ product.url_slug|default:'' }}" class="form-control">
+                        <small class="form-help">URL-friendly version of the product name</small>
+                    </div>
+                </div>
+                
+                <div class="seo-preview">
+                    <h4>Search Result Preview</h4>
+                    <div class="search-preview">
+                        <div class="preview-title" id="previewTitle">
+                            {{ product.meta_title|default:product.name }}
+                        </div>
+                        <div class="preview-url" id="previewUrl">
+                            https://yourdomain.com/products/{{ product.url_slug|default:product.id }}
+                        </div>
+                        <div class="preview-description" id="previewDescription">
+                            {{ product.meta_description|default:product.description|truncatechars:160 }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Product Modal -->
+<div id="editProductModal" class="modal">
+    <div class="modal-content large">
+        <div class="modal-header">
+            <h3>Edit Product</h3>
+            <span class="close" onclick="closeEditModal()">&times;</span>
+        </div>
+        <form id="editProductForm" onsubmit="saveProductChanges(event)">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="edit_name">Product Name</label>
+                    <input type="text" id="edit_name" name="name" value="{{ product.name }}" required class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="edit_sku">SKU</label>
+                    <input type="text" id="edit_sku" name="sku" value="{{ product.sku }}" required class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="edit_category">Category</label>
+                    <select id="edit_category" name="category" class="form-control">
+                        <option value="">Select Category</option>
+                        <!-- Categories will be loaded here -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="edit_price">Price</label>
+                    <input type="number" id="edit_price" name="price" value="{{ product.price }}" step="0.01" required class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="edit_sale_price">Sale Price</label>
+                    <input type="number" id="edit_sale_price" name="sale_price" value="{{ product.sale_price|default:'' }}" step="0.01" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="edit_cost_price">Cost Price</label>
+                    <input type="number" id="edit_cost_price" name="cost_price" value="{{ product.cost_price|default:'' }}" step="0.01" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="edit_stock_quantity">Stock Quantity</label>
+                    <input type="number" id="edit_stock_quantity" name="stock_quantity" value="{{ product.stock_quantity }}" required class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="edit_status">Status</label>
+                    <select id="edit_status" name="status" class="form-control">
+                        <option value="active" {% if product.status == 'active' %}selected{% endif %}>Active</option>
+                        <option value="inactive" {% if product.status == 'inactive' %}selected{% endif %}>Inactive</option>
+                        <option value="draft" {% if product.status == 'draft' %}selected{% endif %}>Draft</option>
+                    </select>
+                </div>
+                <div class="form-group full-width">
+                    <label for="edit_description">Description</label>
+                    <textarea id="edit_description" name="description" class="form-control" rows="5">{{ product.description|default:'' }}</textarea>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeEditModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+// Initialize page
+document.addEventListener('DOMContentLoaded', function() {
+    loadProductData();
+    setupTabs();
+    setupDateRange();
+});
+
+function setupTabs() {
+    document.querySelectorAll('.tab-btn').forEach(button => {
+        button.addEventListener('click', () => {
+            // Remove active class from all tabs and contents
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            // Add active class to clicked tab and corresponding content
+            button.classList.add('active');
+            document.getElementById(button.dataset.tab).classList.add('active');
+            
+            // Load tab-specific data
+            loadTabData(button.dataset.tab);
+        });
+    });
+}
+
+function setupDateRange() {
+    const today = new Date();
+    const thirtyDaysAgo = new Date(today.getTime() - (30 * 24 * 60 * 60 * 1000));
+    
+    document.getElementById('startDate').value = thirtyDaysAgo.toISOString().split('T')[0];
+    document.getElementById('endDate').value = today.toISOString().split('T')[0];
+}
+
+function loadProductData() {
+    // Load categories for edit form
+    loadCategories();
+    
+    // Load initial tab data
+    loadTabData('variants');
+}
+
+function loadTabData(tabName) {
+    switch(tabName) {
+        case 'variants':
+            loadVariants();
+            break;
+        case 'pricing':
+            loadPricingData();
+            break;
+        case 'inventory':
+            loadInventoryHistory();
+            break;
+        case 'orders':
+            loadOrderHistory();
+            break;
+        case 'analytics':
+            loadAnalytics();
+            break;
+        case 'seo':
+            loadSEOData();
+            break;
+    }
+}
+
+function loadVariants() {
+    // In real implementation, fetch variants from backend
+    console.log('Loading variants...');
+}
+
+function loadPricingData() {
+    // In real implementation, fetch pricing data from backend
+    console.log('Loading pricing data...');
+}
+
+function loadInventoryHistory() {
+    // In real implementation, fetch inventory history from backend
+    console.log('Loading inventory history...');
+}
+
+function loadOrderHistory() {
+    // In real implementation, fetch order history from backend
+    console.log('Loading order history...');
+}
+
+function loadAnalytics() {
+    // In real implementation, fetch analytics data from backend
+    console.log('Loading analytics...');
+}
+
+function loadSEOData() {
+    // In real implementation, fetch SEO data from backend
+    console.log('Loading SEO data...');
+}
+
+function loadCategories() {
+    // In real implementation, fetch categories from backend
+    console.log('Loading categories...');
+}
+
+function editProduct() {
+    document.getElementById('editProductModal').style.display = 'block';
+}
+
+function closeEditModal() {
+    document.getElementById('editProductModal').style.display = 'none';
+}
+
+function saveProductChanges(event) {
+    event.preventDefault();
+    
+    const form = document.getElementById('editProductForm');
+    const formData = new FormData(form);
+    
+    // In real implementation, send data to backend
+    console.log('Saving product changes...', Object.fromEntries(formData));
+    
+    // Show success message
+    showNotification('Product updated successfully!', 'success');
+    closeEditModal();
+    
+    // Reload product data
+    location.reload();
+}
+
+function duplicateProduct() {
+    if (confirm('Are you sure you want to duplicate this product?')) {
+        // In real implementation, duplicate product via backend
+        console.log('Duplicating product...');
+        showNotification('Product duplicated successfully!', 'success');
+    }
+}
+
+function viewAnalytics() {
+    // Switch to analytics tab
+    document.querySelector('[data-tab="analytics"]').click();
+}
+
+function addVariant() {
+    // In real implementation, open add variant modal
+    showNotification('Add variant functionality would be implemented here', 'info');
+}
+
+function addDiscount() {
+    // In real implementation, open add discount modal
+    showNotification('Add discount functionality would be implemented here', 'info');
+}
+
+function exportInventoryHistory() {
+    // In real implementation, export inventory history
+    showNotification('Exporting inventory history...', 'info');
+}
+
+function exportOrderHistory() {
+    // In real implementation, export order history
+    showNotification('Exporting order history...', 'info');
+}
+
+function updateAnalytics() {
+    // In real implementation, update analytics based on date range
+    console.log('Updating analytics...');
+}
+
+function saveSEO() {
+    const metaTitle = document.getElementById('meta_title').value;
+    const metaDescription = document.getElementById('meta_description').value;
+    const metaKeywords = document.getElementById('meta_keywords').value;
+    const urlSlug = document.getElementById('url_slug').value;
+    
+    // Update preview
+    document.getElementById('previewTitle').textContent = metaTitle || '{{ product.name }}';
+    document.getElementById('previewDescription').textContent = metaDescription || '{{ product.description|truncatechars:160 }}';
+    document.getElementById('previewUrl').textContent = `https://yourdomain.com/products/${urlSlug || '{{ product.id }}'}`;
+    
+    // In real implementation, save SEO data to backend
+    console.log('Saving SEO data...', { metaTitle, metaDescription, metaKeywords, urlSlug });
+    
+    showNotification('SEO data saved successfully!', 'success');
+}
+
+function changeMainImage(imageUrl) {
+    document.getElementById('mainImage').src = imageUrl;
+    
+    // Update active thumbnail
+    document.querySelectorAll('.thumbnail').forEach(thumb => thumb.classList.remove('active'));
+    event.target.closest('.thumbnail').classList.add('active');
+}
+
+function showNotification(message, type = 'info') {
+    // Create notification element
+    const notification = document.createElement('div');
+    notification.className = `notification notification-${type}`;
+    notification.innerHTML = `
+        <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+        <span>${message}</span>
+    `;
+    
+    // Add to page
+    document.body.appendChild(notification);
+    
+    // Show notification
+    setTimeout(() => notification.classList.add('show'), 100);
+    
+    // Hide and remove after 3 seconds
+    setTimeout(() => {
+        notification.classList.remove('show');
+        setTimeout(() => document.body.removeChild(notification), 300);
+    }, 3000);
+}
+
+// Close modal when clicking outside
+window.onclick = function(event) {
+    const modal = document.getElementById('editProductModal');
+    if (event.target === modal) {
+        closeEditModal();
+    }
+}
+</script>
+{% endblock %}

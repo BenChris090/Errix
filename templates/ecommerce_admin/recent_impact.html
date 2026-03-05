@@ -1,0 +1,134 @@
+{% extends 'ecommerce_admin/base.html' %}
+{% load static %}
+
+{% block title %}Recent Impact Management{% endblock %}
+{% block page_title %}Recent Impact Management{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-trophy"></i> Recent Impact Management</h1>
+    <p>Track and manage your business impact stories and achievements</p>
+</div>
+
+<!-- Stats Grid -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon">
+            <i class="fas fa-chart-line"></i>
+        </div>
+        <div class="stat-value">{{ total_impacts }}</div>
+        <div class="stat-label">Total Impacts</div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon">
+            <i class="fas fa-star"></i>
+        </div>
+        <div class="stat-value">{{ featured_impacts }}</div>
+        <div class="stat-label">Featured Impacts</div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon">
+            <i class="fas fa-dollar-sign"></i>
+        </div>
+        <div class="stat-value">₦{{ total_project_value|floatformat:0 }}</div>
+        <div class="stat-label">Total Project Value</div>
+    </div>
+</div>
+
+<!-- Search Section -->
+<div class="search-section">
+    <h3><i class="fas fa-search"></i> Advanced Search & Filters</h3>
+    
+    <form method="GET">
+        <div class="search-filters">
+            <input type="text" name="search" placeholder="Search impacts..." value="{{ search_query }}" class="admin-form-control">
+            <select name="category" class="admin-form-control">
+                <option value="">All Categories</option>
+                <option value="project" {% if category_filter == 'project' %}selected{% endif %}>Project</option>
+                <option value="client" {% if category_filter == 'client' %}selected{% endif %}>Client</option>
+                <option value="achievement" {% if category_filter == 'achievement' %}selected{% endif %}>Achievement</option>
+            </select>
+            <select name="date_range" class="admin-form-control">
+                <option value="">All Time</option>
+                <option value="today">Today</option>
+                <option value="week">This Week</option>
+                <option value="month">This Month</option>
+                <option value="quarter">This Quarter</option>
+                <option value="year">This Year</option>
+            </select>
+            <select name="featured" class="admin-form-control">
+                <option value="">All Impacts</option>
+                <option value="featured">Featured Only</option>
+                <option value="not_featured">Not Featured</option>
+            </select>
+            <select name="sort_by" class="admin-form-control">
+                <option value="date_desc">Date (Newest First)</option>
+                <option value="date_asc">Date (Oldest First)</option>
+                <option value="title_asc">Title (A-Z)</option>
+                <option value="title_desc">Title (Z-A)</option>
+                <option value="value_desc">Value (High to Low)</option>
+                <option value="value_asc">Value (Low to High)</option>
+            </select>
+            <select name="limit" class="admin-form-control">
+                <option value="10">10</option>
+                <option value="25" selected>25</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+            </select>
+            <button type="submit" class="btn btn-primary">Search</button>
+            <button type="reset" class="btn btn-secondary">Reset</button>
+            <a href="{% url 'custom_admin:add_impact' %}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Add New Impact
+            </a>
+        </div>
+    </form>
+</div>
+
+<!-- Impact Portfolio Section -->
+<div class="impacts-section">
+    <h3>
+        <i class="fas fa-th-large"></i> Impact Portfolio
+    </h3>
+    
+    <div class="impacts-grid">
+        {% for impact in impacts %}
+        <div class="impact-card">
+            <div class="impact-image">
+                {% if impact.image %}
+                    <img src="{{ impact.image.url }}" alt="{{ impact.title }}" class="impact-img">
+                {% else %}
+                    <div class="image-placeholder">
+                        <i class="fas fa-image"></i>
+                    </div>
+                {% endif %}
+                {% if impact.is_featured %}
+                    <div class="featured-badge">⭐ Featured</div>
+                {% endif %}
+            </div>
+            
+            <div class="impact-content">
+                <div class="impact-title">{{ impact.title }}</div>
+                <div class="impact-meta">
+                    <span><i class="fas fa-tag"></i> {{ impact.get_category_display }}</span>
+                    <span><i class="fas fa-calendar"></i> {{ impact.impact_date|date:"M d, Y" }}</span>
+                </div>
+                <div class="impact-description">{{ impact.description|truncatewords:25 }}</div>
+                
+                <div class="impact-actions">
+                    <a href="{% url 'custom_admin:edit_impact' impact.id %}" class="btn btn-primary">Edit</a>
+                    <a href="{% url 'custom_admin:view_impact' impact.id %}" class="btn btn-secondary">View</a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="empty-state">
+            <h4>No impacts found</h4>
+            <p>Start building your impact portfolio!</p>
+            <a href="{% url 'custom_admin:add_impact' %}" class="btn btn-primary">Add First Impact</a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,591 @@
+{% extends 'ecommerce_admin/base.html' %}
+{% load static %}
+{% block title %}Order Detail - {{ order.order_id }}{% endblock %}
+{% block page_title %}Order Detail{% endblock %}
+{% block content %}
+<div class="order-detail-container">
+    <!-- Header Section -->
+    <div class="page-header">
+        <div class="header-content">
+            <div class="breadcrumb">
+                <a href="{% url 'custom_admin:orders' %}"><i class="fas fa-arrow-left"></i> Back to Orders</a>
+            </div>
+            <h2>Order #{{ order.order_id }}</h2>
+            <p>Customer: {{ order.customer.full_name }} | Date: {{ order.created_at|date:"M d, Y H:i" }}</p>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-primary" onclick="editOrder()">
+                <i class="fas fa-edit"></i> Edit Order
+            </button>
+            <button class="btn btn-secondary" onclick="printOrder()">
+                <i class="fas fa-print"></i> Print
+            </button>
+            <button class="btn btn-outline" onclick="sendInvoice()">
+                <i class="fas fa-envelope"></i> Send Invoice
+            </button>
+        </div>
+    </div>
+
+    <!-- Order Overview -->
+    <div class="order-overview">
+        <div class="order-info">
+            <div class="info-section">
+                <h3>Order Information</h3>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <label>Order ID:</label>
+                        <span>{{ order.order_id }}</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Status:</label>
+                        <span class="badge badge-{{ order.status }}">{{ order.status|title }}</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Payment Status:</label>
+                        <span class="badge badge-{{ order.payment_status }}">{{ order.payment_status|title }}</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Payment Method:</label>
+                        <span>{{ order.payment_method|default:"Not specified" }}</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Total Amount:</label>
+                        <span class="total-amount">₦{{ order.total_amount }}</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Created:</label>
+                        <span>{{ order.created_at|date:"M d, Y H:i" }}</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Last Updated:</label>
+                        <span>{{ order.updated_at|date:"M d, Y H:i" }}</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="info-section">
+                <h3>Customer Information</h3>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <label>Name:</label>
+                        <span>{{ order.customer.full_name }}</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Email:</label>
+                        <span>{{ order.customer.email }}</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Phone:</label>
+                        <span>{{ order.customer.phone|default:"Not provided" }}</span>
+                    </div>
+                    <div class="info-item">
+                        <label>City:</label>
+                        <span>{{ order.customer.city|default:"Not provided" }}</span>
+                    </div>
+                    <div class="info-item">
+                        <label>State:</label>
+                        <span>{{ order.customer.state|default:"Not provided" }}</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Country:</label>
+                        <span>{{ order.customer.country }}</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="info-section">
+                <h3>Shipping Address</h3>
+                <div class="shipping-address">
+                    <p>{{ order.shipping_address|linebreaks }}</p>
+                </div>
+            </div>
+            
+            {% if order.notes %}
+            <div class="info-section">
+                <h3>Order Notes</h3>
+                <div class="order-notes">
+                    <p>{{ order.notes|linebreaks }}</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Order Items -->
+    <div class="order-items-section">
+        <div class="section-header">
+            <h3>Order Items</h3>
+            <span class="items-count">{{ order.items.count }} item{{ order.items.count|pluralize }}</span>
+        </div>
+        
+        <div class="order-items-table">
+            <div class="table-header">
+                <div class="table-cell">Product</div>
+                <div class="table-cell">SKU</div>
+                <div class="table-cell">Price</div>
+                <div class="table-cell">Quantity</div>
+                <div class="table-cell">Subtotal</div>
+                <div class="table-cell">Actions</div>
+            </div>
+            <div class="table-body">
+                {% for item in order.items.all %}
+                <div class="table-row">
+                    <div class="table-cell">
+                        <div class="product-info">
+                            <div class="product-image">
+                                {% if item.product.image %}
+                                    <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="order-item-product-image">
+                                {% else %}
+                                    <div class="order-item-no-image">
+                                        <i class="fas fa-image"></i>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="product-details">
+                                <h4>{{ item.product.name }}</h4>
+                                <p>{{ item.product.description|truncatechars:60 }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="table-cell">
+                        <span class="sku">{{ item.product.sku|default:"N/A" }}</span>
+                    </div>
+                    <div class="table-cell">
+                        <span class="price">₦{{ item.price }}</span>
+                    </div>
+                    <div class="table-cell">
+                        <span class="quantity">{{ item.quantity }}</span>
+                    </div>
+                    <div class="table-cell">
+                        <span class="subtotal">₦{{ item.subtotal }}</span>
+                    </div>
+                    <div class="table-cell">
+                        <div class="item-actions">
+                            <button class="btn btn-sm btn-outline" onclick="viewProduct({{ item.product.id }})">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline" onclick="editItem({{ item.id }})">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <!-- Order Summary -->
+        <div class="order-summary">
+            <div class="summary-item">
+                <label>Subtotal:</label>
+                <span>₦{{ order.total_amount }}</span>
+            </div>
+            <div class="summary-item">
+                <label>Shipping:</label>
+                <span>₦0.00</span>
+            </div>
+            <div class="summary-item">
+                <label>Tax:</label>
+                <span>₦0.00</span>
+            </div>
+            <div class="summary-item total">
+                <label>Total:</label>
+                <span>₦{{ order.total_amount }}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Timeline -->
+    <div class="order-timeline-section">
+        <h3>Order Timeline</h3>
+        <div class="timeline">
+            <div class="timeline-item completed">
+                <div class="timeline-icon">
+                    <i class="fas fa-shopping-cart"></i>
+                </div>
+                <div class="timeline-content">
+                    <h4>Order Placed</h4>
+                    <p>{{ order.created_at|date:"M d, Y H:i" }}</p>
+                </div>
+            </div>
+            
+            {% if order.status == 'processing' or order.status == 'shipped' or order.status == 'delivered' %}
+            <div class="timeline-item completed">
+                <div class="timeline-icon">
+                    <i class="fas fa-cog"></i>
+                </div>
+                <div class="timeline-content">
+                    <h4>Processing</h4>
+                    <p>Order is being processed</p>
+                </div>
+            </div>
+            {% else %}
+            <div class="timeline-item">
+                <div class="timeline-icon">
+                    <i class="fas fa-cog"></i>
+                </div>
+                <div class="timeline-content">
+                    <h4>Processing</h4>
+                    <p>Pending</p>
+                </div>
+            </div>
+            {% endif %}
+            
+            {% if order.status == 'shipped' or order.status == 'delivered' %}
+            <div class="timeline-item completed">
+                <div class="timeline-icon">
+                    <i class="fas fa-shipping-fast"></i>
+                </div>
+                <div class="timeline-content">
+                    <h4>Shipped</h4>
+                    <p>Order has been shipped</p>
+                </div>
+            </div>
+            {% else %}
+            <div class="timeline-item">
+                <div class="timeline-icon">
+                    <i class="fas fa-shipping-fast"></i>
+                </div>
+                <div class="timeline-content">
+                    <h4>Shipped</h4>
+                    <p>Pending</p>
+                </div>
+            </div>
+            {% endif %}
+            
+            {% if order.status == 'delivered' %}
+            <div class="timeline-item completed">
+                <div class="timeline-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="timeline-content">
+                    <h4>Delivered</h4>
+                    <p>Order has been delivered</p>
+                </div>
+            </div>
+            {% else %}
+            <div class="timeline-item">
+                <div class="timeline-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="timeline-content">
+                    <h4>Delivered</h4>
+                    <p>Pending</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Edit Order Modal -->
+<div id="editOrderModal" class="modal">
+    <div class="modal-content large">
+        <div class="modal-header">
+            <h3>Edit Order #{{ order.order_id }}</h3>
+            <span class="close" onclick="closeEditModal()">&times;</span>
+        </div>
+        <form id="editOrderForm" onsubmit="saveOrderChanges(event)">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="edit_status">Order Status</label>
+                    <select id="edit_status" name="status" class="form-control" required>
+                        <option value="pending" {% if order.status == 'pending' %}selected{% endif %}>Pending</option>
+                        <option value="processing" {% if order.status == 'processing' %}selected{% endif %}>Processing</option>
+                        <option value="shipped" {% if order.status == 'shipped' %}selected{% endif %}>Shipped</option>
+                        <option value="delivered" {% if order.status == 'delivered' %}selected{% endif %}>Delivered</option>
+                        <option value="cancelled" {% if order.status == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                        <option value="refunded" {% if order.status == 'refunded' %}selected{% endif %}>Refunded</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="edit_payment_status">Payment Status</label>
+                    <select id="edit_payment_status" name="payment_status" class="form-control" required>
+                        <option value="pending" {% if order.payment_status == 'pending' %}selected{% endif %}>Pending</option>
+                        <option value="paid" {% if order.payment_status == 'paid' %}selected{% endif %}>Paid</option>
+                        <option value="failed" {% if order.payment_status == 'failed' %}selected{% endif %}>Failed</option>
+                        <option value="refunded" {% if order.payment_status == 'refunded' %}selected{% endif %}>Refunded</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="edit_payment_method">Payment Method</label>
+                    <input type="text" id="edit_payment_method" name="payment_method" value="{{ order.payment_method|default:'' }}" class="form-control">
+                </div>
+                <div class="form-group full-width">
+                    <label for="edit_shipping_address">Shipping Address</label>
+                    <textarea id="edit_shipping_address" name="shipping_address" class="form-control" rows="3" required>{{ order.shipping_address }}</textarea>
+                </div>
+                <div class="form-group full-width">
+                    <label for="edit_notes">Order Notes</label>
+                    <textarea id="edit_notes" name="notes" class="form-control" rows="3">{{ order.notes|default:'' }}</textarea>
+                </div>
+            </div>
+            
+            <!-- Order Items Section -->
+            <div class="form-section">
+                <h4>Order Items</h4>
+                <div id="editOrderItems" class="order-items-edit">
+                    <!-- Order items will be populated here dynamically -->
+                </div>
+            </div>
+            
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeEditModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+// Initialize page
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('Order detail page loaded');
+});
+
+function editOrder() {
+    // Show loading state
+    const modal = document.getElementById('editOrderModal');
+    const submitButton = modal.querySelector('button[type="submit"]');
+    const originalText = submitButton.innerHTML;
+    submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading...';
+    submitButton.disabled = true;
+    
+    // Fetch order data
+    fetch(`{% url 'custom_admin:edit_order' order.id %}`, {
+        method: 'GET',
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken')
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Populate form fields with order data
+            populateEditForm(data.order);
+            // Show modal
+            modal.style.display = 'block';
+        } else {
+            showNotification(data.message || 'Error loading order data', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showNotification('Error loading order data', 'error');
+    })
+    .finally(() => {
+        // Reset button
+        submitButton.innerHTML = originalText;
+        submitButton.disabled = false;
+    });
+}
+
+function populateEditForm(orderData) {
+    // Populate basic order fields
+    document.getElementById('edit_status').value = orderData.status;
+    document.getElementById('edit_payment_status').value = orderData.payment_status;
+    document.getElementById('edit_payment_method').value = orderData.payment_method || '';
+    document.getElementById('edit_shipping_address').value = orderData.shipping_address || '';
+    document.getElementById('edit_notes').value = orderData.notes || '';
+    
+    // Populate order items if they exist
+    if (orderData.items && orderData.items.length > 0) {
+        populateOrderItems(orderData.items);
+    }
+}
+
+function populateOrderItems(items) {
+    const container = document.getElementById('editOrderItems');
+    container.innerHTML = '';
+    
+    items.forEach((item, index) => {
+        const itemDiv = document.createElement('div');
+        itemDiv.className = 'order-item-edit';
+        itemDiv.innerHTML = `
+            <div class="item-header">
+                <h5>${item.product_name}</h5>
+                <span class="product-id">${item.product_id}</span>
+            </div>
+            <div class="item-fields">
+                <div class="form-group">
+                    <label>Quantity</label>
+                    <input type="number" 
+                           name="item_quantity_${item.id}" 
+                           value="${item.quantity}" 
+                           min="1" 
+                           class="form-control item-quantity" 
+                           data-item-id="${item.id}"
+                           onchange="updateItemSubtotal(${item.id})">
+                </div>
+                <div class="form-group">
+                    <label>Price</label>
+                    <input type="number" 
+                           name="item_price_${item.id}" 
+                           value="${item.price}" 
+                           min="0" 
+                           step="0.01" 
+                           class="form-control item-price" 
+                           data-item-id="${item.id}"
+                           onchange="updateItemSubtotal(${item.id})">
+                </div>
+                <div class="form-group">
+                    <label>Subtotal</label>
+                    <input type="text" 
+                           name="item_subtotal_${item.id}" 
+                           value="${item.subtotal}" 
+                           class="form-control item-subtotal" 
+                           readonly>
+                </div>
+            </div>
+        `;
+        container.appendChild(itemDiv);
+    });
+}
+
+function closeEditModal() {
+    document.getElementById('editOrderModal').style.display = 'none';
+}
+
+function updateItemSubtotal(itemId) {
+    const quantityInput = document.querySelector(`input[name="item_quantity_${itemId}"]`);
+    const priceInput = document.querySelector(`input[name="item_price_${itemId}"]`);
+    const subtotalInput = document.querySelector(`input[name="item_subtotal_${itemId}"]`);
+    
+    if (quantityInput && priceInput && subtotalInput) {
+        const quantity = parseFloat(quantityInput.value) || 0;
+        const price = parseFloat(priceInput.value) || 0;
+        const subtotal = quantity * price;
+        subtotalInput.value = subtotal.toFixed(2);
+    }
+}
+
+function saveOrderChanges(event) {
+    event.preventDefault();
+    
+    const form = document.getElementById('editOrderForm');
+    const formData = new FormData(form);
+    
+    // Collect order items data
+    const orderItems = [];
+    const quantityInputs = document.querySelectorAll('.item-quantity');
+    const priceInputs = document.querySelectorAll('.item-price');
+    
+    quantityInputs.forEach((quantityInput, index) => {
+        const itemId = quantityInput.dataset.itemId;
+        const priceInput = document.querySelector(`input[name="item_price_${itemId}"]`);
+        
+        if (itemId && priceInput) {
+            orderItems.push({
+                id: parseInt(itemId),
+                quantity: parseInt(quantityInput.value) || 0,
+                price: parseFloat(priceInput.value) || 0
+            });
+        }
+    });
+    
+    // Add order items data to form
+    formData.append('items', JSON.stringify(orderItems));
+    
+    // Show loading state
+    const submitButton = form.querySelector('button[type="submit"]');
+    const originalText = submitButton.innerHTML;
+    submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+    submitButton.disabled = true;
+    
+    // Send update request
+    fetch(`{% url 'custom_admin:update_order' order.id %}`, {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken')
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showNotification('Order updated successfully!', 'success');
+            closeEditModal();
+            // Reload page to show updated data
+            setTimeout(() => location.reload(), 1000);
+        } else {
+            showNotification(data.message || 'Error updating order', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showNotification('Error updating order', 'error');
+    })
+    .finally(() => {
+        // Reset button
+        submitButton.innerHTML = originalText;
+        submitButton.disabled = false;
+    });
+}
+
+function viewProduct(productId) {
+    // Open product detail in new tab
+    window.open(`{% url 'custom_admin:view_product' 0 %}`.replace('0', productId), '_blank');
+}
+
+function editItem(itemId) {
+    // In real implementation, this would open an edit item modal
+    showNotification('Edit item functionality would be implemented here', 'info');
+}
+
+function printOrder() {
+    // In real implementation, this would print the order
+    showNotification('Printing order...', 'info');
+    window.print();
+}
+
+function sendInvoice() {
+    // In real implementation, this would send invoice via email
+    showNotification('Sending invoice...', 'info');
+}
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+function showNotification(message, type = 'info') {
+    // Create notification element
+    const notification = document.createElement('div');
+    notification.className = `notification notification-${type}`;
+    notification.innerHTML = `
+        <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+        <span>${message}</span>
+    `;
+    
+    // Add to page
+    document.body.appendChild(notification);
+    
+    // Show notification
+    setTimeout(() => notification.classList.add('show'), 100);
+    
+    // Hide and remove after 3 seconds
+    setTimeout(() => {
+        notification.classList.remove('show');
+        setTimeout(() => document.body.removeChild(notification), 300);
+    }, 3000);
+}
+
+// Close modal when clicking outside
+window.onclick = function(event) {
+    const modal = document.getElementById('editOrderModal');
+    if (event.target === modal) {
+        closeEditModal();
+    }
+}
+</script>
+{% endblock %}

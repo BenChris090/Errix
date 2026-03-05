@@ -1,0 +1,560 @@
+{% extends 'customer/base.html' %}
+{% load static %}
+
+{% block title %}My Wishlist - Errix Originals{% endblock %}
+
+{% block content %}
+<div class="wishlist-page">
+  <!-- Page Header -->
+  <div class="page-header">
+    <h1>My Wishlist</h1>
+    <p>Save products you love and add them to cart when you're ready</p>
+  </div>
+
+  <!-- Back to Dashboard Button -->
+  <div class="back-navigation">
+    <a href="{% url 'customer:dashboard' %}" class="btn btn-outline">
+      <i class="fas fa-arrow-left"></i> Back to Dashboard
+    </a>
+  </div>
+
+  <!-- Wishlist Actions -->
+  <div class="wishlist-actions">
+    <div class="wishlist-stats">
+      <span class="stat-item">
+        <i class="fas fa-heart"></i>
+        {{ wishlist_items.count }} item{{ wishlist_items.count|pluralize }}
+      </span>
+      <span class="stat-item">
+        <i class="fas fa-shopping-cart"></i>
+        {{ cart_count|default:0 }} in cart
+      </span>
+    </div>
+    
+    <div class="wishlist-filters">
+      <select id="categoryFilter" onchange="filterWishlist()">
+        <option value="">All Categories</option>
+        {% for category in categories %}
+          <option value="{{ category.id }}">{{ category.name }}</option>
+        {% endfor %}
+      </select>
+      
+      <select id="priceFilter" onchange="filterWishlist()">
+        <option value="">All Prices</option>
+        <option value="0-5000">Under ₦5,000</option>
+        <option value="5000-15000">₦5,000 - ₦15,000</option>
+        <option value="15000-30000">₦15,000 - ₦30,000</option>
+        <option value="30000+">Over ₦30,000</option>
+      </select>
+      
+      <input type="text" id="wishlistSearch" placeholder="Search wishlist..." onkeyup="filterWishlist()">
+    </div>
+  </div>
+
+  <!-- Wishlist Content -->
+  <div class="wishlist-content">
+    {% if wishlist_items %}
+      <div class="wishlist-grid" id="wishlistGrid">
+        {% for item in wishlist_items %}
+          <div class="wishlist-item" data-category="{{ item.product.category.id }}" data-price="{{ item.product.price }}" data-name="{{ item.product.name|lower }}">
+            <div class="item-image">
+              {% if item.product.image %}
+                <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" loading="lazy">
+              {% else %}
+                <div class="image-placeholder">
+                  <i class="fas fa-image"></i>
+                </div>
+              {% endif %}
+              
+              <div class="item-overlay">
+                <button class="btn-icon" onclick="quickView('{{ item.product.id }}')" title="Quick View">
+                  <i class="fas fa-eye"></i>
+                </button>
+                <button class="btn-icon" onclick="removeFromWishlist('{{ item.product.id }}')" title="Remove">
+                  <i class="fas fa-trash"></i>
+                </button>
+              </div>
+            </div>
+            
+            <div class="item-info">
+              <h3 class="item-name">{{ item.product.name }}</h3>
+              <div class="item-category">{{ item.product.category.name }}</div>
+              <div class="item-price">₦{{ item.product.price|floatformat:2 }}</div>
+              
+              {% if item.product.stock_quantity > 0 %}
+                <div class="item-stock in-stock">
+                  <i class="fas fa-check-circle"></i>
+                  In Stock ({{ item.product.stock_quantity }})
+                </div>
+              {% else %}
+                <div class="item-stock out-of-stock">
+                  <i class="fas fa-times-circle"></i>
+                  Out of Stock
+                </div>
+              {% endif %}
+              
+              <div class="item-actions">
+                {% if item.product.stock_quantity > 0 %}
+                  <button class="btn-primary" onclick="addToCart('{{ item.product.id }}')">
+                    <i class="fas fa-shopping-cart"></i>
+                    Add to Cart
+                  </button>
+                {% else %}
+                  <button class="btn-secondary" disabled>
+                    <i class="fas fa-bell"></i>
+                    Notify When Available
+                  </button>
+                {% endif %}
+                
+                <button class="btn-secondary" onclick="moveToSaveForLater('{{ item.product.id }}')">
+                  <i class="fas fa-bookmark"></i>
+                  Save for Later
+                </button>
+              </div>
+            </div>
+            
+            <div class="item-meta">
+              <small>Added {{ item.created_at|timesince }} ago</small>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+      
+      <!-- Bulk Actions -->
+      <div class="bulk-actions">
+        <div class="bulk-select">
+          <label class="checkbox-label">
+            <input type="checkbox" id="selectAll" onchange="toggleSelectAll()">
+            <span class="checkmark"></span>
+            Select All
+          </label>
+        </div>
+        
+        <div class="bulk-buttons">
+          <button class="btn-primary" onclick="addSelectedToCart()">
+            <i class="fas fa-shopping-cart"></i>
+            Add Selected to Cart
+          </button>
+          <button class="btn-secondary" onclick="removeSelected()">
+            <i class="fas fa-trash"></i>
+            Remove Selected
+          </button>
+          <button class="btn-secondary" onclick="shareWishlist()">
+            <i class="fas fa-share"></i>
+            Share Wishlist
+          </button>
+        </div>
+      </div>
+      
+    {% else %}
+      <div class="empty-wishlist">
+        <div class="empty-icon">
+          <i class="fas fa-heart"></i>
+        </div>
+        <h3>Your Wishlist is Empty</h3>
+        <p>Start adding products you love to your wishlist. You can save items for later and add them to cart when you're ready to buy.</p>
+        <div class="empty-actions">
+          <a href="{% url 'shop_page' %}" class="btn-primary">
+            <i class="fas fa-shopping-bag"></i>
+            Browse Products
+          </a>
+          <button class="btn-secondary" onclick="showWishlistTips()">
+            <i class="fas fa-lightbulb"></i>
+            Wishlist Tips
+          </button>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Recently Viewed -->
+  {% if recently_viewed %}
+    <div class="recently-viewed">
+      <h3>Recently Viewed</h3>
+      <div class="recently-viewed-grid">
+        {% for product in recently_viewed %}
+          <div class="recent-item">
+            <div class="recent-image">
+              {% if product.image %}
+                <img src="{{ product.image.url }}" alt="{{ product.name }}">
+              {% else %}
+                <div class="image-placeholder">
+                  <i class="fas fa-image"></i>
+                </div>
+              {% endif %}
+            </div>
+            <div class="recent-info">
+              <h4>{{ product.name }}</h4>
+              <div class="recent-price">₦{{ product.price|floatformat:2 }}</div>
+              <button class="btn-primary" onclick="addToWishlist('{{ product.id }}')">
+                <i class="fas fa-heart"></i>
+                Add to Wishlist
+              </button>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+</div>
+
+<!-- Quick View Modal -->
+<div id="quickViewModal" class="modal">
+  <div class="modal-content large">
+    <div class="modal-header">
+      <h3 id="quickViewTitle">Product Details</h3>
+      <button class="close-btn" onclick="closeQuickView()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    
+    <div id="quickViewContent" class="quick-view-content">
+      <!-- Quick view content will be loaded here -->
+    </div>
+  </div>
+</div>
+
+<!-- Wishlist Tips Modal -->
+<div id="wishlistTipsModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>Wishlist Tips</h3>
+      <button class="close-btn" onclick="closeWishlistTips()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    
+    <div class="tips-content">
+      <div class="tip-item">
+        <div class="tip-icon">
+          <i class="fas fa-heart"></i>
+        </div>
+        <div class="tip-text">
+          <h4>Save Products You Love</h4>
+          <p>Click the heart icon on any product to add it to your wishlist for later.</p>
+        </div>
+      </div>
+      
+      <div class="tip-item">
+        <div class="tip-icon">
+          <i class="fas fa-bell"></i>
+        </div>
+        <div class="tip-text">
+          <h4>Get Notified</h4>
+          <p>We'll notify you when out-of-stock items become available again.</p>
+        </div>
+      </div>
+      
+      <div class="tip-item">
+        <div class="tip-icon">
+          <i class="fas fa-share"></i>
+        </div>
+        <div class="tip-text">
+          <h4>Share Your Wishlist</h4>
+          <p>Share your wishlist with friends and family for gift ideas.</p>
+        </div>
+      </div>
+      
+      <div class="tip-item">
+        <div class="tip-icon">
+          <i class="fas fa-shopping-cart"></i>
+        </div>
+        <div class="tip-text">
+          <h4>Easy Shopping</h4>
+          <p>Add multiple items to cart at once or move them to save for later.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let selectedItems = new Set();
+
+// Filter wishlist items
+function filterWishlist() {
+  const categoryFilter = document.getElementById('categoryFilter').value;
+  const priceFilter = document.getElementById('priceFilter').value;
+  const searchTerm = document.getElementById('wishlistSearch').value.toLowerCase();
+  
+  const wishlistItems = document.querySelectorAll('.wishlist-item');
+  
+  wishlistItems.forEach(item => {
+    let show = true;
+    
+    // Category filter
+    if (categoryFilter && item.dataset.category !== categoryFilter) {
+      show = false;
+    }
+    
+    // Price filter
+    if (priceFilter) {
+      const price = parseFloat(item.dataset.price);
+      const [min, max] = priceFilter.split('-').map(p => p === '+' ? Infinity : parseFloat(p));
+      
+      if (price < min || (max !== Infinity && price > max)) {
+        show = false;
+      }
+    }
+    
+    // Search filter
+    if (searchTerm) {
+      const name = item.dataset.name;
+      if (!name.includes(searchTerm)) {
+        show = false;
+      }
+    }
+    
+    item.style.display = show ? 'block' : 'none';
+  });
+  
+  // Update bulk actions visibility
+  updateBulkActions();
+}
+
+// Toggle select all
+function toggleSelectAll() {
+  const selectAll = document.getElementById('selectAll');
+  const checkboxes = document.querySelectorAll('.wishlist-item input[type="checkbox"]');
+  
+  checkboxes.forEach(checkbox => {
+    checkbox.checked = selectAll.checked;
+    if (selectAll.checked) {
+      selectedItems.add(checkbox.value);
+    } else {
+      selectedItems.delete(checkbox.value);
+    }
+  });
+  
+  updateBulkActions();
+}
+
+// Update bulk actions visibility
+function updateBulkActions() {
+  const bulkActions = document.querySelector('.bulk-actions');
+  const visibleItems = document.querySelectorAll('.wishlist-item[style*="block"]');
+  
+  if (visibleItems.length > 0) {
+    bulkActions.style.display = 'flex';
+  } else {
+    bulkActions.style.display = 'none';
+  }
+}
+
+// Add selected items to cart
+function addSelectedToCart() {
+  if (selectedItems.size === 0) {
+    showNotification('Please select items to add to cart', true);
+    return;
+  }
+  
+  const promises = Array.from(selectedItems).map(productId => 
+    addToCart(productId, false)
+  );
+  
+  Promise.all(promises)
+    .then(() => {
+      showNotification(`${selectedItems.size} items added to cart successfully!`);
+      selectedItems.clear();
+      document.getElementById('selectAll').checked = false;
+      updateBulkActions();
+    })
+    .catch(error => {
+      showNotification('Error adding items to cart', true);
+      console.error('Error:', error);
+    });
+}
+
+// Remove selected items
+function removeSelected() {
+  if (selectedItems.size === 0) {
+    showNotification('Please select items to remove', true);
+    return;
+  }
+  
+  if (confirm(`Are you sure you want to remove ${selectedItems.size} items from your wishlist?`)) {
+    const promises = Array.from(selectedItems).map(productId => 
+      removeFromWishlist(productId, false)
+    );
+    
+    Promise.all(promises)
+      .then(() => {
+        showNotification(`${selectedItems.size} items removed from wishlist successfully!`);
+        selectedItems.clear();
+        document.getElementById('selectAll').checked = false;
+        updateBulkActions();
+        // Reload page to show updated wishlist
+        setTimeout(() => location.reload(), 1500);
+      })
+      .catch(error => {
+        showNotification('Error removing items from wishlist', true);
+        console.error('Error:', error);
+      });
+  }
+}
+
+// Share wishlist
+function shareWishlist() {
+  const wishlistUrl = `${window.location.origin}/customer/wishlist/`;
+  const shareText = 'Check out my wishlist on Errix Originals!';
+  
+  if (navigator.share) {
+    navigator.share({
+      title: 'My Wishlist - Errix Originals',
+      text: shareText,
+      url: wishlistUrl
+    });
+  } else {
+    // Fallback: copy to clipboard
+    navigator.clipboard.writeText(`${shareText}\n${wishlistUrl}`)
+      .then(() => {
+        showNotification('Wishlist link copied to clipboard!');
+      })
+      .catch(() => {
+        showNotification('Error copying link to clipboard', true);
+      });
+  }
+}
+
+// Quick view functions
+function quickView(productId) {
+  fetch(`/api/products/${productId}/quick-view/`)
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        displayQuickView(data.product);
+        document.getElementById('quickViewModal').style.display = 'flex';
+      } else {
+        showNotification('Error loading product details', true);
+      }
+    })
+    .catch(error => {
+      showNotification('Error loading product details', true);
+      console.error('Error:', error);
+    });
+}
+
+function displayQuickView(product) {
+  const content = document.getElementById('quickViewContent');
+  const title = document.getElementById('quickViewTitle');
+  
+  title.textContent = product.name;
+  
+  content.innerHTML = `
+    <div class="quick-view-grid">
+      <div class="quick-view-image">
+        ${product.image ? 
+          `<img src="${product.image}" alt="${product.name}">` :
+          `<div class="image-placeholder"><i class="fas fa-image"></i></div>`
+        }
+      </div>
+      
+      <div class="quick-view-details">
+        <h4>${product.name}</h4>
+        <div class="quick-view-category">${product.category}</div>
+        <div class="quick-view-price">₦${product.price}</div>
+        <div class="quick-view-description">${product.description}</div>
+        
+        <div class="quick-view-stock">
+          ${product.stock_quantity > 0 ? 
+            `<span class="in-stock"><i class="fas fa-check-circle"></i> In Stock (${product.stock_quantity})</span>` :
+            `<span class="out-of-stock"><i class="fas fa-times-circle"></i> Out of Stock</span>`
+          }
+        </div>
+        
+        <div class="quick-view-actions">
+          ${product.stock_quantity > 0 ? 
+            `<button class="btn-primary" onclick="addToCart('${product.id}')">
+              <i class="fas fa-shopping-cart"></i> Add to Cart
+            </button>` :
+            `<button class="btn-secondary" disabled>
+              <i class="fas fa-bell"></i> Notify When Available
+            </button>`
+          }
+          
+          <button class="btn-secondary" onclick="addToWishlist('${product.id}')">
+            <i class="fas fa-heart"></i> Add to Wishlist
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function closeQuickView() {
+  document.getElementById('quickViewModal').style.display = 'none';
+}
+
+// Wishlist tips functions
+function showWishlistTips() {
+  document.getElementById('wishlistTipsModal').style.display = 'flex';
+}
+
+function closeWishlistTips() {
+  document.getElementById('wishlistTipsModal').style.display = 'none';
+}
+
+// Move to save for later
+function moveToSaveForLater(productId) {
+  fetch('/api/save-for-later/add/', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-CSRFToken': getCookie('csrftoken')
+    },
+    body: JSON.stringify({ product_id: productId })
+  })
+  .then(response => response.json())
+  .then(data => {
+    if (data.success) {
+      showNotification('Product moved to Save for Later successfully!');
+      // Remove from wishlist
+      removeFromWishlist(productId, false);
+    } else {
+      showNotification(data.message || 'Error moving product', true);
+    }
+  })
+  .catch(error => {
+    showNotification('Error moving product', true);
+    console.error('Error:', error);
+  });
+}
+
+// Utility functions
+function showNotification(message, isError = false) {
+  // Implementation from your existing notification system
+  console.log(message);
+}
+
+function getCookie(name) {
+  let cookieValue = null;
+  if (document.cookie && document.cookie !== '') {
+    const cookies = document.cookie.split(';');
+    for (let i = 0; i < cookies.length; i++) {
+      const cookie = cookies[i].trim();
+      if (cookie.substring(0, name.length + 1) === (name + '=')) {
+        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+        break;
+      }
+    }
+  }
+  return cookieValue;
+}
+
+// Close modals when clicking outside
+window.onclick = function(event) {
+  const quickViewModal = document.getElementById('quickViewModal');
+  const wishlistTipsModal = document.getElementById('wishlistTipsModal');
+  
+  if (event.target === quickViewModal) {
+    closeQuickView();
+  }
+  if (event.target === wishlistTipsModal) {
+    closeWishlistTips();
+  }
+}
+</script>
+{% endblock %}
+

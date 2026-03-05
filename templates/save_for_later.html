@@ -1,0 +1,416 @@
+{% extends 'base.html' %}
+
+{% block title %}Save For Later - Errix Originals{% endblock %}
+
+{% block extra_css %}
+<style>
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .save-header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding-top: 2rem;
+        }
+        
+        .save-header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #ffc107, #ff9800);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .save-header p {
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .save-content {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+        
+        .save-items {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .save-item {
+            display: grid;
+            grid-template-columns: auto 2fr 1fr 1fr auto;
+            gap: 1.5rem;
+            align-items: center;
+            padding: 1.5rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .save-item:last-child {
+            border-bottom: none;
+        }
+        
+        .item-image {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 12px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .item-details h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .item-details p {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+        }
+        
+        .item-quantity {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .quantity-display {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+            min-width: 60px;
+            text-align: center;
+        }
+        
+        .item-price {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #ffffff;
+        }
+        
+        .item-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .action-btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .move-to-cart-btn {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: #ffffff;
+        }
+        
+        .move-to-cart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.4);
+        }
+        
+        .remove-btn {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+            color: #ffffff;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .remove-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4);
+        }
+        
+        .empty-save {
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+        
+        .empty-save i {
+            font-size: 4rem;
+            color: rgba(255, 193, 7, 0.3);
+            margin-bottom: 2rem;
+        }
+        
+        .empty-save h2 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .empty-save p {
+            color: rgba(255, 255, 255, 0.5);
+            margin-bottom: 2rem;
+        }
+        
+        .continue-shopping {
+            background: linear-gradient(135deg, #ffc107, #ff9800);
+            color: #ffffff;
+            text-decoration: none;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+        
+        .continue-shopping:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 193, 7, 0.4);
+        }
+        
+        .save-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            justify-content: center;
+        }
+        
+        .back-to-shop {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            text-decoration: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .back-to-shop:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .notification {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: #ffffff;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification.error {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+        }
+        
+        @media (max-width: 768px) {
+            .save-item {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+                text-align: center;
+            }
+            
+            .item-image {
+                margin: 0 auto;
+            }
+            
+            .item-actions {
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+            
+            .container {
+                padding: 1rem;
+            }
+        }
+    </style>
+{% block content %}
+<div class="container">
+        <div class="save-header">
+            <h1>Save For Later</h1>
+            <p>Items you've saved for future purchases</p>
+        </div>
+        
+        {% if save_items %}
+        <div class="save-content">
+            <div class="save-items">
+                <h2 style="margin-bottom: 2rem; font-size: 1.5rem;">Saved Items ({{ total_items }})</h2>
+                
+                {% for item in save_items %}
+                <div class="save-item" data-item-id="{{ item.id }}">
+                    <img src="{% if item.product.image %}{{ item.product.image.url }}{% else %}{% static 'product-images/default-product.jpg' %}{% endif %}" 
+                         alt="{{ item.product.name }}" class="item-image">
+                    
+                    <div class="item-details">
+                        <h3>{{ item.product.name }}</h3>
+                        <p>{{ item.product.description|truncatewords:15 }}</p>
+                    </div>
+                    
+                    <div class="item-quantity">
+                        <span class="quantity-display">{{ item.quantity }}</span>
+                    </div>
+                    
+                    <div class="item-price">₦{{ item.product.price|floatformat:2 }}</div>
+                    
+                    <div class="item-actions">
+                        <button class="action-btn move-to-cart-btn" onclick="moveToCart({{ item.id }})">
+                            <i class="fas fa-shopping-cart"></i> Move to Cart
+                        </button>
+                    </div>
+                    
+                    <button class="remove-btn" onclick="removeFromSave({{ item.id }})" title="Remove item">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+                {% endfor %}
+                
+                <div class="save-actions">
+                    <a href="{% url 'index' %}" class="back-to-shop">
+                        <i class="fas fa-arrow-left"></i> Continue Shopping
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="empty-save">
+            <i class="fas fa-bookmark"></i>
+            <h2>No saved items yet</h2>
+            <p>Start shopping and save items for later!</p>
+            <a href="{% url 'index' %}" class="continue-shopping">
+                <i class="fas fa-shopping-bag"></i> Start Shopping
+            </a>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div id="notification" class="notification"></div>
+    
+    <script>
+        // Show notification
+        function showNotification(message, isError = false) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = `notification ${isError ? 'error' : ''}`;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Move item to cart
+        function moveToCart(itemId) {
+            fetch('/api/save-for-later/move-to-cart/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify({
+                    item_id: itemId
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification(data.message);
+                    
+                    // Remove item from display
+                    const itemElement = document.querySelector(`[data-item-id="${itemId}"]`);
+                    if (itemElement) {
+                        itemElement.remove();
+                    }
+                    
+                    // Update save for later count
+                    const saveHeader = document.querySelector('.save-items h2');
+                    if (saveHeader) {
+                        const newCount = data.save_for_later_total_items;
+                        saveHeader.textContent = `Saved Items (${newCount})`;
+                        
+                        // If no items left, show empty state
+                        if (newCount === 0) {
+                            location.reload();
+                        }
+                    }
+                } else {
+                    showNotification(data.message, true);
+                }
+            })
+            .catch(error => {
+                showNotification('Error moving item to cart', true);
+                console.error('Error:', error);
+            });
+        }
+        
+        // Remove item from save for later
+        function removeFromSave(itemId) {
+            if (!confirm('Remove this item from Save for Later?')) return;
+            
+            // For now, just remove from display (you can add an API endpoint if needed)
+            const itemElement = document.querySelector(`[data-item-id="${itemId}"]`);
+            if (itemElement) {
+                itemElement.remove();
+                
+                // Update count
+                const saveHeader = document.querySelector('.save-items h2');
+                if (saveHeader) {
+                    const currentText = saveHeader.textContent;
+                    const match = currentText.match(/\((\d+)\)/);
+                    if (match) {
+                        const currentCount = parseInt(match[1]);
+                        const newCount = currentCount - 1;
+                        saveHeader.textContent = `Saved Items (${newCount})`;
+                        
+                        // If no items left, show empty state
+                        if (newCount === 0) {
+                            location.reload();
+                        }
+                    }
+                }
+                
+                showNotification('Item removed from Save for Later');
+            }
+        }
+        
+        // Get CSRF token from cookies
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+    </script>
+{% endblock %}
+
+
+

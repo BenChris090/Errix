@@ -1,0 +1,342 @@
+{% extends 'ecommerce_admin/base.html' %}
+{% load static %}
+{% block title %}General Settings{% endblock %}
+{% block page_title %}General Settings{% endblock %}
+{% block content %}
+<div class="general-settings-container">
+    <!-- Header Section -->
+    <div class="page-header">
+        <div class="header-content">
+            <h2>⚙️ General Settings</h2>
+            <p>Configure core system settings, preferences, and global configurations</p>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-primary" onclick="saveAllSettings()">
+                <i class="fas fa-save"></i> Save All Settings
+            </button>
+            <button class="btn btn-secondary" onclick="resetToDefaults()">
+                <i class="fas fa-undo"></i> Reset to Defaults
+            </button>
+        </div>
+    </div>
+
+    <!-- Settings Grid -->
+    <div class="settings-grid">
+        <!-- Store Settings -->
+        <div class="settings-section">
+            <div class="section-header">
+                <h3><i class="fas fa-store"></i> Store Settings</h3>
+                <p>Basic store configuration and preferences</p>
+            </div>
+            <div class="settings-form">
+                <div class="form-group">
+                    <label for="store_name">Store Name</label>
+                    <input type="text" id="store_name" name="store_name" value="Errix Originals" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="store_description">Store Description</label>
+                    <textarea id="store_description" name="store_description" class="form-control" rows="3">Premium handmade products with authentic craftsmanship</textarea>
+                </div>
+                <div class="form-group">
+                    <label for="store_currency">Default Currency</label>
+                    <select id="store_currency" name="store_currency" class="form-control">
+                        <option value="USD" selected>USD - US Dollar</option>
+                        <option value="EUR">EUR - Euro</option>
+                        <option value="GBP">GBP - British Pound</option>
+                        <option value="INR">INR - Indian Rupee</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="store_timezone">Store Timezone</label>
+                    <select id="store_timezone" name="store_timezone" class="form-control">
+                        <option value="UTC" selected>UTC</option>
+                        <option value="America/New_York">Eastern Time</option>
+                        <option value="America/Chicago">Central Time</option>
+                        <option value="America/Denver">Mountain Time</option>
+                        <option value="America/Los_Angeles">Pacific Time</option>
+                        <option value="Asia/Kolkata">India Standard Time</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Settings -->
+        <div class="settings-section">
+            <div class="section-header">
+                <h3><i class="fas fa-shopping-cart"></i> Order Settings</h3>
+                <p>Order processing and fulfillment preferences</p>
+            </div>
+            <div class="settings-form">
+                <div class="form-group">
+                    <label for="auto_confirm_orders">Auto-confirm Orders</label>
+                    <div class="toggle-switch">
+                        <input type="checkbox" id="auto_confirm_orders" name="auto_confirm_orders" checked>
+                        <label for="auto_confirm_orders"></label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="order_hold_duration">Order Hold Duration (hours)</label>
+                    <input type="number" id="order_hold_duration" name="order_hold_duration" value="24" class="form-control" min="0" max="168">
+                </div>
+                <div class="form-group">
+                    <label for="max_order_amount">Maximum Order Amount</label>
+                    <input type="number" id="max_order_amount" name="max_order_amount" value="10000" class="form-control" min="0" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label for="min_order_amount">Minimum Order Amount</label>
+                    <input type="number" id="min_order_amount" name="min_order_amount" value="10" class="form-control" min="0" step="0.01">
+                </div>
+            </div>
+        </div>
+
+        <!-- Customer Settings -->
+        <div class="settings-section">
+            <div class="section-header">
+                <h3><i class="fas fa-users"></i> Customer Settings</h3>
+                <p>Customer account and experience preferences</p>
+            </div>
+            <div class="settings-form">
+                <div class="form-group">
+                    <label for="require_account">Require Account for Purchase</label>
+                    <div class="toggle-switch">
+                        <input type="checkbox" id="require_account" name="require_account">
+                        <label for="require_account"></label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="guest_checkout">Allow Guest Checkout</label>
+                    <div class="toggle-switch">
+                        <input type="checkbox" id="guest_checkout" name="guest_checkout" checked>
+                        <label for="guest_checkout"></label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="customer_reviews">Enable Customer Reviews</label>
+                    <div class="toggle-switch">
+                        <input type="checkbox" id="customer_reviews" name="customer_reviews" checked>
+                        <label for="customer_reviews"></label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="review_moderation">Review Moderation</label>
+                    <select id="review_moderation" name="review_moderation" class="form-control">
+                        <option value="auto" selected>Auto-approve</option>
+                        <option value="manual">Manual approval</option>
+                        <option value="keyword">Keyword-based filtering</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Security Settings -->
+        <div class="settings-section">
+            <div class="section-header">
+                <h3><i class="fas fa-shield-alt"></i> Security Settings</h3>
+                <p>Security and privacy configurations</p>
+            </div>
+            <div class="settings-form">
+                <div class="form-group">
+                    <label for="two_factor_auth">Two-Factor Authentication</label>
+                    <div class="toggle-switch">
+                        <input type="checkbox" id="two_factor_auth" name="two_factor_auth" checked>
+                        <label for="two_factor_auth"></label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="session_timeout">Session Timeout (minutes)</label>
+                    <input type="number" id="session_timeout" name="session_timeout" value="30" class="form-control" min="5" max="480">
+                </div>
+                <div class="form-group">
+                    <label for="max_login_attempts">Max Login Attempts</label>
+                    <input type="number" id="max_login_attempts" name="max_login_attempts" value="5" class="form-control" min="3" max="10">
+                </div>
+                <div class="form-group">
+                    <label for="password_expiry">Password Expiry (days)</label>
+                    <input type="number" id="password_expiry" name="password_expiry" value="90" class="form-control" min="30" max="365">
+                </div>
+            </div>
+        </div>
+
+        <!-- Notification Settings -->
+        <div class="settings-section">
+            <div class="section-header">
+                <h3><i class="fas fa-bell"></i> Notification Settings</h3>
+                <p>Email and system notification preferences</p>
+            </div>
+            <div class="settings-form">
+                <div class="form-group">
+                    <label for="order_notifications">Order Notifications</label>
+                    <div class="toggle-switch">
+                        <input type="checkbox" id="order_notifications" name="order_notifications" checked>
+                        <label for="order_notifications"></label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="inventory_alerts">Inventory Alerts</label>
+                    <div class="toggle-switch">
+                        <input type="checkbox" id="inventory_alerts" name="inventory_alerts" checked>
+                        <label for="inventory_alerts"></label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="marketing_emails">Marketing Emails</label>
+                    <div class="toggle-switch">
+                        <input type="checkbox" id="marketing_emails" name="marketing_emails" checked>
+                        <label for="marketing_emails"></label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="newsletter_subscription">Newsletter Subscription</label>
+                    <div class="toggle-switch">
+                        <input type="checkbox" id="newsletter_subscription" name="newsletter_subscription" checked>
+                        <label for="newsletter_subscription"></label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Performance Settings -->
+        <div class="settings-section">
+            <div class="section-header">
+                <h3><i class="fas fa-tachometer-alt"></i> Performance Settings</h3>
+                <p>System performance and optimization</p>
+            </div>
+            <div class="settings-form">
+                <div class="form-group">
+                    <label for="cache_enabled">Enable Caching</label>
+                    <div class="toggle-switch">
+                        <input type="checkbox" id="cache_enabled" name="cache_enabled" checked>
+                        <label for="cache_enabled"></label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="cache_duration">Cache Duration (minutes)</label>
+                    <input type="number" id="cache_duration" name="cache_duration" value="60" class="form-control" min="5" max="1440">
+                </div>
+                <div class="form-group">
+                    <label for="image_optimization">Image Optimization</label>
+                    <div class="toggle-switch">
+                        <input type="checkbox" id="image_optimization" name="image_optimization" checked>
+                        <label for="image_optimization"></label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="cdn_enabled">CDN Enabled</label>
+                    <div class="toggle-switch">
+                        <input type="checkbox" id="cdn_enabled" name="cdn_enabled">
+                        <label for="cdn_enabled"></label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Save Status -->
+    <div class="save-status" id="saveStatus" style="display: none;">
+        <div class="status-content">
+            <i class="fas fa-check-circle"></i>
+            <span>Settings saved successfully!</span>
+        </div>
+    </div>
+</div>
+
+<script>
+// Load settings from backend
+document.addEventListener('DOMContentLoaded', function() {
+    loadSettings();
+});
+
+function loadSettings() {
+    // Simulate loading settings from backend
+    console.log('Loading settings...');
+    // In real implementation, fetch from backend
+}
+
+function saveAllSettings() {
+    const saveStatus = document.getElementById('saveStatus');
+    const saveButton = document.querySelector('button[onclick="saveAllSettings()"]');
+    
+    // Show loading state
+    saveButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+    saveButton.disabled = true;
+    
+    // Collect all form data
+    const formData = new FormData();
+    const inputs = document.querySelectorAll('input, select, textarea');
+    
+    inputs.forEach(input => {
+        if (input.type === 'checkbox') {
+            formData.append(input.name, input.checked);
+        } else {
+            formData.append(input.name, input.value);
+        }
+    });
+    
+    // Simulate API call
+    setTimeout(() => {
+        // Show success status
+        saveStatus.style.display = 'block';
+        saveStatus.querySelector('.status-content i').className = 'fas fa-check-circle';
+        saveStatus.querySelector('.status-content span').textContent = 'Settings saved successfully!';
+        
+        // Reset button
+        saveButton.innerHTML = '<i class="fas fa-save"></i> Save All Settings';
+        saveButton.disabled = false;
+        
+        // Hide status after 3 seconds
+        setTimeout(() => {
+            saveStatus.style.display = 'none';
+        }, 3000);
+    }, 1500);
+}
+
+function resetToDefaults() {
+    if (confirm('Are you sure you want to reset all settings to defaults? This action cannot be undone.')) {
+        // Reset form values to defaults
+        document.getElementById('store_name').value = 'Errix Originals';
+        document.getElementById('store_description').value = 'Premium handmade products with authentic craftsmanship';
+        document.getElementById('store_currency').value = 'USD';
+        document.getElementById('store_timezone').value = 'UTC';
+        document.getElementById('auto_confirm_orders').checked = true;
+        document.getElementById('order_hold_duration').value = '24';
+        document.getElementById('max_order_amount').value = '10000';
+        document.getElementById('min_order_amount').value = '10';
+        document.getElementById('require_account').checked = false;
+        document.getElementById('guest_checkout').checked = true;
+        document.getElementById('customer_reviews').checked = true;
+        document.getElementById('review_moderation').value = 'auto';
+        document.getElementById('two_factor_auth').checked = true;
+        document.getElementById('session_timeout').value = '30';
+        document.getElementById('max_login_attempts').value = '5';
+        document.getElementById('password_expiry').value = '90';
+        document.getElementById('order_notifications').checked = true;
+        document.getElementById('inventory_alerts').checked = true;
+        document.getElementById('marketing_emails').checked = true;
+        document.getElementById('newsletter_subscription').checked = true;
+        document.getElementById('cache_enabled').checked = true;
+        document.getElementById('cache_duration').value = '60';
+        document.getElementById('image_optimization').checked = true;
+        document.getElementById('cdn_enabled').checked = false;
+        
+        // Show reset confirmation
+        const saveStatus = document.getElementById('saveStatus');
+        saveStatus.style.display = 'block';
+        saveStatus.querySelector('.status-content i').className = 'fas fa-info-circle';
+        saveStatus.querySelector('.status-content span').textContent = 'Settings reset to defaults!';
+        
+        setTimeout(() => {
+            saveStatus.style.display = 'none';
+        }, 3000);
+    }
+}
+
+// Auto-save on change (optional)
+document.addEventListener('change', function(e) {
+    if (e.target.matches('input, select, textarea')) {
+        // Optionally auto-save individual settings
+        console.log('Setting changed:', e.target.name, e.target.value);
+    }
+});
+</script>
+{% endblock %}
+

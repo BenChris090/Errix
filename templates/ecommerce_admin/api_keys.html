@@ -1,0 +1,835 @@
+{% extends 'ecommerce_admin/base.html' %}
+{% load static %}
+{% block title %}API Keys Management{% endblock %}
+{% block page_title %}API Keys Management{% endblock %}
+{% block content %}
+<div class="api-keys-container">
+    <!-- Header Section -->
+    <div class="page-header">
+        <div class="header-content">
+            <h2>🔑 API Keys Management</h2>
+            <p>Manage API keys, access tokens, and integration credentials for external services</p>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-primary" onclick="openAddModal()">
+                <i class="fas fa-plus"></i> Generate API Key
+            </button>
+            <button class="btn btn-secondary" onclick="exportAPIKeys()">
+                <i class="fas fa-download"></i> Export
+            </button>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-key"></i>
+            </div>
+            <div class="stat-content">
+                <h3>12</h3>
+                <p>Active Keys</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div class="stat-content">
+                <h3>8</h3>
+                <p>Expiring Soon</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            <div class="stat-content">
+                <h3>24</h3>
+                <p>Total Requests</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div class="stat-content">
+                <h3>2</h3>
+                <p>Revoked Keys</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search and Filter -->
+    <div class="search-filter-section">
+        <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" placeholder="Search API keys..." onkeyup="filterAPIKeys()">
+        </div>
+        <div class="filter-options">
+            <select id="statusFilter" onchange="filterAPIKeys()">
+                <option value="">All Status</option>
+                <option value="active">Active</option>
+                <option value="expired">Expired</option>
+                <option value="revoked">Revoked</option>
+                <option value="pending">Pending</option>
+            </select>
+            <select id="typeFilter" onchange="filterAPIKeys()">
+                <option value="">All Types</option>
+                <option value="read">Read Only</option>
+                <option value="write">Read/Write</option>
+                <option value="admin">Admin</option>
+                <option value="webhook">Webhook</option>
+            </select>
+            <select id="serviceFilter" onchange="filterAPIKeys()">
+                <option value="">All Services</option>
+                <option value="payment">Payment Gateway</option>
+                <option value="shipping">Shipping Provider</option>
+                <option value="analytics">Analytics</option>
+                <option value="marketing">Marketing</option>
+                <option value="inventory">Inventory</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- API Keys Table -->
+    <div class="table-container">
+        <div class="table-header">
+            <div class="table-cell">API Key</div>
+            <div class="table-cell">Name & Description</div>
+            <div class="table-cell">Type</div>
+            <div class="table-cell">Service</div>
+            <div class="table-cell">Status</div>
+            <div class="table-cell">Expires</div>
+            <div class="table-cell">Last Used</div>
+            <div class="table-cell">Actions</div>
+        </div>
+        <div class="table-body" id="apiKeysTableBody">
+            <!-- API keys will be rendered here -->
+        </div>
+    </div>
+</div>
+
+<!-- Add/Edit Modal -->
+<div id="apiKeyModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="modalTitle">Generate New API Key</h3>
+            <span class="close" onclick="closeModal()">&times;</span>
+        </div>
+        <form id="apiKeyForm" onsubmit="saveAPIKey(event)">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="key_name">Key Name</label>
+                    <input type="text" id="key_name" name="key_name" required class="form-control" placeholder="e.g., Payment Gateway Integration">
+                </div>
+                <div class="form-group">
+                    <label for="key_description">Description</label>
+                    <textarea id="key_description" name="key_description" class="form-control" rows="3" placeholder="Describe what this API key will be used for"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="key_type">Access Type</label>
+                    <select id="key_type" name="key_type" required class="form-control">
+                        <option value="">Select Type</option>
+                        <option value="read">Read Only</option>
+                        <option value="write">Read/Write</option>
+                        <option value="admin">Admin</option>
+                        <option value="webhook">Webhook</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="key_service">Service</label>
+                    <select id="key_service" name="key_service" required class="form-control">
+                        <option value="">Select Service</option>
+                        <option value="payment">Payment Gateway</option>
+                        <option value="shipping">Shipping Provider</option>
+                        <option value="analytics">Analytics</option>
+                        <option value="marketing">Marketing</option>
+                        <option value="inventory">Inventory</option>
+                        <option value="general">General API</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="expiry_date">Expiry Date</label>
+                    <input type="datetime-local" id="expiry_date" name="expiry_date" class="form-control">
+                    <small class="form-help">Leave empty for no expiration</small>
+                </div>
+                <div class="form-group">
+                    <label for="rate_limit">Rate Limit (per hour)</label>
+                    <input type="number" id="rate_limit" name="rate_limit" class="form-control" min="1" value="1000">
+                    <small class="form-help">Maximum API calls per hour</small>
+                </div>
+                <div class="form-group">
+                    <label for="allowed_ips">Allowed IP Addresses</label>
+                    <textarea id="allowed_ips" name="allowed_ips" class="form-control" rows="2" placeholder="One IP per line, leave empty for all IPs"></textarea>
+                    <small class="form-help">Restrict access to specific IP addresses</small>
+                </div>
+                <div class="form-group full-width">
+                    <label for="webhook_url">Webhook URL (if applicable)</label>
+                    <input type="url" id="webhook_url" name="webhook_url" class="form-control" placeholder="https://your-domain.com/webhook">
+                    <small class="form-help">Required for webhook type keys</small>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary">Generate Key</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- View Modal -->
+<div id="viewModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>API Key Details</h3>
+            <span class="close" onclick="closeViewModal()">&times;</span>
+        </div>
+        <div id="apiKeyDetails" class="modal-body">
+            <!-- API key details will be rendered here -->
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="editCurrentAPIKey()">
+                <i class="fas fa-edit"></i> Edit
+            </button>
+            <button class="btn btn-secondary" onclick="closeViewModal()">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="deleteModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Confirm Revocation</h3>
+            <span class="close" onclick="closeDeleteModal()">&times;</span>
+        </div>
+        <div class="modal-body">
+            <p>Are you sure you want to revoke this API key? This action cannot be undone.</p>
+            <p><strong>Warning:</strong> Any applications using this key will immediately lose access.</p>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeDeleteModal()">Cancel</button>
+            <button class="btn btn-danger" onclick="confirmDelete()">Revoke Key</button>
+        </div>
+    </div>
+</div>
+
+<!-- Generated Key Modal -->
+<div id="generatedKeyModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>API Key Generated Successfully</h3>
+            <span class="close" onclick="closeGeneratedKeyModal()">&times;</span>
+        </div>
+        <div class="modal-body">
+            <div class="generated-key-info">
+                <div class="key-warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <p><strong>Important:</strong> This is the only time you'll see the full API key. Please copy it now and store it securely.</p>
+                </div>
+                <div class="key-display">
+                    <label>Your API Key:</label>
+                    <div class="key-value" id="generatedKeyValue"></div>
+                    <button type="button" class="btn btn-outline" onclick="copyToClipboard()">
+                        <i class="fas fa-copy"></i> Copy to Clipboard
+                    </button>
+                </div>
+                <div class="key-details" id="generatedKeyDetails">
+                    <!-- Key details will be shown here -->
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-primary" onclick="closeGeneratedKeyModal()">Done</button>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentAPIKeyId = null;
+let apiKeys = [
+    {
+        id: 1,
+        name: "Payment Gateway Integration",
+        description: "API key for Stripe payment processing",
+        key: "pk_live_51ABC123DEF456GHI789JKL012MNO345PQR678STU901VWX",
+        maskedKey: "pk_live_51ABC...901VWX",
+        type: "write",
+        service: "payment",
+        status: "active",
+        expiryDate: "2025-12-31T23:59:59",
+        rateLimit: 10000,
+        allowedIPs: ["192.168.1.100", "10.0.0.50"],
+        webhookUrl: null,
+        lastUsed: "2024-01-15T14:30:00Z",
+        createdAt: "2024-01-01T10:00:00Z",
+        requestCount: 15420,
+        isExpired: false
+    },
+    {
+        id: 2,
+        name: "Shipping Provider API",
+        description: "Integration with FedEx shipping services",
+        key: "fedex_api_key_789xyz123abc456def",
+        maskedKey: "fedex_api_key_789...456def",
+        type: "read",
+        service: "shipping",
+        status: "active",
+        expiryDate: "2024-06-30T23:59:59",
+        rateLimit: 5000,
+        allowedIPs: [],
+        webhookUrl: null,
+        lastUsed: "2024-01-14T16:45:00Z",
+        createdAt: "2023-12-01T09:30:00Z",
+        requestCount: 8230,
+        isExpired: false
+    },
+    {
+        id: 3,
+        name: "Analytics Dashboard",
+        description: "Google Analytics and reporting integration",
+        key: "ga_api_key_analytics123dashboard456",
+        maskedKey: "ga_api_key_analytics...dashboard456",
+        type: "read",
+        service: "analytics",
+        status: "active",
+        expiryDate: null,
+        rateLimit: 2000,
+        allowedIPs: ["192.168.1.200"],
+        webhookUrl: null,
+        lastUsed: "2024-01-15T12:15:00Z",
+        createdAt: "2023-11-01T14:00:00Z",
+        requestCount: 4560,
+        isExpired: false
+    },
+    {
+        id: 4,
+        name: "Marketing Automation",
+        description: "Mailchimp and email marketing integration",
+        key: "mc_api_key_marketing789auto456",
+        maskedKey: "mc_api_key_marketing...auto456",
+        type: "write",
+        service: "marketing",
+        status: "expired",
+        expiryDate: "2024-01-01T00:00:00",
+        rateLimit: 3000,
+        allowedIPs: [],
+        webhookUrl: "https://errix.com/webhooks/mailchimp",
+        lastUsed: "2023-12-28T18:20:00Z",
+        createdAt: "2023-06-01T11:15:00Z",
+        requestCount: 12890,
+        isExpired: true
+    },
+    {
+        id: 5,
+        name: "Inventory Sync",
+        description: "Real-time inventory synchronization",
+        key: "inv_api_key_sync123inventory456",
+        maskedKey: "inv_api_key_sync...inventory456",
+        type: "admin",
+        service: "inventory",
+        status: "revoked",
+        expiryDate: "2025-01-01T00:00:00",
+        rateLimit: 5000,
+        allowedIPs: ["10.0.0.100"],
+        webhookUrl: null,
+        lastUsed: "2024-01-10T10:30:00Z",
+        createdAt: "2023-09-01T16:45:00Z",
+        requestCount: 6750,
+        isExpired: false
+    }
+];
+
+// Initialize page
+document.addEventListener('DOMContentLoaded', function() {
+    renderAPIKeys();
+});
+
+function renderAPIKeys() {
+    const tbody = document.getElementById('apiKeysTableBody');
+    tbody.innerHTML = '';
+    
+    apiKeys.forEach(apiKey => {
+        const row = document.createElement('div');
+        row.className = 'table-row';
+        row.innerHTML = `
+            <div class="table-cell">
+                <div class="api-key-info">
+                    <div class="key-name">${apiKey.name}</div>
+                    <div class="key-value">${apiKey.maskedKey}</div>
+                </div>
+            </div>
+            <div class="table-cell">
+                <div class="key-description">
+                    <p>${apiKey.description}</p>
+                </div>
+            </div>
+            <div class="table-cell">
+                <span class="badge badge-${apiKey.type}">${apiKey.type}</span>
+            </div>
+            <div class="table-cell">
+                <span class="badge badge-service">${apiKey.service}</span>
+            </div>
+            <div class="table-cell">
+                <span class="badge badge-${apiKey.status}">${apiKey.status}</span>
+            </div>
+            <div class="table-cell">
+                <div class="expiry-info">
+                    ${apiKey.expiryDate ? formatDate(apiKey.expiryDate) : 'Never'}
+                    ${apiKey.isExpired ? '<span class="expired-warning">Expired</span>' : ''}
+                </div>
+            </div>
+            <div class="table-cell">
+                <div class="last-used">
+                    <div>${formatDate(apiKey.lastUsed)}</div>
+                    <small>${apiKey.requestCount.toLocaleString()} requests</small>
+                </div>
+            </div>
+            <div class="table-cell">
+                <div class="action-buttons">
+                    <button class="btn btn-sm btn-outline" onclick="viewAPIKey(${apiKey.id})">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                    <button class="btn btn-sm btn-outline" onclick="editAPIKey(${apiKey.id})">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="btn btn-sm btn-outline" onclick="regenerateAPIKey(${apiKey.id})">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                    <button class="btn btn-sm btn-danger" onclick="deleteAPIKey(${apiKey.id})">
+                        <i class="fas fa-ban"></i>
+                    </button>
+                </div>
+            </div>
+        `;
+        tbody.appendChild(row);
+    });
+}
+
+function filterAPIKeys() {
+    const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+    const statusFilter = document.getElementById('statusFilter').value;
+    const typeFilter = document.getElementById('typeFilter').value;
+    const serviceFilter = document.getElementById('serviceFilter').value;
+    
+    const filteredKeys = apiKeys.filter(apiKey => {
+        const matchesSearch = apiKey.name.toLowerCase().includes(searchTerm) || 
+                              apiKey.description.toLowerCase().includes(searchTerm);
+        const matchesStatus = !statusFilter || apiKey.status === statusFilter;
+        const matchesType = !typeFilter || apiKey.type === typeFilter;
+        const matchesService = !serviceFilter || apiKey.service === serviceFilter;
+        
+        return matchesSearch && matchesStatus && matchesType && matchesService;
+    });
+    
+    renderFilteredAPIKeys(filteredKeys);
+}
+
+function renderFilteredAPIKeys(filteredKeys) {
+    const tbody = document.getElementById('apiKeysTableBody');
+    tbody.innerHTML = '';
+    
+    if (filteredKeys.length === 0) {
+        tbody.innerHTML = `
+            <div class="no-results">
+                <i class="fas fa-search"></i>
+                <p>No API keys found matching your criteria</p>
+            </div>
+        `;
+        return;
+    }
+    
+    filteredKeys.forEach(apiKey => {
+        const row = document.createElement('div');
+        row.className = 'table-row';
+        row.innerHTML = `
+            <div class="table-cell">
+                <div class="api-key-info">
+                    <div class="key-name">${apiKey.name}</div>
+                    <div class="key-value">${apiKey.maskedKey}</div>
+                </div>
+            </div>
+            <div class="table-cell">
+                <div class="key-description">
+                    <p>${apiKey.description}</p>
+                </div>
+            </div>
+            <div class="table-cell">
+                <span class="badge badge-${apiKey.type}">${apiKey.type}</span>
+            </div>
+            <div class="table-cell">
+                <span class="badge badge-service">${apiKey.service}</span>
+            </div>
+            <div class="table-cell">
+                <span class="badge badge-${apiKey.status}">${apiKey.status}</span>
+            </div>
+            <div class="table-cell">
+                <div class="expiry-info">
+                    ${apiKey.expiryDate ? formatDate(apiKey.expiryDate) : 'Never'}
+                    ${apiKey.isExpired ? '<span class="expired-warning">Expired</span>' : ''}
+                </div>
+            </div>
+            <div class="table-cell">
+                <div class="last-used">
+                    <div>${formatDate(apiKey.lastUsed)}</div>
+                    <small>${apiKey.requestCount.toLocaleString()} requests</small>
+                </div>
+            </div>
+            <div class="table-cell">
+                <div class="action-buttons">
+                    <button class="btn btn-sm btn-outline" onclick="viewAPIKey(${apiKey.id})">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                    <button class="btn btn-sm btn-outline" onclick="editAPIKey(${apiKey.id})">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="btn btn-sm btn-outline" onclick="regenerateAPIKey(${apiKey.id})">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                    <button class="btn btn-sm btn-danger" onclick="deleteAPIKey(${apiKey.id})">
+                        <i class="fas fa-ban"></i>
+                    </button>
+                </div>
+            </div>
+        `;
+        tbody.appendChild(row);
+    });
+}
+
+function openAddModal() {
+    document.getElementById('modalTitle').textContent = 'Generate New API Key';
+    document.getElementById('apiKeyForm').reset();
+    currentAPIKeyId = null;
+    
+    // Set default expiry date to 1 year from now
+    const defaultExpiry = new Date();
+    defaultExpiry.setFullYear(defaultExpiry.getFullYear() + 1);
+    document.getElementById('expiry_date').value = defaultExpiry.toISOString().slice(0, 16);
+    
+    document.getElementById('apiKeyModal').style.display = 'block';
+}
+
+function editAPIKey(id) {
+    const apiKey = apiKeys.find(k => k.id === id);
+    if (!apiKey) return;
+    
+    currentAPIKeyId = id;
+    document.getElementById('modalTitle').textContent = 'Edit API Key';
+    
+    // Populate form fields
+    document.getElementById('key_name').value = apiKey.name;
+    document.getElementById('key_description').value = apiKey.description;
+    document.getElementById('key_type').value = apiKey.type;
+    document.getElementById('key_service').value = apiKey.service;
+    document.getElementById('expiry_date').value = apiKey.expiryDate ? apiKey.expiryDate.slice(0, 16) : '';
+    document.getElementById('rate_limit').value = apiKey.rateLimit;
+    document.getElementById('allowed_ips').value = apiKey.allowedIPs.join('\n');
+    document.getElementById('webhook_url').value = apiKey.webhookUrl || '';
+    
+    document.getElementById('apiKeyModal').style.display = 'block';
+}
+
+function saveAPIKey(event) {
+    event.preventDefault();
+    
+    const form = document.getElementById('apiKeyForm');
+    const formData = new FormData(form);
+    
+    const apiKeyData = {
+        name: formData.get('key_name'),
+        description: formData.get('key_description'),
+        type: formData.get('key_type'),
+        service: formData.get('key_service'),
+        expiryDate: formData.get('expiry_date') || null,
+        rateLimit: parseInt(formData.get('rate_limit')),
+        allowedIPs: formData.get('allowed_ips') ? formData.get('allowed_ips').split('\n').filter(ip => ip.trim()) : [],
+        webhookUrl: formData.get('webhook_url') || null,
+        lastUsed: new Date().toISOString(),
+        createdAt: new Date().toISOString(),
+        requestCount: 0,
+        isExpired: false
+    };
+    
+    if (currentAPIKeyId) {
+        // Edit existing API key
+        const index = apiKeys.findIndex(k => k.id === currentAPIKeyId);
+        if (index !== -1) {
+            apiKeyData.id = currentAPIKeyId;
+            apiKeyData.key = apiKeys[index].key;
+            apiKeyData.maskedKey = apiKeys[index].maskedKey;
+            apiKeyData.status = apiKeys[index].status;
+            apiKeyData.requestCount = apiKeys[index].requestCount;
+            apiKeys[index] = { ...apiKeys[index], ...apiKeyData };
+        }
+        
+        renderAPIKeys();
+        closeModal();
+        showNotification('API key updated successfully!', 'success');
+    } else {
+        // Generate new API key
+        const newKey = generateAPIKey();
+        apiKeyData.id = Math.max(...apiKeys.map(k => k.id)) + 1;
+        apiKeyData.key = newKey;
+        apiKeyData.maskedKey = maskAPIKey(newKey);
+        apiKeyData.status = 'active';
+        
+        apiKeys.push(apiKeyData);
+        
+        // Show generated key modal
+        showGeneratedKeyModal(apiKeyData);
+    }
+}
+
+function generateAPIKey() {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    let result = '';
+    for (let i = 0; i < 32; i++) {
+        result += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return 'errix_api_' + result;
+}
+
+function maskAPIKey(key) {
+    if (key.length <= 20) return key;
+    return key.substring(0, 20) + '...' + key.substring(key.length - 8);
+}
+
+function showGeneratedKeyModal(apiKey) {
+    document.getElementById('generatedKeyValue').textContent = apiKey.key;
+    document.getElementById('generatedKeyDetails').innerHTML = `
+        <div class="detail-item">
+            <label>Name:</label>
+            <span>${apiKey.name}</span>
+        </div>
+        <div class="detail-item">
+            <label>Type:</label>
+            <span>${apiKey.type}</span>
+        </div>
+        <div class="detail-item">
+            <label>Service:</label>
+            <span>${apiKey.service}</span>
+        </div>
+        <div class="detail-item">
+            <label>Expires:</label>
+            <span>${apiKey.expiryDate ? formatDate(apiKey.expiryDate) : 'Never'}</span>
+        </div>
+    `;
+    
+    closeModal();
+    document.getElementById('generatedKeyModal').style.display = 'block';
+}
+
+function copyToClipboard() {
+    const keyValue = document.getElementById('generatedKeyValue').textContent;
+    navigator.clipboard.writeText(keyValue).then(() => {
+        showNotification('API key copied to clipboard!', 'success');
+    }).catch(() => {
+        showNotification('Failed to copy to clipboard', 'error');
+    });
+}
+
+function regenerateAPIKey(id) {
+    if (confirm('Are you sure you want to regenerate this API key? The old key will be immediately invalidated.')) {
+        const apiKey = apiKeys.find(k => k.id === id);
+        if (!apiKey) return;
+        
+        const newKey = generateAPIKey();
+        apiKey.key = newKey;
+        apiKey.maskedKey = maskAPIKey(newKey);
+        apiKey.lastUsed = new Date().toISOString();
+        apiKey.requestCount = 0;
+        
+        renderAPIKeys();
+        showNotification('API key regenerated successfully!', 'success');
+    }
+}
+
+function viewAPIKey(id) {
+    const apiKey = apiKeys.find(k => k.id === id);
+    if (!apiKey) return;
+    
+    document.getElementById('apiKeyDetails').innerHTML = `
+        <div class="api-key-detail-view">
+            <div class="detail-section">
+                <h4>Key Information</h4>
+                <div class="detail-grid">
+                    <div class="detail-item">
+                        <label>Name:</label>
+                        <span>${apiKey.name}</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Type:</label>
+                        <span class="badge badge-${apiKey.type}">${apiKey.type}</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Service:</label>
+                        <span class="badge badge-service">${apiKey.service}</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Status:</label>
+                        <span class="badge badge-${apiKey.status}">${apiKey.status}</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Rate Limit:</label>
+                        <span>${apiKey.rateLimit.toLocaleString()} requests/hour</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Total Requests:</label>
+                        <span>${apiKey.requestCount.toLocaleString()}</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="detail-section">
+                <h4>Description</h4>
+                <div class="description-content">
+                    <p>${apiKey.description}</p>
+                </div>
+            </div>
+            
+            <div class="detail-section">
+                <h4>Access Details</h4>
+                <div class="detail-grid">
+                    <div class="detail-item">
+                        <label>Expiry Date:</label>
+                        <span>${apiKey.expiryDate ? formatDate(apiKey.expiryDate) : 'Never'}</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Allowed IPs:</label>
+                        <span>${apiKey.allowedIPs.length > 0 ? apiKey.allowedIPs.join(', ') : 'All IPs'}</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Webhook URL:</label>
+                        <span>${apiKey.webhookUrl || 'N/A'}</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="detail-section">
+                <h4>Timestamps</h4>
+                <div class="detail-grid">
+                    <div class="detail-item">
+                        <label>Created:</label>
+                        <span>${formatDate(apiKey.createdAt)}</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Last Used:</label>
+                        <span>${formatDate(apiKey.lastUsed)}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    currentAPIKeyId = id;
+    document.getElementById('viewModal').style.display = 'block';
+}
+
+function deleteAPIKey(id) {
+    currentAPIKeyId = id;
+    document.getElementById('deleteModal').style.display = 'block';
+}
+
+function confirmDelete() {
+    if (currentAPIKeyId) {
+        const index = apiKeys.findIndex(k => k.id === currentAPIKeyId);
+        if (index !== -1) {
+            apiKeys[index].status = 'revoked';
+            apiKeys[index].lastUsed = new Date().toISOString();
+        }
+        
+        renderAPIKeys();
+        closeDeleteModal();
+        showNotification('API key revoked successfully!', 'success');
+    }
+}
+
+function closeModal() {
+    document.getElementById('apiKeyModal').style.display = 'none';
+}
+
+function closeViewModal() {
+    document.getElementById('viewModal').style.display = 'none';
+}
+
+function closeDeleteModal() {
+    document.getElementById('deleteModal').style.display = 'none';
+}
+
+function closeGeneratedKeyModal() {
+    document.getElementById('generatedKeyModal').style.display = 'none';
+}
+
+function editCurrentAPIKey() {
+    closeViewModal();
+    editAPIKey(currentAPIKeyId);
+}
+
+function exportAPIKeys() {
+    const csvContent = "data:text/csv;charset=utf-8," + 
+        "Name,Description,Type,Service,Status,Expiry Date,Rate Limit,Total Requests,Last Used\n" +
+        apiKeys.map(k => 
+            `"${k.name}","${k.description}","${k.type}","${k.service}","${k.status}","${k.expiryDate || 'Never'}","${k.rateLimit}","${k.requestCount}","${k.lastUsed}"`
+        ).join("\n");
+    
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", "api_keys.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+function formatDate(dateString) {
+    if (!dateString) return 'N/A';
+    const date = new Date(dateString);
+    return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+}
+
+function showNotification(message, type = 'info') {
+    // Create notification element
+    const notification = document.createElement('div');
+    notification.className = `notification notification-${type}`;
+    notification.innerHTML = `
+        <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+        <span>${message}</span>
+    `;
+    
+    // Add to page
+    document.body.appendChild(notification);
+    
+    // Show notification
+    setTimeout(() => notification.classList.add('show'), 100);
+    
+    // Hide and remove after 3 seconds
+    setTimeout(() => {
+        notification.classList.remove('show');
+        setTimeout(() => document.body.removeChild(notification), 300);
+    }, 3000);
+}
+
+// Close modals when clicking outside
+window.onclick = function(event) {
+    const apiKeyModal = document.getElementById('apiKeyModal');
+    const viewModal = document.getElementById('viewModal');
+    const deleteModal = document.getElementById('deleteModal');
+    const generatedKeyModal = document.getElementById('generatedKeyModal');
+    
+    if (event.target === apiKeyModal) {
+        closeModal();
+    }
+    if (event.target === viewModal) {
+        closeViewModal();
+    }
+    if (event.target === deleteModal) {
+        closeDeleteModal();
+    }
+    if (event.target === generatedKeyModal) {
+        closeGeneratedKeyModal();
+    }
+}
+</script>
+{% endblock %}
+

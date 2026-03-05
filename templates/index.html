@@ -1,0 +1,987 @@
+﻿{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Errix Originals - Handmade Footwear with Purpose{% endblock %}
+{% block description %}Handmade footwear that empowers communities. Every purchase supports girl-child education and local artisans in Nigeria.{% endblock %}
+{% block keywords %}handmade, footwear, Nigeria, girl-child, education, empowerment, sandals, shoes, Errix Originals{% endblock %}
+{% block og_title %}Errix Originals - Handmade Footwear with Purpose{% endblock %}
+{% block og_description %}Handmade footwear that empowers communities. Every purchase supports girl-child education and local artisans in Nigeria.{% endblock %}
+{% block twitter_title %}Errix Originals - Handmade Footwear with Purpose{% endblock %}
+{% block twitter_description %}Handmade footwear that empowers communities. Every purchase supports girl-child education and local artisans in Nigeria.{% endblock %}
+
+{% block extra_head %}
+  <!-- Meta Pixel Code -->
+  <script>
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', 'YOUR_PIXEL_ID');
+    fbq('track', 'PageView');
+  </script>
+  <noscript>
+    <img height="1" width="1" style="display:none"
+    src="https://www.facebook.com/tr?id=YOUR_PIXEL_ID&ev=PageView&noscript=1"/>
+  </noscript>
+  <!-- End Meta Pixel Code -->
+{% endblock %}
+
+{% block content %}
+  <!-- Hypnotic Loading Screen -->
+  <div id="loading-screen" class="loading-screen">
+    <div class="loading-content">
+      <div class="loading-logo">Errix <span>Originals</span></div>
+      <div class="loading-spinner">
+        <div class="spinner-ring"></div>
+        <div class="spinner-ring"></div>
+        <div class="spinner-ring"></div>
+      </div>
+      <div class="loading-text">Welcome to the Experience...</div>
+    </div>
+  </div>
+  
+  <!-- Floating Particles for Hypnotic Effect -->
+  <div class="floating-particles">
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+  </div>
+  
+  <!-- Notification -->
+  <div id="notification" class="notification"></div>
+  
+  <!-- Flash Sale Banner -->
+  <div id="flash-sale-banner" class="flash-sale-banner">
+    <div class="flash-sale-container">
+      <div class="flash-sale-left">
+        <h2 id="flash-sale-title" class="flash-sale-title">Flash Sale now on!</h2>
+      </div>
+      
+      <div class="flash-sale-center">
+        <div id="flash-sale-countdown" class="flash-sale-countdown">
+          <div class="countdown-box">
+            <span id="flash-hours" class="countdown-number">00</span>
+            <span class="countdown-label">H</span>
+          </div>
+          <span class="countdown-separator">:</span>
+          <div class="countdown-box">
+            <span id="flash-minutes" class="countdown-number">00</span>
+            <span class="countdown-label">M</span>
+          </div>
+          <span class="countdown-separator">:</span>
+          <div class="countdown-box">
+            <span id="flash-seconds" class="countdown-number">00</span>
+            <span class="countdown-label">S</span>
+          </div>
+        </div>
+        
+        <div class="flash-sale-code-section">
+          <span class="flash-sale-code-label">Use Code:</span>
+          <span id="flash-sale-code" class="flash-sale-code" onclick="copyFlashSaleCode()" title="Click to copy code">FLASH30</span>
+        </div>
+      </div>
+      
+      <div class="flash-sale-right">
+        <button onclick="closeFlashSaleBanner()" class="close-flash-btn">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hero Section -->
+  <section class="hero" id="home">
+    <div class="hero-content">
+      <h1>Handmade Footwear with Purpose</h1>
+      <p>Every purchase supports girl-child education and local artisans in Nigeria. Discover our collection of handmade sandals and shoes that make a difference.</p>
+      <a href="#products" class="btn-primary">Shop Now</a>
+    </div>
+  </section>
+
+  <!-- Visual Separator -->
+  <div class="section-separator">
+    <div class="separator-line"></div>
+    <div class="separator-icon">✨</div>
+    <div class="separator-line"></div>
+  </div>
+
+  <!-- Products Section -->
+  <section class="products-section" id="products">
+    <h2 class="section-title">Shop Our Signature Styles</h2>
+    
+    {% if products %}
+    <div class="products-grid">
+      {% for product in products|slice:":4" %}
+      <div class="product-card">
+        <div class="product-image-container">
+          {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-image">
+          {% else %} 
+            <img src="{% static 'product-images/default-product.jpg' %}" alt="{{ product.name }}" class="product-image">
+          {% endif %}
+        </div>
+        <div class="product-info">
+          <h3 class="product-name">{{ product.name }}</h3>
+          <div class="product-price">₦{{ product.price|floatformat:2 }}</div>
+          <p class="product-description">{{ product.description|truncatewords:20 }}</p>
+          <div class="product-actions">
+            <button class="add-to-cart btn-primary" onclick="addToCart('{{ product.id }}')">Add to Cart</button>
+            <button class="wishlist-btn" onclick="toggleWishlist('{{ product.id }}')" title="Add to Wishlist">
+              <i class="fas fa-heart"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    
+    <div class="shop-cta">
+      <a href="{% url 'shop_page' %}" class="explore-collection-btn">
+        <i class="fas fa-shopping-bag"></i> Explore Our Full Collection
+      </a>
+    </div>
+    {% else %}
+    <div class="no-products-message">
+      <p>No products available at the moment.</p>
+    </div>
+    {% endif %}
+  </section>
+
+  <!-- Categories Section -->
+  <section class="categories-section">
+    <h2 class="section-title">Shop by Category</h2>
+    <div class="categories-grid">
+      {% if categories %}
+        {% for category in categories %}
+        <div class="category-card">
+          {% if category.name == "Footwear" %}
+          <div class="category-icon">👟</div>
+          {% elif category.name == "Bags & Wallets" %}
+          <div class="category-icon">👜</div>
+          {% elif category.name == "Accessories" %}
+          <div class="category-icon">⌚</div>
+          {% else %}
+          <div class="category-icon">🛍️</div>
+          {% endif %}
+          <h3 class="category-name">{{ category.name }}</h3>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="category-card">
+          <div class="category-icon">👟</div>
+          <h3 class="category-name">Footwear</h3>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- Quick Links Section -->
+  <section class="quick-links">
+    <h2 class="section-title">Discover More</h2>
+    <div class="links-grid">
+      <a href="{% url 'about_page' %}" class="link-card">
+        <div class="link-icon">📖</div>
+        <h3>Our Story</h3>
+        <p>Learn about our mission and the impact we're making in communities across Nigeria.</p>
+        <span class="link-arrow">→</span>
+      </a>
+      
+      <a href="{% url 'projects_page' %}" class="link-card">
+        <div class="link-icon">🎯</div>
+        <h3>Our Projects</h3>
+        <p>See the real change happening through our education and community development initiatives.</p>
+        <span class="link-arrow">→</span>
+      </a>
+      
+      <a href="{% url 'donate_page' %}" class="link-card">
+        <div class="link-icon">❤️</div>
+        <h3>Support Us</h3>
+        <p>Make a direct impact by supporting our projects and community programs.</p>
+        <span class="link-arrow">→</span>
+      </a>
+      
+      <a href="{% url 'contact_page' %}" class="link-card">
+        <div class="link-icon">📞</div>
+        <h3>Get in Touch</h3>
+        <p>Have questions? We'd love to hear from you and answer any inquiries.</p>
+        <span class="link-arrow">→</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- Call to Action Section -->
+  <section class="cta-section">
+    <div class="cta-container">
+      <h2>Ready to Make a Difference?</h2>
+      <p>Join us in our mission to empower communities through education and sustainable development.</p>
+      <div class="cta-buttons">
+        <a href="{% url 'projects_page' %}" class="btn-primary">
+          <i class="fas fa-eye"></i> View Our Projects
+        </a>
+        <a href="{% url 'donate_page' %}" class="btn-secondary">
+          <i class="fas fa-heart"></i> Support Our Mission
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Donate Section -->
+  <section id="donate" class="donate">
+    <div class="donate-container">
+      <div class="donate-content">
+        <h2 class="donate-title">Support Our Campaigns</h2>
+        <p class="donate-description">Your donation fuels community impact — from mentorship to mobility. 100% of donations go directly into outreach materials, school kits, and community activation.</p>
+        <button class="donate-btn" onclick="window.location.href='https://paystack.shop/pay/28zh1-6fb3'">
+          <span class="btn-text">Donate Now</span>
+          <span class="btn-icon">
+            <i class="fas fa-heart"></i>
+          </span>
+        </button>
+      </div>
+      
+      <div class="campaign-gallery">
+        <h3 class="gallery-title">Recent Impact</h3>
+        <p class="gallery-subtitle">See the real results we've delivered for our community</p>
+        
+        <!-- Always show the carousel with database data -->
+        <div class="impact-carousel-container" id="campaignGallery">
+          <div class="impact-carousel">
+            {% if featured_impacts %}
+              {% for impact in featured_impacts %}
+              <div class="impact-carousel-slide" onclick="showImpactDetails('{{ impact.id }}', '{{ impact.title|escapejs }}', '{{ impact.description|truncatewords:20|escapejs }}', '{{ impact.client_name|default:""|escapejs }}', '{{ impact.project_value|default:0 }}', '{{ impact.impact_date|date:'M d, Y'|escapejs }}')">
+                <div class="impact-carousel-image">
+                  {% if impact.image %}
+                    <img src="{{ impact.image.url }}" alt="{{ impact.title }}" loading="lazy" >
+                  {% else %}
+                    <div class="impact-carousel-placeholder">
+                      <i class="fas fa-image"></i>
+                    </div>
+                  {% endif %}
+                  <div class="impact-carousel-overlay">
+                    <div class="impact-category">{{ impact.get_category_display }}</div>
+                    <div class="impact-title">{{ impact.title }}</div>
+                    <div class="impact-preview">{{ impact.description|truncatewords:15 }}</div>
+                  </div>
+                </div>
+                <div class="impact-carousel-info">
+                  <div class="impact-meta">
+                    {% if impact.client_name %}
+                      <span class="client-name"><i class="fas fa-user"></i> {{ impact.client_name }}</span>
+                    {% endif %}
+                    <span class="impact-date"><i class="fas fa-calendar"></i> {{ impact.impact_date|date:"M d, Y" }}</span>
+                  </div>
+                  {% if impact.project_value %}
+                    <div class="impact-value">${{ impact.project_value|floatformat:0 }}</div>
+                  {% endif %}
+                </div>
+              </div>
+              {% endfor %}
+            {% else %}
+              <!-- Fallback when no database impacts exist -->
+              <div class="impact-carousel-slide">
+                <div class="impact-carousel-image">
+                  <div class="impact-carousel-placeholder">
+                    <i class="fas fa-image"></i>
+                  </div>
+                  <div class="impact-carousel-overlay">
+                    <div class="impact-category">Community Impact</div>
+                    <div class="impact-title">Building Our Portfolio</div>
+                    <div class="impact-preview">We're documenting our community impact and achievements.</div>
+                  </div>
+                </div>
+                <div class="impact-carousel-info">
+                  <div class="impact-meta">
+                    <span class="client-name"><i class="fas fa-user"></i> Community</span>
+                    <span class="impact-date"><i class="fas fa-calendar"></i> Coming Soon</span>
+                  </div>
+                </div>
+              </div>
+            {% endif %}
+          </div>
+          
+          <!-- Carousel Navigation -->
+          <button class="carousel-nav carousel-prev" onclick="moveCarousel(-1)">
+            <i class="fas fa-chevron-left"></i>
+          </button>
+          <button class="carousel-nav carousel-next" onclick="moveCarousel(1)">
+            <i class="fas fa-chevron-right"></i>
+          </button>
+          
+          <!-- Carousel Indicators -->
+          <div class="carousel-indicators">
+            {% if featured_impacts %}
+              {% for impact in featured_impacts %}
+              <span class="carousel-indicator" onclick="goToSlide({{ forloop.counter0 }})"></span>
+              {% endfor %}
+            {% else %}
+              <span class="carousel-indicator" onclick="goToSlide(0)"></span>
+            {% endif %}
+          </div>
+        </div>
+        
+        <div class="view-all-impacts">
+          <a href="{% url 'projects_page' %}" class="view-all-btn">
+            <i class="fas fa-eye"></i> View All Our Work
+          </a>
+        </div>
+      </div>
+      
+      <div class="partners-section">
+        <h4 class="partners-title">Our Partners</h4>
+        <div class="partners-grid">
+          <div class="partner-logo">
+            <i class="fas fa-building"></i>
+            <span>Community Foundation</span>
+          </div>
+          <div class="partner-logo">
+            <i class="fas fa-graduation-cap"></i>
+            <span>Education Initiative</span>
+          </div>
+          <div class="partner-logo">
+            <i class="fas fa-hands-helping"></i>
+            <span>Local Support</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer style="background:  var(--secondary-color) !important; backdrop-filter: blur(20px) !important; border-top: 1px solid rgba(255, 255, 255, 0.1) !important; margin-top: 4rem !important; padding: 2rem 0 !important;">
+    <div class="footer-container">
+      <div class="footer-content">
+        <div class="footer-brand">
+          <h3 style="color: #ffffff !important; font-size: 2rem !important; font-weight: 700 !important;">Errix Originals</h3>
+          <p>Craft with Purpose. Walk with Dignity.</p>
+        </div>
+        <div class="footer-links">
+          <div class="footer-section">
+            <h4>Quick Links</h4>
+            <a href="{% url 'shop_page' %}">Shop</a>
+            <a href="#about">About</a>
+            <a href="#projects">Projects</a>
+            <a href="#donate">Donate</a>
+          </div>
+          <div class="footer-section">
+            <h4>Contact</h4>
+            <a href="mailto:hello@errixoriginals.com">Email</a>
+            <a href="tel:08100514596">Phone</a>
+            <a href="https://instagram.com/errix_originals">Instagram</a>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2025 Errix_Originals | RC: 8348241</p>
+      </div>
+    </div>
+  </footer>
+
+  <style>
+    /* Carousel wrapper */
+    .impact-carousel-container {
+      position: relative;
+      overflow: hidden; /* Hide extra slides */
+      width: 100%;
+    }
+
+    .impact-carousel-image {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10; /* cinematic, premium */
+      overflow: hidden;
+      border-radius: 16px;
+      background: #0f0f0f;
+    }
+
+    .impact-carousel-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain; /* preserves image */
+      padding: 12px;       /* premium breathing space */
+    }
+
+    .impact-carousel-overlay {
+      background: linear-gradient(
+        to top,
+        rgba(0, 0, 0, 0.75),
+        rgba(0, 0, 0, 0.25),
+        transparent
+      );
+      backdrop-filter: blur(2px);
+    }
+
+    .impact-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+
+    .impact-preview {
+      font-size: 0.9rem;
+      opacity: 0.85;
+      line-height: 1.4;
+    }
+
+    .impact-carousel-slide {
+      transition: transform 0.4s ease, box-shadow 0.4s ease;
+      flex: 0 0 100%;          /* Each slide takes 100% of container */
+      max-width: 100%;
+    }
+
+    .impact-carousel-slide:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Carousel slides row */
+    .impact-carousel {
+      display: flex;           /* Align slides in a row */
+      transition: transform 0.5s ease-in-out; /* Smooth slide transition */
+      width: 100%;             /* Full width wrapper */
+    }
+
+    /* Base nav button style */
+    .carousel-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(10px);
+      color: #fff;
+
+      z-index: 10;
+      transition: all 0.3s ease;
+    }
+
+    /* Left button */
+    .carousel-prev {
+      left: 16px;
+    }
+
+    /* Right button */
+    .carousel-next {
+      right: 16px;
+    }
+
+    /* Hover effect */
+    .carousel-nav:hover {
+      background: rgba(255, 255, 255, 0.18);
+      transform: translateY(-50%) scale(1.08);
+    }
+
+    /* Icon sizing */
+    .carousel-nav i {
+      font-size: 14px;
+    }
+    /* Carousel indicators */
+    .carousel-indicator {
+      width: 8px;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      transition: all 0.3s ease;
+    }
+
+    .carousel-indicator.active {
+      width: 20px;
+      border-radius: 10px;
+      background: white;
+    }
+  </style>
+
+{% endblock %}
+
+{% block extra_scripts %}
+  <!-- Tracking Script -->
+  <script src="{% static 'tracking.js' %}"></script>
+  
+  <script>
+    function addToCart(productId) {
+      // Track analytics
+      trackProductInteraction(productId, 'add_to_cart');
+      
+      // Add product to cart via AJAX
+      fetch('/api/cart/add/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify({
+          product_id: productId,
+          quantity: 1
+        })
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          // Show success message
+          showNotification(data.message);
+          
+          // Update cart count in header
+          updateCartCount(data.cart_total_items);
+          
+          // Update cart indicators
+          const cartIndicators = document.querySelectorAll('#cart-indicator, #mobile-cart-indicator');
+          cartIndicators.forEach(indicator => {
+            if (data.cart_total_items > 0) {
+              indicator.classList.add('show');
+              indicator.classList.remove('hide');
+            } else {
+              indicator.classList.add('hide');
+              indicator.classList.remove('show');
+            }
+            indicator.textContent = data.cart_total_items;
+          });
+        } else {
+          showNotification(data.message, true);
+        }
+      })
+      .catch(error => {
+        showNotification('Error adding to cart', true);
+        console.error('Error:', error);
+      });
+    }
+     
+    // Show notification
+    function showNotification(message, isError = false) {
+      const notification = document.getElementById('notification');
+      if (!notification) {
+        console.error('Notification element not found!');
+        return;
+      }
+      
+      // Clear any existing timeouts
+      if (window.notificationTimeout) {
+        clearTimeout(window.notificationTimeout);
+      }
+      
+      notification.textContent = message;
+      notification.className = `notification ${isError ? 'error' : ''}`;
+      notification.classList.add('show');
+      
+      // Store timeout ID globally and remove show class after delay
+      window.notificationTimeout = setTimeout(() => {
+        if (notification && notification.classList.contains('show')) {
+          notification.classList.remove('show');
+          console.log('Notification hidden after timeout');
+        }
+      }, 3000);
+      
+      console.log('Notification shown:', message, 'Timeout set for 3000ms');
+    }
+     
+    // Update cart count in header
+    function updateCartCount(count) {
+      const cartIndicators = document.querySelectorAll('#cart-indicator, #mobile-cart-indicator');
+      cartIndicators.forEach(indicator => {
+        if (count > 0) {
+          indicator.classList.add('show');
+          indicator.classList.remove('hide');
+        } else {
+          indicator.classList.add('hide');
+          indicator.classList.remove('show');
+        }
+        indicator.textContent = count;
+      });
+    }
+     
+    // Toggle wishlist
+    function toggleWishlist(productId) {
+      const wishlistBtn = event.target.closest('.wishlist-btn');
+      
+      if (wishlistBtn.classList.contains('in-wishlist')) {
+        // Remove from wishlist
+        removeFromWishlist(productId, wishlistBtn);
+      } else {
+        // Add to wishlist
+        addToWishlist(productId, wishlistBtn);
+      }
+    }
+     
+    // Add to wishlist
+    function addToWishlist(productId, button) {
+      fetch('/api/wishlist/add/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify({
+          product_id: productId
+        })
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          showNotification(data.message);
+          button.classList.add('in-wishlist');
+        } else {
+          showNotification(data.message, true);
+        }
+      })
+      .catch(error => {
+        showNotification('Error adding to wishlist', true);
+        console.error('Error:', error);
+      });
+    }
+     
+    // Remove from wishlist
+    function removeFromWishlist(productId, button) {
+      fetch('/api/wishlist/remove/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify({
+          product_id: productId
+        })
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          showNotification(data.message);
+          button.classList.remove('in-wishlist');
+        } else {
+          showNotification(data.message, true);
+        }
+      })
+      .catch(error => {
+        showNotification('Error removing from wishlist', true);
+        console.error('Error:', error);
+      });
+    }
+     
+    // Get CSRF token from cookies
+    function getCookie(name) {
+      let cookieValue = null;
+      if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+          const cookie = cookies[i].trim();
+          if (cookie.substring(0, name.length + 1) === (name + '=')) {
+            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+            break;
+          }
+        }
+      }
+      return cookieValue;
+    }
+
+    // Flash Sale Banner
+
+    // Reset flash sale flag on page load
+    window.addEventListener('DOMContentLoaded', () => {
+      localStorage.setItem('flashSaleClosed', 'false'); // reset on reload
+    });
+
+    function showFlashSaleBanner() {
+      const banner = document.getElementById('flash-sale-banner');
+      if (banner) {
+        // Only show if not previously closed
+        if (localStorage.getItem('flashSaleClosed') !== 'true') {
+          banner.classList.add('show');
+
+          // Add pulse effect to countdown boxes
+          const countdownBoxes = document.querySelectorAll('.countdown-box');
+          countdownBoxes.forEach((box, index) => {
+            setTimeout(() => {
+              box.classList.add('animate');
+              setTimeout(() => {
+                box.classList.remove('animate');
+              }, 600);
+            }, index * 200);
+          });
+        }
+      }
+    }
+    function closeFlashSaleBanner() {
+      const banner = document.getElementById('flash-sale-banner');
+      if (banner) {
+        banner.classList.add('hide');
+        setTimeout(() => {
+          banner.classList.remove('show', 'hide');
+          // Store in localStorage to remember user preference
+          localStorage.setItem('flashSaleClosed', 'true');
+        }, 500);
+      }
+    }
+
+    function updateFlashSaleCountdown() {
+      const now = new Date();
+      // Set end time to end of current day (11:59:59 PM)
+      const endTime = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59);
+      const timeLeft = endTime - now;
+
+      if (timeLeft > 0) {
+        const hours = Math.floor(timeLeft / (1000 * 60 * 60));
+        const minutes = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((timeLeft % (1000 * 60)) / 1000);
+
+        const hoursElement = document.getElementById('flash-hours');
+        const minutesElement = document.getElementById('flash-minutes');
+        const secondsElement = document.getElementById('flash-seconds');
+
+        if (hoursElement) hoursElement.textContent = hours.toString().padStart(2, '0');
+        if (minutesElement) minutesElement.textContent = minutes.toString().padStart(2, '0');
+        if (secondsElement) secondsElement.textContent = seconds.toString().padStart(2, '0');
+
+        // Add urgency effect when less than 1 hour remaining
+        if (hours === 0 && minutes < 60) {
+          const countdownBoxes = document.querySelectorAll('.countdown-box');
+          countdownBoxes.forEach(box => {
+            box.classList.add('urgent');
+          });
+        }
+      } else {
+        closeFlashSaleBanner();
+      }
+    }
+
+    function copyFlashSaleCode() {
+      const codeElement = document.getElementById('flash-sale-code');
+      if (codeElement) {
+        const code = codeElement.textContent;
+        navigator.clipboard.writeText(code).then(() => {
+          // Show copied feedback
+          const originalText = codeElement.textContent;
+          codeElement.textContent = 'Copied!';
+          codeElement.classList.add('copied');
+          
+          setTimeout(() => {
+            codeElement.textContent = originalText;
+            codeElement.classList.remove('copied');
+            codeElement.classList.add('original');
+          }, 2000);
+        }).catch(err => {
+          console.error('Failed to copy code:', err);
+        });
+      }
+    }
+
+    // Show flash sale banner after 3 seconds
+    setTimeout(showFlashSaleBanner, 3000);
+
+    
+    // Update flash sale countdown every second
+    setInterval(updateFlashSaleCountdown, 1000);
+    updateFlashSaleCountdown(); // Initial call
+    
+    // Track product interactions for analytics
+    function trackProductInteraction(productId, interactionType) {
+      fetch('/api/analytics/track-product/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify({
+          product_id: productId,
+          type: interactionType
+        })
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          console.log(`Analytics: ${interactionType} tracked for product ${productId}`);
+        }
+      })
+      .catch(error => {
+        console.error('Analytics tracking error:', error);
+      });
+    }
+    
+    // Track page view when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+      // Hide loading screen
+      const loadingScreen = document.getElementById('loading-screen');
+      if (loadingScreen) {
+        loadingScreen.classList.add('fade-out');
+        setTimeout(() => {
+          loadingScreen.style.display = 'none';
+        }, 500);
+      }
+      
+      // Track this page view
+      fetch('/api/analytics/track-page/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify({
+          page: window.location.pathname
+        })
+      }).catch(error => console.error('Failed to track page view:', error));
+    });
+    
+    // Recent Impact Modal Functions
+    function showImpactDetails(id, title, description, clientName, projectValue, impactDate) {
+      // Create modal HTML
+      const modalHTML = `
+        <div id="impactModal" class="impact-modal">
+          <div class="impact-modal-content">
+            <div class="impact-modal-header">
+              <h3>${title}</h3>
+              <button class="close-modal" onclick="closeImpactModal()">&times;</button>
+            </div>
+            <div class="impact-modal-body">
+              <div class="impact-details-grid">
+                <div class="impact-description">
+                  <h4>Project Description</h4>
+                  <p>${description}</p>
+                </div>
+                <div class="impact-meta-details">
+                  <div class="meta-item">
+                    <i class="fas fa-user"></i>
+                    <span><strong>Client:</strong> ${clientName || 'Not specified'}</span>
+                  </div>
+                  <div class="meta-item">
+                    <i class="fas fa-calendar"></i>
+                    <span><strong>Date:</strong> ${impactDate}</span>
+                  </div>
+                  ${projectValue > 0 ? `
+                    <div class="meta-item">
+                      <i class="fas fa-dollar-sign"></i>
+                      <span><strong>Project Value:</strong> $${parseInt(projectValue).toLocaleString()}</span>
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+            </div>
+            <div class="impact-modal-footer">
+              <button class="btn btn-primary" onclick="closeImpactModal()">Close</button>
+            </div>
+          </div>
+        </div>
+      `;
+      
+      // Add modal to page
+      document.body.insertAdjacentHTML('beforeend', modalHTML);
+      
+      // Show modal with animation
+      setTimeout(() => {
+        document.getElementById('impactModal').classList.add('show');
+      }, 10);
+    }
+    
+    function closeImpactModal() {
+      const modal = document.getElementById('impactModal');
+      if (modal) {
+        modal.classList.remove('show');
+        setTimeout(() => {
+          modal.remove();
+        }, 300);
+      }
+    }
+    
+    // Close modal when clicking outside
+    document.addEventListener('click', function(event) {
+      const modal = document.getElementById('impactModal');
+      if (modal && event.target === modal) {
+        closeImpactModal();
+      }
+    });
+    
+    // Impact Carousel Functionality
+    let currentSlide = 0;
+    let totalSlides = 0;
+    
+    // Initialize carousel when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+      initializeCarousel();
+    });
+    
+    // Fallback: Hide loading screen after timeout
+    setTimeout(function() {
+      const loadingScreen = document.getElementById('loading-screen');
+      if (loadingScreen && loadingScreen.style.display !== 'none') {
+        loadingScreen.classList.add('fade-out');
+        setTimeout(() => {
+          loadingScreen.style.display = 'none';
+        }, 500);
+      }
+    }, 3000); // Hide after 3 seconds if not already hidden
+    
+    function initializeCarousel() {
+      const carousel = document.querySelector('.impact-carousel');
+      const slides = document.querySelectorAll('.impact-carousel-slide');
+      const indicators = document.querySelectorAll('.carousel-indicator');
+      
+      if (!carousel || slides.length === 0) return;
+      
+      totalSlides = slides.length;
+      
+      // Set initial active indicator
+      if (indicators.length > 0) {
+        indicators[0].classList.add('active');
+      }
+      
+      // Auto-advance carousel every 5 seconds
+      setInterval(autoAdvanceCarousel, 30000);
+    }
+    
+    function moveCarousel(direction) {
+      const carousel = document.querySelector('.impact-carousel');
+      const indicators = document.querySelectorAll('.carousel-indicator');
+      
+      if (!carousel) return;
+      
+      if (direction === 1) {
+        currentSlide = (currentSlide + 1) % totalSlides;
+      } else {
+        currentSlide = (currentSlide - 1 + totalSlides) % totalSlides;
+      }
+      
+      // Update carousel position
+      carousel.style.transform = `translateX(-${currentSlide * 100}%)`;
+      
+      // Update active indicator
+      indicators.forEach((indicator, index) => {
+        indicator.classList.toggle('active', index === currentSlide);
+      });
+    }
+    
+    function goToSlide(slideIndex) {
+      const carousel = document.querySelector('.impact-carousel');
+      const indicators = document.querySelectorAll('.carousel-indicator');
+      
+      if (!carousel || slideIndex < 0 || slideIndex >= totalSlides) return;
+      
+      currentSlide = slideIndex;
+      
+      // Update carousel position
+      carousel.style.transform = `translateX(-${currentSlide * 100}%)`;
+      
+      // Update active indicator
+      indicators.forEach((indicator, index) => {
+        indicator.classList.toggle('active', index === currentSlide);
+      });
+    }
+    
+    function autoAdvanceCarousel() {
+      moveCarousel(1);
+    }
+  </script>
+{% endblock %}

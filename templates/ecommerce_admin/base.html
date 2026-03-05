@@ -1,0 +1,746 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Errix Originals: Custom Admin | {% block title %}Dashboard{% endblock %}</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/admin_base.css' %}">
+
+    <style>
+        :root {
+            --primary-black: #000000;
+            --primary-white: #ffffff;
+            --gray-50: #fafafa;
+            --gray-100: #f5f5f5;
+            --gray-200: #e5e5e5;
+            --gray-300: #d4d4d4;
+            --gray-400: #a3a3a3;
+            --gray-500: #737373;
+            --gray-600: #525252;
+            --gray-700: #404040;
+            --gray-800: #262626;
+            --gray-900: #171717;
+            --accent-gradient: linear-gradient(135deg, #000000 0%, #1a1a1a 50%, #000000 100%);
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: var(--accent-gradient);
+            color: var(--primary-white);
+            line-height: 1.6;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Layout */
+        .admin-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .brand-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--primary-white);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-black);
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .brand-name {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary-white);
+        }
+
+        .brand-tagline {
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.6);
+            margin-top: 0.25rem;
+        }
+
+        /* Navigation */
+        .sidebar-nav {
+            padding: 1rem 0;
+        }
+
+        .nav-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .nav-section-title {
+            padding: 0 1.5rem 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.75rem 1.5rem;
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--primary-white);
+            border-left-color: var(--primary-white);
+        }
+
+        .nav-item.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--primary-white);
+            border-left-color: var(--primary-white);
+        }
+
+        .nav-icon {
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+        }
+
+        /* Header */
+        .admin-header {
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            background: var(--primary-white);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-black);
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .logout-btn {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: var(--primary-white);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+
+        /* Content Area */
+        .content-area {
+            padding: 2rem;
+        }
+
+        .page-header {
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-white);
+            margin-bottom: 0.5rem;
+        }
+
+        .page-subtitle {
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--primary-white);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-black);
+            font-size: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-white);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.7);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 240px;
+            }
+            
+            .main-content {
+                margin-left: 240px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+                z-index: 1001;
+                width: 280px;
+                box-shadow: 2px 0 20px rgba(0, 0, 0, 0.3);
+            }
+            
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .content-area {
+                padding: 1rem;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            /* Mobile overlay */
+            .mobile-overlay {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.5);
+                backdrop-filter: blur(4px);
+                -webkit-backdrop-filter: blur(4px);
+                z-index: 1000;
+                opacity: 0;
+                visibility: hidden;
+                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+            
+            .mobile-overlay.active {
+                opacity: 1;
+                visibility: visible;
+            }
+            
+            /* Mobile close button */
+            .mobile-close-btn {
+                position: absolute;
+                top: 1rem;
+                right: 1rem;
+                background: rgba(255, 255, 255, 0.1);
+                border: 1px solid rgba(255, 255, 255, 0.2);
+                color: var(--primary-white);
+                width: 40px;
+                height: 40px;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                font-size: 1.2rem;
+                transition: all 0.3s ease;
+                z-index: 1002;
+            }
+            
+            .mobile-close-btn:hover {
+                background: rgba(255, 255, 255, 0.2);
+                border-color: rgba(255, 255, 255, 0.4);
+            }
+            
+            /* Mobile header adjustments */
+            .admin-header {
+                padding: 0.75rem 1rem;
+            }
+            
+            .header-left h1 {
+                font-size: 1.25rem;
+            }
+            
+            .header-actions {
+                gap: 0.5rem;
+            }
+            
+            .view-store-btn {
+                font-size: 0.8rem !important;
+                padding: 6px 12px !important;
+            }
+            
+            .user-info {
+                padding: 0.4rem 0.8rem;
+            }
+            
+            .user-info span {
+                display: none; /* Hide username on very small screens */
+            }
+            
+            .logout-btn {
+                padding: 0.4rem 0.8rem;
+                font-size: 0.8rem;
+            }
+            
+            .logout-btn span {
+                display: none; /* Hide "Logout" text on very small screens */
+            }
+        }
+        
+        /* Extra small mobile adjustments */
+        @media (max-width: 480px) {
+            .sidebar {
+                width: 100%;
+            }
+            
+            .mobile-close-btn {
+                top: 0.75rem;
+                right: 0.75rem;
+                width: 36px;
+                height: 36px;
+                font-size: 1rem;
+            }
+            
+            .sidebar-header {
+                padding: 1rem;
+            }
+            
+            .brand-name {
+                font-size: 1.1rem;
+            }
+            
+            .brand-tagline {
+                font-size: 0.7rem;
+            }
+            
+            .nav-item {
+                padding: 0.75rem 1rem;
+                font-size: 0.9rem;
+            }
+            
+            .nav-icon {
+                width: 18px;
+                font-size: 0.9rem;
+            }
+        }
+
+        /* Mobile Menu Toggle */
+        .mobile-menu-toggle {
+            display: none;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: var(--primary-white);
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0.75rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .mobile-menu-toggle:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            .mobile-menu-toggle {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .stat-card {
+            animation: fadeIn 0.6s ease-out;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-layout">
+        <!-- Mobile Overlay -->
+        <div class="mobile-overlay" id="mobileOverlay"></div>
+        
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <button class="mobile-close-btn" id="mobileCloseBtn">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="sidebar-header" style="margin-top: 50px;">
+                <div class="brand-section">
+                    <div class="brand-icon">E</div>
+                    <div>
+                        <div class="brand-name"><a href="{% url 'index' %}" style="text-decoration: none; color: var(--primary-white);">Errix Originals</a></div>
+                        <div class="brand-tagline">Admin Portal</div>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Quick Access</div>
+                    <a href="{% url 'custom_admin:dashboard' %}" class="nav-item {% if active_page == 'dashboard' %}active{% endif %}">
+                        <i class="nav-icon fas fa-tachometer-alt"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="{% url 'custom_admin:products' %}" class="nav-item {% if active_page == 'products' %}active{% endif %}">
+                        <i class="nav-icon fas fa-box"></i>
+                        <span>Products</span>
+                    </a>
+                    <a href="{% url 'custom_admin:orders' %}" class="nav-item {% if active_page == 'orders' %}active{% endif %}">
+                        <i class="nav-icon fas fa-shopping-cart"></i>
+                        <span>Orders</span>
+                    </a>
+                    <a href="{% url 'custom_admin:customers' %}" class="nav-item {% if active_page == 'customers' %}active{% endif %}">
+                        <i class="nav-icon fas fa-users"></i>
+                        <span>Customers</span>
+                    </a>
+                    <a href="{% url 'custom_admin:analytics' %}" class="nav-item {% if active_page == 'analytics' %}active{% endif %}">
+                        <i class="nav-icon fas fa-chart-line"></i>
+                        <span>Analytics</span>
+                    </a>
+                    <a href="{% url 'custom_admin:campaigns' %}" class="nav-item {% if active_page == 'campaigns' %}active{% endif %}">
+                        <i class="nav-icon fas fa-bullhorn"></i>
+                        <span>Campaigns</span>
+                    </a>
+                    <a href="{% url 'custom_admin:flash_sale' %}" class="nav-item {% if active_page == 'flash_sale' %}active{% endif %}">
+                        <i class="nav-icon fas fa-bolt"></i>
+                        <span>Flash Sale</span>
+                    </a>
+                    <a href="{% url 'custom_admin:discounts' %}" class="nav-item {% if active_page == 'discounts' %}active{% endif %}">
+                        <i class="nav-icon fas fa-tags"></i>
+                        <span>Discounts</span>
+                    </a>
+                    <a href="{% url 'custom_admin:security' %}" class="nav-item {% if active_page == 'security' %}active{% endif %}">
+                        <i class="nav-icon fas fa-shield-alt"></i>
+                        <span>Security & 2FA</span>
+                    </a>
+                    <a href="{% url 'custom_admin:email' %}" class="nav-item {% if active_page == 'email' %}active{% endif %}">
+                        <i class="nav-icon fas fa-envelope"></i>
+                        <span>Email Service</span>
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Analytics & Reports</div>
+                    <a href="{% url 'custom_admin:analytics' %}" class="nav-item {% if active_page == 'analytics' %}active{% endif %}">
+                        <i class="nav-icon fas fa-chart-bar"></i>
+                        <span>Analytics</span>
+                    </a>
+                    <a href="{% url 'custom_admin:campaigns' %}" class="nav-item {% if active_page == 'campaigns' %}active{% endif %}">
+                        <i class="nav-icon fas fa-bullhorn"></i>
+                        <span>Campaigns</span>
+                    </a>
+                    <a href="{% url 'custom_admin:discounts' %}" class="nav-item {% if active_page == 'discounts' %}active{% endif %}">
+                        <i class="nav-icon fas fa-tags"></i>
+                        <span>Discounts & Coupons</span>
+                    </a>
+                    <a href="{% url 'custom_admin:transactions' %}" class="nav-item {% if active_page == 'transactions' %}active{% endif %}">
+                        <i class="nav-icon fas fa-exchange-alt"></i>
+                        <span>Transactions</span>
+                    </a>
+                    <a href="{% url 'custom_admin:expenses' %}" class="nav-item {% if active_page == 'expenses' %}active{% endif %}">
+                        <i class="nav-icon fas fa-receipt"></i>
+                        <span>Expenses</span>
+                    </a>
+                    <a href="{% url 'custom_admin:customer_habits' %}" class="nav-item {% if active_page == 'customer_habits' %}active{% endif %}">
+                        <i class="nav-icon fas fa-brain"></i>
+                        <span>Customer Habits</span>
+                    </a>
+                    <a href="{% url 'custom_admin:recent_impact' %}" class="nav-item {% if active_page == 'recent_impact' %}active{% endif %}">
+                        <i class="nav-icon fas fa-trophy"></i>
+                        <span>Recent Impact</span>
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Integrations</div>
+                    <a href="{% url 'custom_admin:integrations' %}" class="nav-item {% if active_page == 'integrations' %}active{% endif %}">
+                        <i class="nav-icon fas fa-plug"></i>
+                        <span>Connected Apps</span>
+                    </a>
+                    <a href="{% url 'custom_admin:payment_methods' %}" class="nav-item {% if active_page == 'payment_methods' %}active{% endif %}">
+                        <i class="nav-icon fas fa-credit-card"></i>
+                        <span>Payment Methods</span>
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Store Management</div>
+                    <a href="{% url 'custom_admin:store_info' %}" class="nav-item {% if active_page == 'store_info' %}active{% endif %}">
+                        <i class="nav-icon fas fa-store"></i>
+                        <span>Store Information</span>
+                    </a>
+                    <a href="{% url 'custom_admin:shipping' %}" class="nav-item {% if active_page == 'shipping' %}active{% endif %}">
+                        <i class="nav-icon fas fa-shipping-fast"></i>
+                        <span>Shipping</span>
+                    </a>
+                    <a href="{% url 'custom_admin:taxes' %}" class="nav-item {% if active_page == 'taxes' %}active{% endif %}">
+                        <i class="nav-icon fas fa-percentage"></i>
+                        <span>Taxes</span>
+                    </a>
+                    <a href="{% url 'custom_admin:referrals' %}" class="nav-item {% if active_page == 'referrals' %}active{% endif %}">
+                        <i class="nav-icon fas fa-handshake"></i>
+                        <span>Referrals</span>
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Settings</div>
+                    <a href="{% url 'custom_admin:staff_account' %}" class="nav-item {% if active_page == 'staff_account' %}active{% endif %}">
+                        <i class="nav-icon fas fa-user-tie"></i>
+                        <span>Staff Account</span>
+                    </a>
+                    <a href="{% url 'custom_admin:location' %}" class="nav-item {% if active_page == 'location' %}active{% endif %}">
+                        <i class="nav-icon fas fa-map-marker-alt"></i>
+                        <span>Location</span>
+                    </a>
+                    <a href="{% url 'custom_admin:general_settings' %}" class="nav-item {% if active_page == 'general_settings' %}active{% endif %}">
+                        <i class="nav-icon fas fa-cog"></i>
+                        <span>General Settings</span>
+                    </a>
+                    <a href="{% url 'custom_admin:site_customisation' %}" class="nav-item {% if active_page == 'site_customisation' %}active{% endif %}">
+                        <i class="nav-icon fas fa-palette"></i>
+                        <span>Site Customisation</span>
+                    </a>
+                    <a href="{% url 'custom_admin:display_message' %}" class="nav-item {% if active_page == 'display_message' %}active{% endif %}">
+                        <i class="nav-icon fas fa-comment-alt"></i>
+                        <span>Display Custom Message</span>
+                    </a>
+                    <a href="{% url 'custom_admin:subscription' %}" class="nav-item {% if active_page == 'subscription' %}active{% endif %}">
+                        <i class="nav-icon fas fa-crown"></i>
+                        <span>Subscription</span>
+                    </a>
+                    <a href="{% url 'custom_admin:bank_details' %}" class="nav-item {% if active_page == 'bank_details' %}active{% endif %}">
+                        <i class="nav-icon fas fa-university"></i>
+                        <span>Bank Details</span>
+                    </a>
+                    <a href="{% url 'custom_admin:domains' %}" class="nav-item {% if active_page == 'domains' %}active{% endif %}">
+                        <i class="nav-icon fas fa-globe"></i>
+                        <span>Domains</span>
+                    </a>
+                    <a href="{% url 'custom_admin:api_keys' %}" class="nav-item {% if active_page == 'api_key' %}active{% endif %}">
+                        <i class="nav-icon fas fa-key"></i>
+                        <span>API Key</span>
+                    </a>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="admin-header">
+                <div class="header-left">
+                    <button class="mobile-menu-toggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1>{% block page_title %}Dashboard{% endblock %}</h1>
+                </div>
+                
+                <div class="header-actions">
+                    <a href="{% url 'shop_page' %}" class="view-store-btn" style="background: linear-gradient(135deg, #4CAF50, #45a049); color: var(--primary-white); padding: 8px 16px; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 0.875rem; margin-right: 1rem; box-shadow: 0 2px 8px rgba(76, 175, 80, 0.3); transition: all 0.3s ease;">
+                        🛍️ View Store
+                    </a>
+                    <div class="user-info">
+                        <div class="user-avatar">{{ user.username|first|upper }}</div>
+                        <span>{{ user.username }}</span>
+                    </div>
+                    <a href="{% url 'custom_admin:logout' %}" class="logout-btn">
+                        <i class="fas fa-sign-out-alt"></i>
+                        Logout
+                    </a>
+                </div>
+            </header>
+
+            <!-- Content Area -->
+            <div class="content-area">
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Mobile menu functionality
+        const mobileMenuToggle = document.querySelector('.mobile-menu-toggle');
+        const sidebar = document.querySelector('.sidebar');
+        const mobileOverlay = document.getElementById('mobileOverlay');
+        const mobileCloseBtn = document.getElementById('mobileCloseBtn');
+        
+        // Open mobile menu
+        function openMobileMenu() {
+            sidebar.classList.add('open');
+            mobileOverlay.classList.add('active');
+            document.body.style.overflow = 'hidden'; // Prevent background scroll
+        }
+        
+        // Close mobile menu
+        function closeMobileMenu() {
+            sidebar.classList.remove('open');
+            mobileOverlay.classList.remove('active');
+            document.body.style.overflow = ''; // Restore background scroll
+        }
+        
+        // Event listeners
+        mobileMenuToggle.addEventListener('click', openMobileMenu);
+        mobileCloseBtn.addEventListener('click', closeMobileMenu);
+        mobileOverlay.addEventListener('click', closeMobileMenu);
+        
+        // Close mobile menu when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.sidebar') && !e.target.closest('.mobile-menu-toggle')) {
+                closeMobileMenu();
+            }
+        });
+        
+        // Close mobile menu on escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && sidebar.classList.contains('open')) {
+                closeMobileMenu();
+            }
+        });
+        
+        // Close mobile menu on window resize (if switching to desktop)
+        window.addEventListener('resize', function() {
+            if (window.innerWidth > 768 && sidebar.classList.contains('open')) {
+                closeMobileMenu();
+            }
+        });
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

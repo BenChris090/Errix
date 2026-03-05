@@ -1,0 +1,212 @@
+{% load static %}
+<!-- Header -->
+<header>
+  <div class="header-container">
+    <a href="{% url 'index' %}" class="logo">Errix <span>Originals</span></a>
+    
+          <!-- Mobile Menu Button -->
+      <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle mobile menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    
+    <!-- Desktop Navigation -->
+    <nav class="desktop-nav" aria-label="Main navigation">
+      <a href="{% url 'shop_page' %}">Shop</a>
+      <a href="{% url 'about_page' %}">About</a>
+      <a href="{% url 'projects_page' %}">Projects</a>
+      <a href="{% url 'donate_page' %}">Donate</a>
+      <a href="{% url 'contact_page' %}">Contact</a>
+      <a href="{% url 'cart_page' %}" class="cart-link">
+        Cart
+        <div id="cart-indicator" class="cart-indicator">{{ cart_count }}</div>
+      </a>
+      <!-- Dynamic Account/Login Button -->
+      {% if user.is_authenticated %}
+        <!-- User is logged in - show account button based on role -->
+        {% if user.is_superuser %}
+          <!-- Admin user -->
+          <a href="{% url 'custom_admin:dashboard' %}" class="account-link admin-account">
+            <i class="fas fa-crown"></i> Admin
+          </a>
+          <a href="{% url 'custom_admin:logout' %}" class="account-link logout-btn">
+            <i class="fas fa-sign-out-alt"></i> Logout
+          </a>
+        {% elif user.is_staff %}
+          <!-- Staff user -->
+          <a href="{% url 'staff:dashboard' %}" class="account-link staff-account">
+            <i class="fas fa-user-tie"></i> Staff
+          </a>
+          <a href="{% url 'staff:logout' %}" class="account-link logout-btn">
+            <i class="fas fa-sign-out-alt"></i> Logout
+          </a>
+        {% else %}
+          <!-- Regular customer -->
+          <a href="{% url 'customer:dashboard' %}" class="account-link customer-account">
+            <i class="fas fa-user"></i> Dashboard
+          </a>
+          <a href="{% url 'customer:logout' %}" class="account-link logout-btn">
+            <i class="fas fa-sign-out-alt"></i> Logout
+          </a>
+        {% endif %}
+      {% else %}
+        <!-- User is not logged in - show login button -->
+        <a href="{% url 'customer:login' %}" class="account-link login-btn" style="color: var(--secondary-color) !important;">
+          <i class="fas fa-sign-in-alt" style="color: var(--secondary-color);"></i> Login
+        </a>
+      {% endif %}
+    </nav>
+    
+    <!-- Mobile Navigation -->
+    <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation">
+      <a href="{% url 'shop_page' %}">Shop</a>
+      <a href="{% url 'about_page' %}">About</a>
+      <a href="{% url 'projects_page' %}">Projects</a>
+      <a href="{% url 'donate_page' %}">Donate</a>
+      <a href="{% url 'contact_page' %}">Contact</a>
+      <a href="{% url 'cart_page' %}" style="position: relative; color: #fff; text-decoration: none; font-weight: 500; font-size: 14px; transition: color 0.2s; display: flex; align-items: center; gap: 8px;">
+        Cart
+        <div id="mobile-cart-indicator" style="display: none; position: absolute; top: -8px; right: -8px; background: linear-gradient(135deg, #ffffff 0%, #e0e0e0 100%); color: #000; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; box-shadow: 0 2px 8px rgba(255, 255, 255, 0.4);">{{ cart_count }}</div>
+      </a>
+      <!-- Dynamic Account/Login Button -->
+      {% if user.is_authenticated %}
+        <!-- User is logged in - show account button based on role -->
+        {% if user.is_superuser %}
+          <!-- Admin user -->
+          <a href="{% url 'custom_admin:dashboard' %}" class="account-link admin-account">
+            <i class="fas fa-crown"></i> Admin
+          </a>
+          <a href="{% url 'custom_admin:logout' %}" class="account-link logout-btn">
+            <i class="fas fa-sign-out-alt"></i> Logout
+          </a>
+        {% elif user.is_staff %}
+          <!-- Staff user -->
+          <a href="{% url 'staff:dashboard' %}" class="account-link staff-account">
+            <i class="fas fa-user-tie"></i> Staff
+          </a>
+          <a href="{% url 'staff:logout' %}" class="account-link logout-btn">
+            <i class="fas fa-sign-out-alt"></i> Logout
+          </a>
+        {% else %}
+          <!-- Regular customer -->
+          <a href="{% url 'customer:dashboard' %}" class="account-link customer-account">
+            <i class="fas fa-user"></i> Dashboard
+          </a>
+          <a href="{% url 'customer:logout' %}" class="account-link logout-btn">
+            <i class="fas fa-sign-out-alt"></i> Logout
+          </a>
+        {% endif %}
+      {% else %}
+        <!-- User is not logged in - show login button -->
+        <a href="{% url 'customer:login' %}" class="account-link login-btn" style="color: var(--secondary-color) !important;">
+          <i class="fas fa-sign-in-alt"></i> Login
+        </a>
+      {% endif %}
+    </nav>
+  </div>
+</header>
+
+<style>
+  .header-container {
+    position: relative; /* anchor for absolute elements */
+    z-index: 10; /* ensure header is above other content */
+  }
+
+  .cart-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 10px;
+    font-weight: 500;
+    color: var(--primary-color);
+    text-decoration: none;
+    position: relative; /* only needed if you want indicator relative to link */
+    z-index: 1;
+  }
+
+  .cart-indicator {
+    position: absolute;
+    top: 8px;   /* distance from top of header */
+    right: 0px; /* adjust horizontal position */
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ffffff 0%, #e0e0e0 100%);
+    color: #000;
+    font-size: 12px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    z-index: 1000; /* high enough to sit above everything */
+    white-space: nowrap;
+  }
+
+
+  .cart-indicator.show,
+  #mobile-cart-indicator.show {
+    display: flex;
+    transform: scale(1.2);
+    animation: pop 0.3s ease;
+  }
+
+  @keyframes pop {
+    0% { transform: scale(0.6); }
+    50% { transform: scale(1.4); }
+    100% { transform: scale(1); }
+  }
+
+</style>
+
+<!-- Navigation JavaScript -->
+<script>
+  // Simple, working mobile navigation
+  document.addEventListener('DOMContentLoaded', function() {
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileNav = document.getElementById('mobile-nav');
+    
+    if (mobileMenuBtn && mobileNav) {
+      mobileMenuBtn.addEventListener('click', function() {
+        console.log('Button clicked!');
+        mobileMenuBtn.classList.toggle('active');
+        mobileNav.classList.toggle('active');
+        
+        // Debug logging
+        console.log('Button active:', mobileMenuBtn.classList.contains('active'));
+        console.log('Nav active:', mobileNav.classList.contains('active'));
+        console.log('Nav classes:', mobileNav.className);
+        console.log('Nav transform:', getComputedStyle(mobileNav).transform);
+        console.log('Nav opacity:', getComputedStyle(mobileNav).opacity);
+        console.log('Nav visibility:', getComputedStyle(mobileNav).visibility);
+      });
+      
+      // Close when clicking links
+      mobileNav.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', function() {
+          mobileMenuBtn.classList.remove('active');
+          mobileNav.classList.remove('active');
+        });
+      });
+      
+      // Close when clicking outside
+      document.addEventListener('click', function(e) {
+        if (!mobileMenuBtn.contains(e.target) && !mobileNav.contains(e.target)) {
+          mobileMenuBtn.classList.remove('active');
+          mobileNav.classList.remove('active');
+        }
+      });
+      
+      // Close on escape key
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+          mobileMenuBtn.classList.remove('active');
+          mobileNav.classList.remove('active');
+        }
+      });
+    }
+  });
+
+</script>

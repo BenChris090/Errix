@@ -1,0 +1,193 @@
+{% extends 'ecommerce_admin/base.html' %}
+{% load static %}
+
+{% block title %}View Impact - {{ impact.title }} - Errix Originals Admin{% endblock %}
+
+{% block content %}
+<div class="admin-content">
+    <div class="view-impact-container">
+        <!-- Impact Header -->
+        <div class="impact-header">
+            <h1>{{ impact.title }}</h1>
+            <div class="impact-meta">
+                <div class="meta-item">
+                    <i class="fas fa-tags"></i>
+                    <span>{{ impact.get_category_display }}</span>
+                </div>
+                <div class="meta-item">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>{{ impact.impact_date|date:"F d, Y" }}</span>
+                </div>
+                {% if impact.client_name %}
+                <div class="meta-item">
+                    <i class="fas fa-user-tie"></i>
+                    <span>{{ impact.client_name }}</span>
+                </div>
+                {% endif %}
+                {% if impact.project_value %}
+                <div class="meta-item">
+                    <i class="fas fa-dollar-sign"></i>
+                    <span>${{ impact.project_value|floatformat:0 }}</span>
+                </div>
+                {% endif %}
+            </div>
+            {% if impact.is_featured %}
+            <div class="featured-badge">
+                <i class="fas fa-star"></i> Featured Impact
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Impact Content -->
+        <div class="impact-content">
+            <!-- Impact Image -->
+            <div class="impact-image-section">
+                {% if impact.image %}
+                    <img src="{{ impact.image.url }}" alt="{{ impact.title }}" class="impact-image">
+                {% else %}
+                    <div class="no-image">
+                        <i class="fas fa-image"></i>
+                        <span>No Image Available</span>
+                    </div>
+                {% endif %}
+            </div>
+            
+            <!-- Impact Details -->
+            <div class="impact-details">
+                <!-- Basic Information -->
+                <div class="detail-section">
+                    <h3 class="section-title">
+                        <i class="fas fa-info-circle"></i>
+                        Basic Information
+                    </h3>
+                    
+                    <div class="detail-item">
+                        <div class="detail-label">Title</div>
+                        <div class="detail-value">{{ impact.title }}</div>
+                    </div>
+                    
+                    <div class="detail-item">
+                        <div class="detail-label">Category</div>
+                        <div class="detail-value">{{ impact.get_category_display }}</div>
+                    </div>
+                    
+                    <div class="detail-item">
+                        <div class="detail-label">Impact Date</div>
+                        <div class="detail-value">{{ impact.impact_date|date:"F d, Y" }}</div>
+                    </div>
+                    
+                    <div class="detail-item">
+                        <div class="detail-label">Featured Status</div>
+                        <div class="detail-value">
+                            {% if impact.is_featured %}
+                                <span style="color: #FFD700;">Featured</span>
+                            {% else %}
+                                Standard
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Project Details -->
+                <div class="detail-section">
+                    <h3 class="section-title">
+                        <i class="fas fa-project-diagram"></i>
+                        Project Details
+                    </h3>
+                    
+                    {% if impact.client_name %}
+                    <div class="detail-item">
+                        <div class="detail-label">Client/Organization</div>
+                        <div class="detail-value">{{ impact.client_name }}</div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if impact.project_value %}
+                    <div class="detail-item">
+                        <div class="detail-label">Project Value</div>
+                        <div class="detail-value">${{ impact.project_value|floatformat:0 }}</div>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="detail-item">
+                        <div class="detail-label">Created</div>
+                        <div class="detail-value">{{ impact.created_at|date:"F d, Y" }}</div>
+                    </div>
+                    
+                    <div class="detail-item">
+                        <div class="detail-label">Last Updated</div>
+                        <div class="detail-value">{{ impact.updated_at|date:"F d, Y" }}</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Description -->
+            <div class="detail-section">
+                <h3 class="section-title">
+                    <i class="fas fa-align-left"></i>
+                    Description
+                </h3>
+                <div class="description-text">{{ impact.description|linebreaks }}</div>
+            </div>
+            
+            <!-- Metrics -->
+            {% if impact.metrics %}
+            <div class="detail-section">
+                <h3 class="section-title">
+                    <i class="fas fa-chart-line"></i>
+                    Key Performance Indicators
+                </h3>
+                <div class="metrics-grid">
+                    {% for key, value in impact.metrics.items %}
+                    <div class="metric-card">
+                        <div class="metric-value">{{ value }}</div>
+                        <div class="metric-name">{{ key|title }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <a href="{% url 'custom_admin:recent_impact' %}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to List
+                </a>
+                <a href="{% url 'custom_admin:edit_impact' impact.id %}" class="btn btn-primary">
+                    <i class="fas fa-edit"></i>
+                    Edit Impact
+                </a>
+                <button class="btn btn-danger" onclick="confirmDelete()">
+                    <i class="fas fa-trash"></i>
+                    Delete Impact
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function confirmDelete() {
+    if (confirm('Are you sure you want to delete this impact? This action cannot be undone.')) {
+        // Create a form to submit the delete request
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '{% url "custom_admin:delete_impact" impact.id %}';
+        
+        const csrfToken = document.createElement('input');
+        csrfToken.type = 'hidden';
+        csrfToken.name = 'csrfmiddlewaretoken';
+        csrfToken.value = document.querySelector('[name=csrfmiddlewaretoken]').value;
+        
+        form.appendChild(csrfToken);
+        document.body.appendChild(form);
+        form.submit();
+    }
+}
+</script>
+{% endblock %}
+
+

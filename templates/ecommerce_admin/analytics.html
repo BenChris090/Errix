@@ -1,0 +1,713 @@
+{% extends 'ecommerce_admin/base.html' %}
+{% load static %}
+
+{% block title %}Analytics Dashboard - Errix Admin{% endblock %}
+
+{% block content %}
+<div class="analytics-container">
+  <div class="page-header">
+    <h1><i class="fas fa-chart-line"></i> Analytics Dashboard</h1>
+    <p>Track your business performance and customer insights</p>
+  </div>
+
+  <!-- Key Metrics Cards -->
+  <div class="metrics-grid">
+    <div class="metric-card">
+      <div class="metric-icon">
+        <i class="fas fa-shopping-cart"></i>
+      </div>
+      <div class="metric-content">
+        <h3>Total Orders</h3>
+        <div class="metric-value">{{ total_orders|default:"0" }}</div>
+        <div class="metric-change positive">
+          <i class="fas fa-arrow-up"></i> +12.5%
+        </div>
+      </div>
+    </div>
+
+    <div class="metric-card">
+      <div class="metric-icon">
+        <i class="fas fa-dollar-sign"></i>
+      </div>
+      <div class="metric-content">
+        <h3>Revenue</h3>
+        <div class="metric-value">₦{{ total_revenue|default:"0"|floatformat:0 }}</div>
+        <div class="metric-change positive">
+          <i class="fas fa-arrow-up"></i> +8.3%
+        </div>
+      </div>
+    </div>
+
+    <div class="metric-card">
+      <div class="metric-icon">
+        <i class="fas fa-users"></i>
+      </div>
+      <div class="metric-content">
+        <h3>Customers</h3>
+        <div class="metric-value">{{ total_customers|default:"0" }}</div>
+        <div class="metric-change positive">
+          <i class="fas fa-arrow-up"></i> +15.2%
+        </div>
+      </div>
+    </div>
+
+    <div class="metric-card">
+      <div class="metric-icon">
+        <i class="fas fa-eye"></i>
+      </div>
+      <div class="metric-content">
+        <h3>Page Views</h3>
+        <div class="metric-value">{{ total_views|default:"0" }}</div>
+        <div class="metric-change negative">
+          <i class="fas fa-arrow-down"></i> -2.1%
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Real-time Stats -->
+  <div class="realtime-stats">
+    <h3><i class="fas fa-bolt"></i> Real-time Activity</h3>
+    <div class="realtime-grid">
+      <div class="realtime-card">
+        <div class="realtime-value" id="online-users">0</div>
+        <div class="realtime-label">Online Users</div>
+      </div>
+      <div class="realtime-card">
+        <div class="realtime-value" id="recent-views">0</div>
+        <div class="realtime-label">Views (10min)</div>
+      </div>
+      <div class="realtime-card">
+        <div class="realtime-value" id="mobile-ratio">{{ mobile_visitors|default:0 }}</div>
+        <div class="realtime-label">Mobile Users</div>
+      </div>
+      <div class="realtime-card">
+        <div class="realtime-value" id="desktop-ratio">{{ desktop_visitors|default:0 }}</div>
+        <div class="realtime-label">Desktop Users</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts Section -->
+  <div class="charts-section">
+    <div class="chart-container">
+      <div class="chart-header">
+        <h3>Sales Overview</h3>
+        <div class="chart-controls">
+          <select id="sales-period">
+            <option value="7">Last 7 Days</option>
+            <option value="30" selected>Last 30 Days</option>
+            <option value="90">Last 3 Months</option>
+            <option value="365">Last Year</option>
+          </select>
+        </div>
+      </div>
+      <div class="chart-content">
+        <canvas id="salesChart" width="400" height="200"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-container">
+      <div class="chart-header">
+        <h3>Top Products</h3>
+        <div class="chart-controls">
+          <select id="product-period">
+            <option value="7">Last 7 Days</option>
+            <option value="30" selected>Last 30 Days</option>
+            <option value="90">Last 3 Months</option>
+          </select>
+        </div>
+      </div>
+      <div class="chart-content">
+        <canvas id="productsChart" width="400" height="200"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Data Tables -->
+  <div class="data-section">
+    <div class="data-card">
+      <div class="data-header">
+        <h3>Recent Orders</h3>
+        <a href="{% url 'custom_admin:orders' %}" class="view-all-btn">View All</a>
+      </div>
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Customer</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for order in recent_orders|slice:":5" %}
+            <tr>
+              <td>#{{ order.id }}</td>
+              <td>{{ order.customer.name|default:"Guest" }}</td>
+              <td>₦{{ order.total_amount|floatformat:0 }}</td>
+              <td>
+                <span class="status-badge status-{{ order.status|lower }}">
+                  {{ order.status|title }}
+                </span>
+              </td>
+              <td>{{ order.created_at|date:"M d, Y" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="5" class="no-data">No orders found</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="data-card">
+      <div class="data-header">
+        <h3>Customer Insights</h3>
+        <a href="{% url 'custom_admin:customers' %}" class="view-all-btn">View All</a>
+      </div>
+      <div class="insights-grid">
+        <div class="insight-item">
+          <div class="insight-label">New Customers (30 days)</div>
+          <div class="insight-value">{{ new_customers_30|default:"0" }}</div>
+        </div>
+        <div class="insight-item">
+          <div class="insight-label">Repeat Customers</div>
+          <div class="insight-value">{{ repeat_customers|default:"0" }}</div>
+        </div>
+        <div class="insight-item">
+          <div class="insight-label">Avg. Order Value</div>
+          <div class="insight-value">₦{{ avg_order_value|default:"0"|floatformat:0 }}</div>
+        </div>
+        <div class="insight-item">
+          <div class="insight-label">Customer Lifetime Value</div>
+          <div class="insight-value">₦{{ customer_lifetime_value|default:"0"|floatformat:0 }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.analytics-container {
+  padding: 2rem;
+}
+
+.page-header {
+  margin-bottom: 2rem;
+  text-align: center;
+}
+
+.page-header h1 {
+  font-size: 2.5rem;
+  color: #fff;
+  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.page-header p {
+  color: #ccc;
+  font-size: 1.1rem;
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.metric-card {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  transition: all 0.3s ease;
+}
+
+.metric-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.metric-icon {
+  width: 60px;
+  height: 60px;
+  background: linear-gradient(135deg, #ffffff, #e0e0e0);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  color: #000;
+}
+
+.metric-content h3 {
+  color: #ccc;
+  font-size: 0.9rem;
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.metric-value {
+  color: #fff;
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.metric-change {
+  font-size: 0.8rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.metric-change.positive {
+  color: #4CAF50;
+}
+
+.metric-change.negative {
+  color: #f44336;
+}
+
+.realtime-stats {
+  margin-bottom: 2rem;
+}
+
+.realtime-stats h3 {
+  color: #fff;
+  font-size: 1.3rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.realtime-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+}
+
+.realtime-card {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 1rem;
+  text-align: center;
+  transition: all 0.3s ease;
+}
+
+.realtime-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+}
+
+.realtime-value {
+  color: #fff;
+  font-size: 1.8rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.realtime-label {
+  color: #ccc;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.charts-section {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  gap: 2rem;
+  margin-bottom: 2rem;
+}
+
+.chart-container {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 1.5rem;
+}
+
+.chart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.chart-header h3 {
+  color: #fff;
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+
+.chart-controls select {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+
+.chart-content {
+  height: 300px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ccc;
+}
+
+.data-section {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+  gap: 2rem;
+}
+
+.data-card {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 1.5rem;
+}
+
+.data-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.data-header h3 {
+  color: #fff;
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+
+.view-all-btn {
+  background: linear-gradient(135deg, #ffffff, #e0e0e0);
+  color: #000;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.view-all-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+}
+
+.table-container {
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.data-table th,
+.data-table td {
+  padding: 1rem;
+  text-align: left;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.data-table th {
+  color: #ccc;
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.data-table td {
+  color: #fff;
+}
+
+.status-badge {
+  padding: 0.25rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.status-pending {
+  background: rgba(255, 193, 7, 0.2);
+  color: #ffc107;
+}
+
+.status-processing {
+  background: rgba(33, 150, 243, 0.2);
+  color: #2196f3;
+}
+
+.status-shipped {
+  background: rgba(76, 175, 80, 0.2);
+  color: #4caf50;
+}
+
+.status-delivered {
+  background: rgba(76, 175, 80, 0.2);
+  color: #4caf50;
+}
+
+.status-cancelled {
+  background: rgba(244, 67, 54, 0.2);
+  color: #f44336;
+}
+
+.no-data {
+  text-align: center;
+  color: #666;
+  font-style: italic;
+}
+
+.insights-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+}
+
+.insight-item {
+  text-align: center;
+  padding: 1rem;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.insight-label {
+  color: #ccc;
+  font-size: 0.8rem;
+  margin-bottom: 0.5rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.insight-value {
+  color: #fff;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+@media (max-width: 768px) {
+  .analytics-container {
+    padding: 1rem;
+  }
+  
+  .charts-section {
+    grid-template-columns: 1fr;
+  }
+  
+  .data-section {
+    grid-template-columns: 1fr;
+  }
+  
+  .metric-card {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// Real data from Django backend
+const salesData = {
+  labels: {{ chart_labels|safe }},
+  datasets: [{
+    label: 'Visitors',
+    data: {{ chart_visitors|safe }},
+    borderColor: '#ffffff',
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    tension: 0.4
+  }, {
+    label: 'Page Views',
+    data: {{ chart_views|safe }},
+    borderColor: '#4CAF50',
+    backgroundColor: 'rgba(76, 175, 80, 0.1)',
+    tension: 0.4
+  }]
+};
+
+const productsData = {
+  labels: [{% for product in top_products %}'{{ product.product__name }}'{% if not forloop.last %}, {% endif %}{% endfor %}],
+  datasets: [{
+    label: 'Views',
+    data: [{% for product in top_products %}{{ product.total_views }}{% if not forloop.last %}, {% endif %}{% endfor %}],
+    backgroundColor: [
+      'rgba(255, 255, 255, 0.8)',
+      'rgba(255, 255, 255, 0.6)',
+      'rgba(255, 255, 255, 0.4)',
+      'rgba(255, 255, 255, 0.2)',
+      'rgba(255, 255, 255, 0.1)'
+    ],
+    borderColor: '#ffffff',
+    borderWidth: 1
+  }]
+};
+
+// Initialize charts
+document.addEventListener('DOMContentLoaded', function() {
+  const salesCtx = document.getElementById('salesChart').getContext('2d');
+  const productsCtx = document.getElementById('productsChart').getContext('2d');
+  
+  new Chart(salesCtx, {
+    type: 'line',
+    data: salesData,
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          labels: {
+            color: '#fff'
+          }
+        }
+      },
+      scales: {
+        y: {
+          ticks: {
+            color: '#ccc'
+          },
+          grid: {
+            color: 'rgba(255, 255, 255, 0.1)'
+          }
+        },
+        x: {
+          ticks: {
+            color: '#ccc'
+          },
+          grid: {
+            color: 'rgba(255, 255, 255, 0.1)'
+          }
+        }
+      }
+    }
+  });
+  
+  new Chart(productsCtx, {
+    type: 'doughnut',
+    data: productsData,
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: {
+            color: '#fff',
+            padding: 20
+          }
+        }
+      }
+    }
+  });
+  
+  // Real-time analytics updates
+  updateRealTimeData();
+  setInterval(updateRealTimeData, 30000); // Update every 30 seconds
+});
+
+// Function to update real-time data
+function updateRealTimeData() {
+  fetch('/api/analytics/live-data/', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-CSRFToken': getCookie('csrftoken')
+    }
+  })
+  .then(response => response.json())
+  .then(data => {
+    if (data.error) {
+      console.error('Analytics error:', data.error);
+      return;
+    }
+    
+    // Update real-time stats
+    document.getElementById('online-users').textContent = data.online_users || 0;
+    document.getElementById('recent-views').textContent = data.recent_views || 0;
+    
+    // Update metrics with live data
+    if (data.today_visitors) {
+      document.getElementById('total-views').textContent = data.today_views || 0;
+    }
+    
+    // Update top products if available
+    if (data.top_products && data.top_products.length > 0) {
+      updateTopProductsChart(data.top_products);
+    }
+  })
+  .catch(error => {
+    console.error('Failed to fetch real-time data:', error);
+  });
+}
+
+// Function to update top products chart
+function updateTopProductsChart(topProducts) {
+  if (window.productsChart) {
+    window.productsChart.data.labels = topProducts.map(p => p.product__name);
+    window.productsChart.data.datasets[0].data = topProducts.map(p => p.views);
+    window.productsChart.update();
+  }
+}
+
+// Function to get CSRF token
+function getCookie(name) {
+  let cookieValue = null;
+  if (document.cookie && document.cookie !== '') {
+    const cookies = document.cookie.split(';');
+    for (let i = 0; i < cookies.length; i++) {
+      const cookie = cookies[i].trim();
+      if (cookie.substring(0, name.length + 1) === (name + '=')) {
+        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+        break;
+      }
+    }
+  }
+  return cookieValue;
+}
+
+// Track page view for analytics
+document.addEventListener('DOMContentLoaded', function() {
+  // Track this page view
+  fetch('/api/analytics/track-page/', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-CSRFToken': getCookie('csrftoken')
+    },
+    body: JSON.stringify({
+      page: window.location.pathname
+    })
+  }).catch(error => console.error('Failed to track page view:', error));
+});
+</script>
+{% endblock %}

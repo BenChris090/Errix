@@ -1,0 +1,1194 @@
+{% extends 'ecommerce_admin/base.html' %}
+{% load static %}
+
+{% block title %}Customers Management - Errix Admin{% endblock %}
+
+{% block content %}
+<div class="customers-container">
+  <div class="page-header">
+    <h1><i class="fas fa-users"></i> Customers Management</h1>
+    <p>Manage customer accounts, view insights, and track customer behavior</p>
+    <button class="add-customer-btn" onclick="openAddCustomerModal()">
+      <i class="fas fa-plus"></i> Add New Customer
+    </button>
+  </div>
+
+  <!-- Customer Stats -->
+  <div class="customer-stats">
+    <div class="stat-card">
+      <div class="stat-icon">
+        <i class="fas fa-users"></i>
+      </div>
+      <div class="stat-content">
+        <h3>Total Customers</h3>
+        <div class="stat-value">{{ customers.count|default:"0" }}</div>
+        <div class="stat-change positive">
+          <i class="fas fa-arrow-up"></i> +12.5%
+        </div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon">
+        <i class="fas fa-user-check"></i>
+      </div>
+      <div class="stat-content">
+        <h3>Active Customers</h3>
+        <div class="stat-value">{{ active_customers|default:"0" }}</div>
+        <div class="stat-change positive">
+          <i class="fas fa-arrow-up"></i> +8.3%
+        </div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon">
+        <i class="fas fa-crown"></i>
+      </div>
+      <div class="stat-content">
+        <h3>VIP Customers</h3>
+        <div class="stat-value">{{ vip_customers|default:"0" }}</div>
+        <div class="stat-change positive">
+          <i class="fas fa-arrow-up"></i> +15.2%
+        </div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon">
+        <i class="fas fa-user-plus"></i>
+      </div>
+      <div class="stat-content">
+        <h3>New This Month</h3>
+        <div class="stat-value">{{ new_customers_month|default:"0" }}</div>
+        <div class="stat-change positive">
+          <i class="fas fa-arrow-up"></i> +22.1%
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Customer Insights -->
+  <div class="insights-section">
+    <div class="section-header">
+      <h2><i class="fas fa-chart-pie"></i> Customer Insights</h2>
+      <div class="insight-filters">
+        <select id="insight-period">
+          <option value="7">Last 7 Days</option>
+          <option value="30" selected>Last 30 Days</option>
+          <option value="90">Last 3 Months</option>
+          <option value="365">Last Year</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="insights-grid">
+      <div class="insight-card">
+        <div class="insight-header">
+          <h3>Customer Segments</h3>
+          <div class="insight-icon">
+            <i class="fas fa-pie-chart"></i>
+          </div>
+        </div>
+        <div class="insight-content">
+          <div class="segment-item">
+            <span class="segment-label">New Customers</span>
+            <span class="segment-value">{{ new_customers|default:"0" }}</span>
+            <div class="segment-bar">
+              <div class="segment-fill" style="width: {{ new_customers_percentage|default:25 }}%"></div>
+            </div>
+          </div>
+          <div class="segment-item">
+            <span class="segment-label">Returning Customers</span>
+            <span class="segment-value">{{ returning_customers|default:"0" }}</span>
+            <div class="segment-bar">
+              <div class="segment-fill" style="width: {{ returning_customers_percentage|default:45 }}%"></div>
+            </div>
+          </div>
+          <div class="segment-item">
+            <span class="segment-label">VIP Customers</span>
+            <span class="segment-value">{{ vip_customers|default:"0" }}</span>
+            <div class="segment-bar">
+              <div class="segment-fill" style="width: {{ vip_customers_percentage|default:30 }}%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="insight-card">
+        <div class="insight-header">
+          <h3>Top Performing Customers</h3>
+          <div class="insight-icon">
+            <i class="fas fa-trophy"></i>
+          </div>
+        </div>
+        <div class="insight-content">
+          {% for customer in top_customers|slice:":3" %}
+          <div class="top-customer-item">
+            <div class="customer-rank">{{ forloop.counter }}</div>
+            <div class="customer-info">
+              <div class="customer-name">{{ customer.first_name }} {{ customer.last_name }}</div>
+              <div class="customer-orders">{{ customer.orders.count }} orders</div>
+            </div>
+            <div class="customer-total">₦{{ customer.total_spent|default:"0"|floatformat:0 }}</div>
+          </div>
+          {% empty %}
+          <div class="no-data">No customer data available</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Customers List -->
+  <div class="customers-section">
+    <div class="section-header">
+      <h2><i class="fas fa-list"></i> All Customers</h2>
+      <div class="filters">
+        <input type="text" id="customer-search" placeholder="Search customers..." class="search-input">
+        <select id="status-filter">
+          <option value="">All Status</option>
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+          <option value="vip">VIP</option>
+        </select>
+        <select id="sort-filter">
+          <option value="name">Sort by Name</option>
+          <option value="date">Sort by Date</option>
+          <option value="orders">Sort by Orders</option>
+          <option value="spent">Sort by Total Spent</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="customers-table-container">
+      <table class="customers-table">
+        <thead>
+          <tr>
+            <th>Customer</th>
+            <th>Contact</th>
+            <th>Orders</th>
+            <th>Total Spent</th>
+            <th>Status</th>
+            <th>Joined</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for customer in customers %}
+          <tr>
+            <td>
+              <div class="customer-info">
+                <div class="customer-avatar">
+                  {{ customer.first_name|first|upper }}{{ customer.last_name|first|upper }}
+                </div>
+                <div class="customer-details">
+                  <div class="customer-name">{{ customer.first_name }} {{ customer.last_name }}</div>
+                  <div class="customer-email">{{ customer.email }}</div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div class="customer-contact">
+                <div class="customer-phone">{{ customer.phone|default:"No phone" }}</div>
+                <div class="customer-location">{{ customer.city|default:"Unknown" }}, {{ customer.country|default:"Unknown" }}</div>
+              </div>
+            </td>
+            <td>
+              <div class="customer-orders">
+                <span class="order-count">{{ customer.orders.count }}</span>
+                <span class="order-label">orders</span>
+              </div>
+            </td>
+            <td>
+              <div class="customer-total">
+                ₦{{ customer.total_spent|default:"0"|floatformat:0 }}
+              </div>
+            </td>
+            <td>
+              <span class="status-badge status-{{ customer.status|default:'active' }}">
+                {% if customer.is_vip %}
+                  VIP
+                {% elif customer.is_active %}
+                  Active
+                {% else %}
+                  Inactive
+                {% endif %}
+              </span>
+            </td>
+            <td>
+              <div class="customer-date">{{ customer.created_at|date:"M d, Y" }}</div>
+            </td>
+            <td>
+              <div class="customer-actions">
+                <button class="action-btn" onclick="viewCustomer({{ customer.id }})" title="View">
+                  <i class="fas fa-eye"></i>
+                </button>
+                <button class="action-btn" onclick="editCustomer({{ customer.id }})" title="Edit">
+                  <i class="fas fa-edit"></i>
+                </button>
+                <button class="action-btn" onclick="toggleCustomerStatus({{ customer.id }})" title="Toggle Status">
+                  <i class="fas fa-{% if customer.is_active %}ban{% else %}check{% endif %}"></i>
+                </button>
+                <button class="action-btn delete" onclick="deleteCustomer({{ customer.id }})" title="Delete">
+                  <i class="fas fa-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="7" class="no-data">
+              <div class="empty-state">
+                <i class="fas fa-users"></i>
+                <h3>No customers yet</h3>
+                <p>Start building your customer base by adding your first customer</p>
+                <button class="add-customer-btn" onclick="openAddCustomerModal()">
+                  <i class="fas fa-plus"></i> Add Customer
+                </button>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit Customer Modal -->
+<div id="customerModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 id="modalTitle">Add New Customer</h2>
+      <button class="close-btn" onclick="closeCustomerModal()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <form id="customerForm" method="POST">
+      {% csrf_token %}
+      <div class="form-row">
+        <div class="form-group">
+          <label for="customer_first_name">First Name *</label>
+          <input type="text" id="customer_first_name" name="first_name" required>
+        </div>
+
+        <div class="form-group">
+          <label for="customer_last_name">Last Name *</label>
+          <input type="text" id="customer_last_name" name="last_name" required>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="customer_email">Email *</label>
+          <input type="email" id="customer_email" name="email" required>
+        </div>
+
+        <div class="form-group">
+          <label for="customer_phone">Phone</label>
+          <input type="tel" id="customer_phone" name="phone">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="customer_city">City</label>
+          <input type="text" id="customer_city" name="city">
+        </div>
+
+        <div class="form-group">
+          <label for="customer_country">Country</label>
+          <input type="text" id="customer_country" name="country">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="customer_address">Address</label>
+        <textarea id="customer_address" name="address" rows="3"></textarea>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="customer_status">Status</label>
+          <select id="customer_status" name="status">
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="customer_vip">VIP Customer</label>
+          <input type="checkbox" id="customer_vip" name="is_vip">
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" onclick="closeCustomerModal()">Cancel</button>
+        <button type="submit" class="btn-primary">Save Customer</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<style>
+.customers-container {
+  padding: 2rem;
+}
+
+.page-header {
+  margin-bottom: 2rem;
+  text-align: center;
+}
+
+.page-header h1 {
+  font-size: 2.5rem;
+  color: #fff;
+  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.page-header p {
+  color: #ccc;
+  font-size: 1.1rem;
+  margin-bottom: 1.5rem;
+}
+
+.add-customer-btn {
+  background: linear-gradient(135deg, #ffffff, #e0e0e0);
+  color: #000;
+  border: none;
+  padding: 1rem 2rem;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: all 0.3s ease;
+}
+
+.add-customer-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+}
+
+.customer-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.stat-card {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  transition: all 0.3s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.stat-icon {
+  width: 60px;
+  height: 60px;
+  background: linear-gradient(135deg, #ffffff, #e0e0e0);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  color: #000;
+}
+
+.stat-content h3 {
+  color: #ccc;
+  font-size: 0.8rem;
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.stat-value {
+  color: #fff;
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.stat-change {
+  font-size: 0.8rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.stat-change.positive {
+  color: #4CAF50;
+}
+
+.insights-section {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 2rem;
+  margin-bottom: 2rem;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.section-header h2 {
+  color: #fff;
+  font-size: 1.8rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.insight-filters select {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+
+.insights-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  gap: 1.5rem;
+}
+
+.insight-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 1.5rem;
+}
+
+.insight-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.insight-header h3 {
+  color: #fff;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.insight-icon {
+  width: 40px;
+  height: 40px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ccc;
+}
+
+.segment-item {
+  margin-bottom: 1rem;
+}
+
+.segment-label {
+  display: block;
+  color: #ccc;
+  font-size: 0.9rem;
+  margin-bottom: 0.5rem;
+}
+
+.segment-value {
+  color: #fff;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  display: block;
+}
+
+.segment-bar {
+  width: 100%;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.segment-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #4caf50, #8bc34a);
+  transition: width 0.3s ease;
+}
+
+.top-customer-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.top-customer-item:last-child {
+  border-bottom: none;
+}
+
+.customer-rank {
+  width: 30px;
+  height: 30px;
+  background: linear-gradient(135deg, #ffffff, #e0e0e0);
+  color: #000;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.customer-info {
+  flex: 1;
+}
+
+.customer-name {
+  color: #fff;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.customer-orders {
+  color: #ccc;
+  font-size: 0.8rem;
+}
+
+.customer-total {
+  color: #4caf50;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.customers-section {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 2rem;
+}
+
+.filters {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.search-input {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  min-width: 200px;
+}
+
+.filters select {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+
+.customers-table-container {
+  overflow-x: auto;
+}
+
+.customers-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.customers-table th,
+.customers-table td {
+  padding: 1rem;
+  text-align: left;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.customers-table th {
+  color: #ccc;
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.customers-table td {
+  color: #fff;
+}
+
+.customer-info {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.customer-avatar {
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(135deg, #ffffff, #e0e0e0);
+  color: #000;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.customer-details {
+  display: flex;
+  flex-direction: column;
+}
+
+.customer-name {
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.customer-email {
+  color: #ccc;
+  font-size: 0.8rem;
+}
+
+.customer-contact {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.customer-phone {
+  font-weight: 500;
+}
+
+.customer-location {
+  color: #ccc;
+  font-size: 0.8rem;
+}
+
+.customer-orders {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.order-count {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.order-label {
+  color: #ccc;
+  font-size: 0.8rem;
+}
+
+.customer-total {
+  font-weight: 700;
+  color: #4caf50;
+}
+
+.status-badge {
+  padding: 0.25rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.status-active {
+  background: rgba(76, 175, 80, 0.2);
+  color: #4caf50;
+}
+
+.status-inactive {
+  background: rgba(158, 158, 158, 0.2);
+  color: #9e9e9e;
+}
+
+.status-vip {
+  background: rgba(255, 193, 7, 0.2);
+  color: #ffc107;
+}
+
+.customer-date {
+  color: #ccc;
+  font-size: 0.9rem;
+}
+
+.customer-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.action-btn {
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  color: #fff;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.action-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.action-btn.delete:hover {
+  background: rgba(244, 67, 54, 0.2);
+  color: #f44336;
+}
+
+.no-data {
+  text-align: center;
+  padding: 2rem;
+}
+
+.empty-state {
+  text-align: center;
+  color: #666;
+}
+
+.empty-state i {
+  font-size: 4rem;
+  margin-bottom: 1rem;
+  opacity: 0.5;
+}
+
+.empty-state h3 {
+  color: #ccc;
+  margin-bottom: 0.5rem;
+}
+
+.empty-state p {
+  margin-bottom: 2rem;
+}
+
+/* Enhanced Modal Styles */
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 1000;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  animation: modalFadeIn 0.3s ease-out;
+}
+
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+    backdrop-filter: blur(0px);
+  }
+  to {
+    opacity: 1;
+    backdrop-filter: blur(20px);
+  }
+}
+
+.modal-content {
+  background: linear-gradient(135deg, rgba(26, 26, 26, 0.95) 0%, rgba(0, 0, 0, 0.95) 100%);
+  margin: 3% auto;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 20px;
+  width: 90%;
+  max-width: 650px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  animation: modalSlideIn 0.4s ease-out;
+  position: relative;
+}
+
+@keyframes modalSlideIn {
+  from {
+    transform: translateY(-50px) scale(0.95);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+.modal-content::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 2rem 2rem 1.5rem 2rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, transparent 100%);
+  border-radius: 20px 20px 0 0;
+}
+
+.modal-header h2 {
+  color: #fff;
+  font-size: 1.6rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, #ffffff 0%, #e0e0e0 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+.close-btn {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+  font-size: 1.2rem;
+  cursor: pointer;
+  padding: 0.75rem;
+  border-radius: 12px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.close-btn:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.3);
+  transform: scale(1.1);
+  box-shadow: 0 8px 25px rgba(255, 255, 255, 0.2);
+}
+
+#customerForm {
+  padding: 2rem;
+}
+
+.form-group {
+  margin-bottom: 2rem;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+
+.form-group label {
+  display: block;
+  color: #fff;
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+  font-size: 0.95rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  opacity: 0.9;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  padding: 1rem 1.25rem;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 12px;
+  color: #fff;
+  font-size: 1rem;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  outline: none;
+  border-color: rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.1), 0 8px 25px rgba(0, 0, 0, 0.2);
+  transform: translateY(-2px);
+}
+
+.form-group input::placeholder,
+.form-group select::placeholder,
+.form-group textarea::placeholder {
+  color: rgba(255, 255, 255, 0.5);
+  font-style: italic;
+}
+
+.form-group textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+.form-actions {
+  display: flex;
+  gap: 1.5rem;
+  justify-content: flex-end;
+  padding-top: 2rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  margin-top: 1rem;
+}
+
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 1rem 2rem;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 600;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.3);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(255, 255, 255, 0.1);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #ffffff 0%, #e0e0e0 100%);
+  color: #000;
+  border: none;
+  padding: 1rem 2rem;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 700;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.btn-primary::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  transition: left 0.5s;
+}
+
+.btn-primary:hover::before {
+  left: 100%;
+}
+
+.btn-primary:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+  background: linear-gradient(135deg, #f0f0f0 0%, #d0d0d0 100%);
+}
+
+.btn-primary:active {
+  transform: translateY(-1px);
+}
+
+@media (max-width: 768px) {
+  .customers-container {
+    padding: 1rem;
+  }
+  
+  .insights-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+  
+  .section-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .search-input {
+    min-width: auto;
+  }
+}
+</style>
+
+<script>
+let currentCustomerId = null;
+
+function openAddCustomerModal() {
+  currentCustomerId = null;
+  document.getElementById('modalTitle').textContent = 'Add New Customer';
+  document.getElementById('customerForm').reset();
+  document.getElementById('customerModal').style.display = 'block';
+}
+
+function closeCustomerModal() {
+  document.getElementById('customerModal').style.display = 'none';
+  currentCustomerId = null;
+}
+
+function viewCustomer(customerId) {
+  console.log('Viewing customer:', customerId);
+  // Implement view customer functionality
+}
+
+function editCustomer(customerId) {
+  currentCustomerId = customerId;
+  document.getElementById('modalTitle').textContent = 'Edit Customer';
+  
+  // Here you would fetch customer data and populate the form
+  // For now, we'll just show the modal
+  document.getElementById('customerModal').style.display = 'block';
+}
+
+function toggleCustomerStatus(customerId) {
+  if (confirm('Are you sure you want to change this customer status?')) {
+    console.log('Toggling customer status:', customerId);
+    // Implement toggle status functionality
+  }
+}
+
+function deleteCustomer(customerId) {
+  if (confirm('Are you sure you want to delete this customer? This action cannot be undone.')) {
+    console.log('Deleting customer:', customerId);
+    // Implement delete functionality
+  }
+}
+
+// Close modal when clicking outside
+window.onclick = function(event) {
+  const modal = document.getElementById('customerModal');
+  if (event.target === modal) {
+    closeCustomerModal();
+  }
+}
+
+// Handle form submission
+document.getElementById('customerForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  
+  const formData = new FormData(this);
+  const customerData = Object.fromEntries(formData.entries());
+  
+  if (currentCustomerId) {
+    // Update existing customer
+    console.log('Updating customer:', currentCustomerId, customerData);
+  } else {
+    // Create new customer
+    console.log('Creating new customer:', customerData);
+  }
+  
+  // Here you would send the data to your Django backend
+  // For now, we'll just close the modal
+  closeCustomerModal();
+});
+
+// Search functionality
+document.getElementById('customer-search').addEventListener('input', function() {
+  const searchTerm = this.value.toLowerCase();
+  const rows = document.querySelectorAll('.customers-table tbody tr');
+  
+  rows.forEach(row => {
+    const customerName = row.querySelector('.customer-name').textContent.toLowerCase();
+    const customerEmail = row.querySelector('.customer-email').textContent.toLowerCase();
+    
+    if (customerName.includes(searchTerm) || customerEmail.includes(searchTerm)) {
+      row.style.display = '';
+    } else {
+      row.style.display = 'none';
+    }
+  });
+});
+
+// Filter functionality
+document.getElementById('status-filter').addEventListener('change', function() {
+  const status = this.value;
+  console.log('Filtering by status:', status);
+  // Implement filtering logic
+});
+
+document.getElementById('sort-filter').addEventListener('change', function() {
+  const sortBy = this.value;
+  console.log('Sorting by:', sortBy);
+  // Implement sorting logic
+});
+
+// Insight period change
+document.getElementById('insight-period').addEventListener('change', function() {
+  const period = this.value;
+  console.log('Changing insight period to:', period);
+  // Implement period change logic
+});
+</script>
+{% endblock %}

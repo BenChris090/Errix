@@ -1,0 +1,462 @@
+{% extends 'ecommerce_admin/base.html' %}
+{% load static %}
+
+{% block title %}Transaction Management{% endblock %}
+{% block page_title %}Transaction Management{% endblock %}
+
+{% block content %}
+<div class="transactions-container">
+    <!-- Header Section -->
+    <div class="page-header">
+        <div class="header-content">
+            <h2>💳 Transaction Management</h2>
+            <p>Monitor and manage all payment transactions, refunds, and financial activities</p>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-primary" onclick="exportTransactions()">
+                <i class="fas fa-download"></i> Export Data
+            </button>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-exchange-alt"></i>
+            </div>
+            <div class="stat-content">
+                <h3>{{ transactions.count }}</h3>
+                <p>Total Transactions</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon completed">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="stat-content">
+                <h3>{{ transactions|length }}</h3>
+                <p>Completed</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon pending">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div class="stat-content">
+                <h3>{{ transactions|length }}</h3>
+                <p>Pending</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon failed">
+                <i class="fas fa-times-circle"></i>
+            </div>
+            <div class="stat-content">
+                <h3>{{ transactions|length }}</h3>
+                <p>Failed</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search and Filters -->
+    <div class="filters-section">
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Search transactions..." class="search-input">
+            <i class="fas fa-search search-icon"></i>
+        </div>
+        <div class="filter-controls">
+            <select id="typeFilter" class="filter-select">
+                <option value="">All Types</option>
+                <option value="sale">Sale</option>
+                <option value="refund">Refund</option>
+                <option value="chargeback">Chargeback</option>
+                <option value="fee">Fee</option>
+                <option value="adjustment">Adjustment</option>
+            </select>
+            <select id="statusFilter" class="filter-select">
+                <option value="">All Status</option>
+                <option value="pending">Pending</option>
+                <option value="completed">Completed</option>
+                <option value="failed">Failed</option>
+                <option value="cancelled">Cancelled</option>
+            </select>
+            <button class="btn btn-secondary" onclick="clearFilters()">
+                <i class="fas fa-times"></i> Clear
+            </button>
+        </div>
+    </div>
+
+    <!-- Transactions Table -->
+    <div class="table-container">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Transaction ID</th>
+                    <th>Order</th>
+                    <th>Type</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Payment Method</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for transaction in transactions %}
+                <tr class="table-row" data-id="{{ transaction.id }}">
+                    <td>
+                        <div class="transaction-id">
+                            <span class="id-text">{{ transaction.transaction_id }}</span>
+                            <small class="id-type">{{ transaction.get_transaction_type_display }}</small>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="order-info">
+                            <a href="#" class="order-link">#{{ transaction.order.id }}</a>
+                            <small class="order-customer">{{ transaction.order.customer.email }}</small>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="type-badge type-{{ transaction.transaction_type }}">
+                            {{ transaction.get_transaction_type_display }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="amount-info">
+                            <span class="amount-value">{{ transaction.currency }} {{ transaction.amount }}</span>
+                            {% if transaction.transaction_type == 'refund' %}
+                            <small class="refund-note">Refund</small>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td>
+                        <span class="status-badge status-{{ transaction.status }}">
+                            {{ transaction.get_status_display }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="payment-method">
+                            <i class="fas fa-credit-card"></i>
+                            <span>{{ transaction.payment_method }}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="date-info">
+                            <div class="date-main">{{ transaction.transaction_date|date:"M d, Y" }}</div>
+                            <small class="date-time">{{ transaction.transaction_date|date:"H:i" }}</small>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-sm btn-secondary" onclick="viewTransaction({{ transaction.id }})">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            {% if transaction.status == 'pending' %}
+                            <button class="btn btn-sm btn-success" onclick="approveTransaction({{ transaction.id }})">
+                                <i class="fas fa-check"></i>
+                            </button>
+                            {% endif %}
+                            {% if transaction.status == 'completed' and transaction.transaction_type == 'sale' %}
+                            <button class="btn btn-sm btn-warning" onclick="initiateRefund({{ transaction.id }})">
+                                <i class="fas fa-undo"></i>
+                            </button>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="empty-state">
+                        <div class="empty-content">
+                            <i class="fas fa-exchange-alt"></i>
+                            <h3>No Transactions Yet</h3>
+                            <p>Transactions will appear here once customers start making purchases</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Transaction Details Modal -->
+<div id="transactionModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="modalTitle">Transaction Details</h3>
+            <span class="close" onclick="closeModal()">&times;</span>
+        </div>
+        <div class="modal-body">
+            <div id="transactionDetails">
+                <!-- Transaction details will be loaded here -->
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeModal()">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- Refund Modal -->
+<div id="refundModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Initiate Refund</h3>
+            <span class="close" onclick="closeRefundModal()">&times;</span>
+        </div>
+        <form id="refundForm" class="modal-form">
+            <div class="form-group">
+                <label for="refundAmount">Refund Amount</label>
+                <input type="number" id="refundAmount" name="amount" step="0.01" required>
+            </div>
+            <div class="form-group">
+                <label for="refundReason">Refund Reason</label>
+                <select id="refundReason" name="reason" required>
+                    <option value="">Select a reason</option>
+                    <option value="customer_request">Customer Request</option>
+                    <option value="defective_product">Defective Product</option>
+                    <option value="wrong_item">Wrong Item Shipped</option>
+                    <option value="late_delivery">Late Delivery</option>
+                    <option value="duplicate_charge">Duplicate Charge</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="refundNotes">Additional Notes</label>
+                <textarea id="refundNotes" name="notes" rows="3"></textarea>
+            </div>
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeRefundModal()">Cancel</button>
+                <button type="submit" class="btn btn-warning">
+                    <span class="btn-text">Process Refund</span>
+                    <span class="btn-loading" style="display: none;">
+                        <i class="fas fa-spinner fa-spin"></i> Processing...
+                    </span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+let currentTransactionId = null;
+
+// Modal functions
+function viewTransaction(id) {
+    currentTransactionId = id;
+    
+    // Fetch transaction details
+    fetch(`/custom-admin/transactions/${id}/view/`)
+        .then(response => response.json())
+        .then(data => {
+            const detailsHtml = `
+                <div class="transaction-details">
+                    <div class="detail-section">
+                        <h4>Transaction Information</h4>
+                        <div class="detail-grid">
+                            <div class="detail-item">
+                                <span class="detail-label">Transaction ID:</span>
+                                <span class="detail-value">${data.transaction_id}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Type:</span>
+                                <span class="detail-value">${data.transaction_type}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Status:</span>
+                                <span class="detail-value">${data.status}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Amount:</span>
+                                <span class="detail-value">${data.currency} ${data.amount}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="detail-section">
+                        <h4>Order Information</h4>
+                        <div class="detail-grid">
+                            <div class="detail-item">
+                                <span class="detail-label">Order ID:</span>
+                                <span class="detail-value">#${data.order.id}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Customer:</span>
+                                <span class="detail-value">${data.order.customer.email}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Payment Method:</span>
+                                <span class="detail-value">${data.payment_method}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Date:</span>
+                                <span class="detail-value">${data.transaction_date}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    ${data.gateway_response ? `
+                    <div class="detail-section">
+                        <h4>Gateway Response</h4>
+                        <pre class="gateway-response">${JSON.stringify(data.gateway_response, null, 2)}</pre>
+                    </div>
+                    ` : ''}
+                </div>
+            `;
+            
+            document.getElementById('transactionDetails').innerHTML = detailsHtml;
+            document.getElementById('transactionModal').style.display = 'block';
+        });
+}
+
+function closeModal() {
+    document.getElementById('transactionModal').style.display = 'none';
+}
+
+function initiateRefund(id) {
+    currentTransactionId = id;
+    document.getElementById('refundModal').style.display = 'block';
+}
+
+function closeRefundModal() {
+    document.getElementById('refundModal').style.display = 'none';
+    document.getElementById('refundForm').reset();
+}
+
+function approveTransaction(id) {
+    if (confirm('Are you sure you want to approve this transaction?')) {
+        fetch(`/custom-admin/transactions/${id}/approve/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': getCookie('csrftoken')
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Error approving transaction: ' + data.error);
+            }
+        });
+    }
+}
+
+// Form submission
+document.getElementById('refundForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    const submitBtn = this.querySelector('button[type="submit"]');
+    const btnText = submitBtn.querySelector('.btn-text');
+    const btnLoading = submitBtn.querySelector('.btn-loading');
+    
+    btnText.style.display = 'none';
+    btnLoading.style.display = 'inline-block';
+    
+    fetch(`/custom-admin/transactions/${currentTransactionId}/refund/`, {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken')
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            closeRefundModal();
+            location.reload();
+        } else {
+            alert('Error processing refund: ' + data.error);
+        }
+    })
+    .finally(() => {
+        btnText.style.display = 'inline-block';
+        btnLoading.style.display = 'none';
+    });
+});
+
+function exportTransactions() {
+    const searchTerm = document.getElementById('searchInput').value;
+    const typeFilter = document.getElementById('typeFilter').value;
+    const statusFilter = document.getElementById('statusFilter').value;
+    
+    const params = new URLSearchParams();
+    if (searchTerm) params.append('search', searchTerm);
+    if (typeFilter) params.append('type', typeFilter);
+    if (statusFilter) params.append('status', statusFilter);
+    
+    window.location.href = `/custom-admin/transactions/export/?${params.toString()}`;
+}
+
+// Search and filter functionality
+document.getElementById('searchInput').addEventListener('input', function() {
+    filterTransactions();
+});
+
+document.getElementById('typeFilter').addEventListener('change', function() {
+    filterTransactions();
+});
+
+document.getElementById('statusFilter').addEventListener('change', function() {
+    filterTransactions();
+});
+
+function filterTransactions() {
+    const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+    const typeFilter = document.getElementById('typeFilter').value;
+    const statusFilter = document.getElementById('statusFilter').value;
+    const rows = document.querySelectorAll('.table-row');
+    
+    rows.forEach(row => {
+        const transactionId = row.querySelector('.id-text').textContent.toLowerCase();
+        const type = row.querySelector('.type-badge').textContent.toLowerCase();
+        const status = row.querySelector('.status-badge').textContent.toLowerCase();
+        
+        const matchesSearch = transactionId.includes(searchTerm);
+        const matchesType = !typeFilter || type === typeFilter.toLowerCase();
+        const matchesStatus = !statusFilter || status === statusFilter.toLowerCase();
+        
+        row.style.display = matchesSearch && matchesType && matchesStatus ? '' : 'none';
+    });
+}
+
+function clearFilters() {
+    document.getElementById('searchInput').value = '';
+    document.getElementById('typeFilter').value = '';
+    document.getElementById('statusFilter').value = '';
+    filterTransactions();
+}
+
+// Utility function to get CSRF token
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+// Close modal when clicking outside
+window.onclick = function(event) {
+    const transactionModal = document.getElementById('transactionModal');
+    const refundModal = document.getElementById('refundModal');
+    if (event.target === transactionModal) {
+        closeModal();
+    }
+    if (event.target === refundModal) {
+        closeRefundModal();
+    }
+}
+</script>
+{% endblock %}
+

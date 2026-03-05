@@ -1,0 +1,675 @@
+{% extends 'ecommerce_admin/base.html' %}
+{% load static %}
+{% block title %}Location Management{% endblock %}
+{% block page_title %}Location Management{% endblock %}
+{% block content %}
+<div class="location-container">
+    <!-- Header Section -->
+    <div class="page-header">
+        <div class="header-content">
+            <h2>📍 Location Management</h2>
+            <p>Manage store locations, warehouses, pickup points, and delivery zones</p>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-primary" onclick="openAddLocationModal()">
+                <i class="fas fa-plus"></i> Add Location
+            </button>
+            <button class="btn btn-secondary" onclick="openZoneModal()">
+                <i class="fas fa-map"></i> Manage Zones
+            </button>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-store"></i>
+            </div>
+            <div class="stat-content">
+                <h3>12</h3>
+                <p>Store Locations</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-warehouse"></i>
+            </div>
+            <div class="stat-content">
+                <h3>5</h3>
+                <p>Warehouses</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-map-marker-alt"></i>
+            </div>
+            <div class="stat-content">
+                <h3>8</h3>
+                <p>Pickup Points</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-truck"></i>
+            </div>
+            <div class="stat-content">
+                <h3>15</h3>
+                <p>Delivery Zones</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search and Filter -->
+    <div class="search-filter-section">
+        <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" id="locationSearch" placeholder="Search locations..." onkeyup="filterLocations()">
+        </div>
+        <div class="filter-options">
+            <select id="typeFilter" onchange="filterLocations()">
+                <option value="">All Types</option>
+                <option value="store">Store</option>
+                <option value="warehouse">Warehouse</option>
+                <option value="pickup">Pickup Point</option>
+            </select>
+            <select id="statusFilter" onchange="filterLocations()">
+                <option value="">All Status</option>
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Locations Grid -->
+    <div class="locations-grid">
+        <div class="location-card">
+            <div class="location-header">
+                <div class="location-icon">
+                    <i class="fas fa-store"></i>
+                </div>
+                <div class="location-info">
+                    <h4>Errix Main Store</h4>
+                    <p>123 Main Street, Mumbai, Maharashtra</p>
+                </div>
+                <div class="location-status">
+                    <span class="status-badge active">Active</span>
+                </div>
+            </div>
+            <div class="location-details">
+                <div class="detail-item">
+                    <span class="detail-label">Type:</span>
+                    <span class="detail-value">Store</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Phone:</span>
+                    <span class="detail-value">+91 22 1234 5678</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Hours:</span>
+                    <span class="detail-value">9:00 AM - 9:00 PM</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Manager:</span>
+                    <span class="detail-value">Sarah Manager</span>
+                </div>
+            </div>
+            <div class="location-actions">
+                <button class="btn btn-sm btn-secondary" onclick="viewLocation(1)">View</button>
+                <button class="btn btn-sm btn-primary" onclick="editLocation(1)">Edit</button>
+                <button class="btn btn-sm btn-outline" onclick="toggleLocation(1)">Toggle</button>
+            </div>
+        </div>
+
+        <div class="location-card">
+            <div class="location-header">
+                <div class="location-icon">
+                    <i class="fas fa-warehouse"></i>
+                </div>
+                <div class="location-info">
+                    <h4>Central Warehouse</h4>
+                    <p>456 Industrial Area, Pune, Maharashtra</p>
+                </div>
+                <div class="location-status">
+                    <span class="status-badge active">Active</span>
+                </div>
+            </div>
+            <div class="location-details">
+                <div class="detail-item">
+                    <span class="detail-label">Type:</span>
+                    <span class="detail-value">Warehouse</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Capacity:</span>
+                    <span class="detail-value">50,000 sq ft</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Hours:</span>
+                    <span class="detail-value">24/7</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Manager:</span>
+                    <span class="detail-value">Mike Warehouse</span>
+                </div>
+            </div>
+            <div class="location-actions">
+                <button class="btn btn-sm btn-secondary" onclick="viewLocation(2)">View</button>
+                <button class="btn btn-sm btn-primary" onclick="editLocation(2)">Edit</button>
+                <button class="btn btn-sm btn-outline" onclick="toggleLocation(2)">Toggle</button>
+            </div>
+        </div>
+
+        <div class="location-card">
+            <div class="location-header">
+                <div class="location-icon">
+                    <i class="fas fa-map-marker-alt"></i>
+                </div>
+                <div class="location-info">
+                    <h4>Mall Pickup Point</h4>
+                    <p>789 Shopping Mall, Delhi, NCR</p>
+                </div>
+                <div class="location-status">
+                    <span class="status-badge active">Active</span>
+                </div>
+            </div>
+            <div class="location-details">
+                <div class="detail-item">
+                    <span class="detail-label">Type:</span>
+                    <span class="detail-value">Pickup Point</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Phone:</span>
+                    <span class="detail-value">+91 11 9876 5432</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Hours:</span>
+                    <span class="detail-value">10:00 AM - 10:00 PM</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Manager:</span>
+                    <span class="detail-value">John Pickup</span>
+                </div>
+            </div>
+            <div class="location-actions">
+                <button class="btn btn-sm btn-secondary" onclick="viewLocation(3)">View</button>
+                <button class="btn btn-sm btn-primary" onclick="editLocation(3)">Edit</button>
+                <button class="btn btn-sm btn-outline" onclick="toggleLocation(3)">Toggle</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add/Edit Location Modal -->
+<div id="locationModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="locationModalTitle">Add Location</h3>
+            <span class="close" onclick="closeLocationModal()">&times;</span>
+        </div>
+        <form id="locationForm" onsubmit="saveLocation(event)">
+            <div class="form-group">
+                <label for="locationName">Location Name *</label>
+                <input type="text" id="locationName" name="locationName" required>
+            </div>
+            <div class="form-group">
+                <label for="locationType">Location Type *</label>
+                <select id="locationType" name="locationType" required>
+                    <option value="">Select Type</option>
+                    <option value="store">Store</option>
+                    <option value="warehouse">Warehouse</option>
+                    <option value="pickup">Pickup Point</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="locationAddress">Address *</label>
+                <textarea id="locationAddress" name="locationAddress" rows="3" required></textarea>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="locationCity">City *</label>
+                    <input type="text" id="locationCity" name="locationCity" required>
+                </div>
+                <div class="form-group">
+                    <label for="locationState">State *</label>
+                    <input type="text" id="locationState" name="locationState" required>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="locationPostalCode">Postal Code *</label>
+                    <input type="text" id="locationPostalCode" name="locationPostalCode" required>
+                </div>
+                <div class="form-group">
+                    <label for="locationCountry">Country *</label>
+                    <input type="text" id="locationCountry" name="locationCountry" required>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="locationPhone">Phone</label>
+                    <input type="tel" id="locationPhone" name="locationPhone">
+                </div>
+                <div class="form-group">
+                    <label for="locationEmail">Email</label>
+                    <input type="email" id="locationEmail" name="locationEmail">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="locationHours">Operating Hours</label>
+                    <input type="text" id="locationHours" name="locationHours" placeholder="e.g., 9:00 AM - 9:00 PM">
+                </div>
+                <div class="form-group">
+                    <label for="locationManager">Manager</label>
+                    <input type="text" id="locationManager" name="locationManager">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="locationCapacity">Capacity (for warehouses)</label>
+                <input type="text" id="locationCapacity" name="locationCapacity" placeholder="e.g., 50,000 sq ft">
+            </div>
+            <div class="form-group">
+                <label for="locationDescription">Description</label>
+                <textarea id="locationDescription" name="locationDescription" rows="3"></textarea>
+            </div>
+            <div class="form-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="locationActive" name="locationActive" checked>
+                    <span class="checkmark"></span>
+                    Active Location
+                </label>
+            </div>
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeLocationModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary">
+                    <span id="locationSubmitText">Save Location</span>
+                    <span id="locationSubmitLoading" style="display: none;">Saving...</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- View Location Modal -->
+<div id="viewLocationModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Location Details</h3>
+            <span class="close" onclick="closeViewLocationModal()">&times;</span>
+        </div>
+        <div class="location-details-view">
+            <div class="detail-row">
+                <div class="detail-label">Location Name:</div>
+                <div class="detail-value" id="viewLocationName">-</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Type:</div>
+                <div class="detail-value" id="viewLocationType">-</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Address:</div>
+                <div class="detail-value" id="viewLocationAddress">-</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">City:</div>
+                <div class="detail-value" id="viewLocationCity">-</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">State:</div>
+                <div class="detail-value" id="viewLocationState">-</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Postal Code:</div>
+                <div class="detail-value" id="viewLocationPostalCode">-</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Country:</div>
+                <div class="detail-value" id="viewLocationCountry">-</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Phone:</div>
+                <div class="detail-value" id="viewLocationPhone">-</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Email:</div>
+                <div class="detail-value" id="viewLocationEmail">-</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Operating Hours:</div>
+                <div class="detail-value" id="viewLocationHours">-</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Manager:</div>
+                <div class="detail-value" id="viewLocationManager">-</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Capacity:</div>
+                <div class="detail-value" id="viewLocationCapacity">-</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Description:</div>
+                <div class="detail-value" id="viewLocationDescription">-</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Status:</div>
+                <div class="detail-value" id="viewLocationStatus">-</div>
+            </div>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="closeViewLocationModal()">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- Zone Management Modal -->
+<div id="zoneModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Delivery Zone Management</h3>
+            <span class="close" onclick="closeZoneModal()">&times;</span>
+        </div>
+        <div class="zone-management">
+            <div class="zones-list">
+                <h4>Active Delivery Zones</h4>
+                <div class="zone-item">
+                    <div class="zone-header">
+                        <h5>Mumbai Metro</h5>
+                        <span class="zone-count">3 locations</span>
+                    </div>
+                    <p>Coverage: Mumbai city and surrounding areas</p>
+                    <div class="zone-details">
+                        <span class="zone-tag">Same Day Delivery</span>
+                        <span class="zone-tag">Free Shipping</span>
+                    </div>
+                </div>
+                <div class="zone-item">
+                    <div class="zone-header">
+                        <h5>Pune Region</h5>
+                        <span class="zone-count">2 locations</span>
+                    </div>
+                    <p>Coverage: Pune city and nearby districts</p>
+                    <div class="zone-details">
+                        <span class="zone-tag">Next Day Delivery</span>
+                        <span class="zone-tag">Standard Shipping</span>
+                    </div>
+                </div>
+                <div class="zone-item">
+                    <div class="zone-header">
+                        <h5>Delhi NCR</h5>
+                        <span class="zone-count">1 location</span>
+                    </div>
+                    <p>Coverage: Delhi and National Capital Region</p>
+                    <div class="zone-details">
+                        <span class="zone-tag">Same Day Delivery</span>
+                        <span class="zone-tag">Premium Shipping</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="closeZoneModal()">Close</button>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentLocationId = null;
+let locations = [
+    {
+        id: 1,
+        name: 'Errix Main Store',
+        type: 'store',
+        address: '123 Main Street, Mumbai, Maharashtra',
+        city: 'Mumbai',
+        state: 'Maharashtra',
+        postalCode: '400001',
+        country: 'India',
+        phone: '+91 22 1234 5678',
+        email: 'mumbai@errix.com',
+        hours: '9:00 AM - 9:00 PM',
+        manager: 'Sarah Manager',
+        capacity: null,
+        description: 'Main retail store in Mumbai',
+        status: 'active'
+    },
+    {
+        id: 2,
+        name: 'Central Warehouse',
+        type: 'warehouse',
+        address: '456 Industrial Area, Pune, Maharashtra',
+        city: 'Pune',
+        state: 'Maharashtra',
+        postalCode: '411001',
+        country: 'India',
+        phone: '+91 20 9876 5432',
+        email: 'warehouse@errix.com',
+        hours: '24/7',
+        manager: 'Mike Warehouse',
+        capacity: '50,000 sq ft',
+        description: 'Central distribution warehouse',
+        status: 'active'
+    },
+    {
+        id: 3,
+        name: 'Mall Pickup Point',
+        type: 'pickup',
+        address: '789 Shopping Mall, Delhi, NCR',
+        city: 'Delhi',
+        state: 'NCR',
+        postalCode: '110001',
+        country: 'India',
+        phone: '+91 11 9876 5432',
+        email: 'delhi@errix.com',
+        hours: '10:00 AM - 10:00 PM',
+        manager: 'John Pickup',
+        capacity: null,
+        description: 'Convenient pickup point in shopping mall',
+        status: 'active'
+    }
+];
+
+function openAddLocationModal() {
+    currentLocationId = null;
+    document.getElementById('locationModalTitle').textContent = 'Add Location';
+    document.getElementById('locationForm').reset();
+    document.getElementById('locationSubmitText').textContent = 'Save Location';
+    document.getElementById('locationModal').style.display = 'block';
+}
+
+function editLocation(id) {
+    const location = locations.find(l => l.id === id);
+    if (!location) return;
+    
+    currentLocationId = id;
+    document.getElementById('locationModalTitle').textContent = 'Edit Location';
+    document.getElementById('locationName').value = location.name;
+    document.getElementById('locationType').value = location.type;
+    document.getElementById('locationAddress').value = location.address;
+    document.getElementById('locationCity').value = location.city;
+    document.getElementById('locationState').value = location.state;
+    document.getElementById('locationPostalCode').value = location.postalCode;
+    document.getElementById('locationCountry').value = location.country;
+    document.getElementById('locationPhone').value = location.phone;
+    document.getElementById('locationEmail').value = location.email;
+    document.getElementById('locationHours').value = location.hours;
+    document.getElementById('locationManager').value = location.manager;
+    document.getElementById('locationCapacity').value = location.capacity;
+    document.getElementById('locationDescription').value = location.description;
+    document.getElementById('locationActive').checked = location.status === 'active';
+    document.getElementById('locationSubmitText').textContent = 'Update Location';
+    document.getElementById('locationModal').style.display = 'block';
+}
+
+function closeLocationModal() {
+    document.getElementById('locationModal').style.display = 'none';
+}
+
+function viewLocation(id) {
+    const location = locations.find(l => l.id === id);
+    if (!location) return;
+    
+    document.getElementById('viewLocationName').textContent = location.name;
+    document.getElementById('viewLocationType').textContent = location.type.charAt(0).toUpperCase() + location.type.slice(1);
+    document.getElementById('viewLocationAddress').textContent = location.address;
+    document.getElementById('viewLocationCity').textContent = location.city;
+    document.getElementById('viewLocationState').textContent = location.state;
+    document.getElementById('viewLocationPostalCode').textContent = location.postalCode;
+    document.getElementById('viewLocationCountry').textContent = location.country;
+    document.getElementById('viewLocationPhone').textContent = location.phone || 'Not provided';
+    document.getElementById('viewLocationEmail').textContent = location.email || 'Not provided';
+    document.getElementById('viewLocationHours').textContent = location.hours || 'Not specified';
+    document.getElementById('viewLocationManager').textContent = location.manager || 'Not assigned';
+    document.getElementById('viewLocationCapacity').textContent = location.capacity || 'Not applicable';
+    document.getElementById('viewLocationDescription').textContent = location.description || 'No description';
+    document.getElementById('viewLocationStatus').textContent = location.status.charAt(0).toUpperCase() + location.status.slice(1);
+    
+    document.getElementById('viewLocationModal').style.display = 'block';
+}
+
+function closeViewLocationModal() {
+    document.getElementById('viewLocationModal').style.display = 'none';
+}
+
+function openZoneModal() {
+    document.getElementById('zoneModal').style.display = 'block';
+}
+
+function closeZoneModal() {
+    document.getElementById('zoneModal').style.display = 'none';
+}
+
+function toggleLocation(id) {
+    const location = locations.find(l => l.id === id);
+    if (!location) return;
+    
+    location.status = location.status === 'active' ? 'inactive' : 'active';
+    renderLocations();
+}
+
+function saveLocation(event) {
+    event.preventDefault();
+    
+    const formData = new FormData(event.target);
+    const locationData = {
+        name: formData.get('locationName'),
+        type: formData.get('locationType'),
+        address: formData.get('locationAddress'),
+        city: formData.get('locationCity'),
+        state: formData.get('locationState'),
+        postalCode: formData.get('locationPostalCode'),
+        country: formData.get('locationCountry'),
+        phone: formData.get('locationPhone'),
+        email: formData.get('locationEmail'),
+        hours: formData.get('locationHours'),
+        manager: formData.get('locationManager'),
+        capacity: formData.get('locationCapacity'),
+        description: formData.get('locationDescription'),
+        status: formData.get('locationActive') ? 'active' : 'inactive'
+    };
+    
+    if (currentLocationId) {
+        // Edit existing
+        const index = locations.findIndex(l => l.id === currentLocationId);
+        if (index !== -1) {
+            locations[index] = { ...locations[index], ...locationData };
+        }
+    } else {
+        // Add new
+        const newId = Math.max(...locations.map(l => l.id), 0) + 1;
+        locations.push({
+            id: newId,
+            ...locationData
+        });
+    }
+    
+    renderLocations();
+    closeLocationModal();
+}
+
+function filterLocations() {
+    const searchTerm = document.getElementById('locationSearch').value.toLowerCase();
+    const typeFilter = document.getElementById('typeFilter').value;
+    const statusFilter = document.getElementById('statusFilter').value;
+    
+    const filtered = locations.filter(location => {
+        const matchesSearch = location.name.toLowerCase().includes(searchTerm) ||
+                            location.city.toLowerCase().includes(searchTerm) ||
+                            location.address.toLowerCase().includes(searchTerm);
+        const matchesType = !typeFilter || location.type === typeFilter;
+        const matchesStatus = !statusFilter || location.status === statusFilter;
+        
+        return matchesSearch && matchesType && matchesStatus;
+    });
+    
+    renderLocations(filtered);
+}
+
+function renderLocations(data = locations) {
+    const grid = document.querySelector('.locations-grid');
+    grid.innerHTML = '';
+    
+    data.forEach(location => {
+        const card = document.createElement('div');
+        card.className = 'location-card';
+        
+        const iconClass = location.type === 'warehouse' ? 'fas fa-warehouse' : 
+                         location.type === 'pickup' ? 'fas fa-map-marker-alt' : 'fas fa-store';
+        
+        card.innerHTML = `
+            <div class="location-header">
+                <div class="location-icon">
+                    <i class="${iconClass}"></i>
+                </div>
+                <div class="location-info">
+                    <h4>${location.name}</h4>
+                    <p>${location.address}</p>
+                </div>
+                <div class="location-status">
+                    <span class="status-badge ${location.status}">${location.status.charAt(0).toUpperCase() + location.status.slice(1)}</span>
+                </div>
+            </div>
+            <div class="location-details">
+                <div class="detail-item">
+                    <span class="detail-label">Type:</span>
+                    <span class="detail-value">${location.type.charAt(0).toUpperCase() + location.type.slice(1)}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Phone:</span>
+                    <span class="detail-value">${location.phone || 'Not provided'}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Hours:</span>
+                    <span class="detail-value">${location.hours || 'Not specified'}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Manager:</span>
+                    <span class="detail-value">${location.manager || 'Not assigned'}</span>
+                </div>
+            </div>
+            <div class="location-actions">
+                <button class="btn btn-sm btn-secondary" onclick="viewLocation(${location.id})">View</button>
+                <button class="btn btn-sm btn-primary" onclick="editLocation(${location.id})">Edit</button>
+                <button class="btn btn-sm btn-outline" onclick="toggleLocation(${location.id})">Toggle</button>
+            </div>
+        `;
+        grid.appendChild(card);
+    });
+}
+
+// Close modals when clicking outside
+window.onclick = function(event) {
+    const modals = document.querySelectorAll('.modal');
+    modals.forEach(modal => {
+        if (event.target === modal) {
+            modal.style.display = 'none';
+        }
+    });
+}
+
+// Initialize
+document.addEventListener('DOMContentLoaded', function() {
+    renderLocations();
+});
+</script>
+{% endblock %}
+

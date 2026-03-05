@@ -1,0 +1,726 @@
+{% extends 'ecommerce_admin/base.html' %}
+{% load static %}
+{% block title %}Referral Management{% endblock %}
+{% block page_title %}Referral Management{% endblock %}
+{% block content %}
+<div class="referrals-container">
+    <!-- Header Section -->
+    <div class="page-header">
+        <div class="header-content">
+            <h2>🎯 Referral Management</h2>
+            <p>Manage referral programs, track referrals, and configure rewards for customer acquisition</p>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-primary" onclick="openAddProgramModal()">
+                <i class="fas fa-plus"></i> Add Program
+            </button>
+            <button class="btn btn-secondary" onclick="exportReferrals()">
+                <i class="fas fa-download"></i> Export
+            </button>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-content">
+                <h3>1,247</h3>
+                <p>Total Referrals</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-gift"></i>
+            </div>
+            <div class="stat-content">
+                <h3>₹45,680</h3>
+                <p>Rewards Given</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-chart-line"></i>
+            </div>
+            <div class="stat-content">
+                <h3>23.5%</h3>
+                <p>Conversion Rate</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-trophy"></i>
+            </div>
+            <div class="stat-content">
+                <h3>5</h3>
+                <p>Active Programs</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Program Overview -->
+    <div class="section-container">
+        <div class="section-header">
+            <h3>Referral Programs</h3>
+            <p>Active referral programs and their performance metrics</p>
+        </div>
+        <div class="programs-grid">
+            <div class="program-card">
+                <div class="program-header">
+                    <div class="program-icon">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <div class="program-info">
+                        <h4>Welcome Friends</h4>
+                        <p>Get ₹100 for each friend who makes their first purchase</p>
+                    </div>
+                    <div class="program-status">
+                        <span class="status-badge active">Active</span>
+                    </div>
+                </div>
+                <div class="program-stats">
+                    <div class="stat-item">
+                        <span class="stat-label">Referrals</span>
+                        <span class="stat-value">456</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Rewards</span>
+                        <span class="stat-value">₹45,600</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Conversion</span>
+                        <span class="stat-value">18.2%</span>
+                    </div>
+                </div>
+                <div class="program-actions">
+                    <button class="btn btn-sm btn-secondary" onclick="viewProgram(1)">View</button>
+                    <button class="btn btn-sm btn-primary" onclick="editProgram(1)">Edit</button>
+                    <button class="btn btn-sm btn-outline" onclick="toggleProgram(1)">Pause</button>
+                </div>
+            </div>
+
+            <div class="program-card">
+                <div class="program-header">
+                    <div class="program-icon">
+                        <i class="fas fa-gift"></i>
+                    </div>
+                    <div class="program-info">
+                        <h4>Holiday Bonus</h4>
+                        <p>Double rewards during festive season - ₹200 per referral</p>
+                    </div>
+                    <div class="program-status">
+                        <span class="status-badge active">Active</span>
+                    </div>
+                </div>
+                <div class="program-stats">
+                    <div class="stat-item">
+                        <span class="stat-label">Referrals</span>
+                        <span class="stat-value">234</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Rewards</span>
+                        <span class="stat-value">₹46,800</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Conversion</span>
+                        <span class="stat-value">22.1%</span>
+                    </div>
+                </div>
+                <div class="program-actions">
+                    <button class="btn btn-sm btn-secondary" onclick="viewProgram(2)">View</button>
+                    <button class="btn btn-sm btn-primary" onclick="editProgram(2)">Edit</button>
+                    <button class="btn btn-sm btn-outline" onclick="toggleProgram(2)">Pause</button>
+                </div>
+            </div>
+
+            <div class="program-card">
+                <div class="program-header">
+                    <div class="program-icon">
+                        <i class="fas fa-crown"></i>
+                    </div>
+                    <div class="program-info">
+                        <h4>VIP Referrals</h4>
+                        <p>Premium customers get ₹150 for high-value referrals</p>
+                    </div>
+                    <div class="program-status">
+                        <span class="status-badge active">Active</span>
+                    </div>
+                </div>
+                <div class="program-stats">
+                    <div class="stat-item">
+                        <span class="stat-label">Referrals</span>
+                        <span class="stat-value">189</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Rewards</span>
+                        <span class="stat-value">₹28,350</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Conversion</span>
+                        <span class="stat-value">25.8%</span>
+                    </div>
+                </div>
+                <div class="program-actions">
+                    <button class="btn btn-sm btn-secondary" onclick="viewProgram(3)">View</button>
+                    <button class="btn btn-sm btn-primary" onclick="editProgram(3)">Edit</button>
+                    <button class="btn btn-sm btn-outline" onclick="toggleProgram(3)">Pause</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Referrals -->
+    <div class="section-container">
+        <div class="section-header">
+            <h3>Recent Referrals</h3>
+            <p>Latest referral activities and their status</p>
+        </div>
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Referrer</th>
+                        <th>Referred Customer</th>
+                        <th>Program</th>
+                        <th>Status</th>
+                        <th>Reward</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="referralsTable">
+                    <tr>
+                        <td>John Doe</td>
+                        <td>Jane Smith</td>
+                        <td>Welcome Friends</td>
+                        <td><span class="status-badge completed">Completed</span></td>
+                        <td>₹100</td>
+                        <td>2024-01-15</td>
+                        <td class="actions">
+                            <button class="btn-icon" onclick="viewReferral(1)" title="View">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn-icon" onclick="processReward(1)" title="Process Reward">
+                                <i class="fas fa-gift"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Alice Johnson</td>
+                        <td>Bob Wilson</td>
+                        <td>Holiday Bonus</td>
+                        <td><span class="status-badge pending">Pending</span></td>
+                        <td>₹200</td>
+                        <td>2024-01-14</td>
+                        <td class="actions">
+                            <button class="btn-icon" onclick="viewReferral(2)" title="View">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn-icon" onclick="processReward(2)" title="Process Reward">
+                                <i class="fas fa-gift"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Mike Brown</td>
+                        <td>Sarah Davis</td>
+                        <td>VIP Referrals</td>
+                        <td><span class="status-badge completed">Completed</span></td>
+                        <td>₹150</td>
+                        <td>2024-01-13</td>
+                        <td class="actions">
+                            <button class="btn-icon" onclick="viewReferral(3)" title="View">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn-icon" onclick="processReward(3)" title="Process Reward">
+                                <i class="fas fa-gift"></i>
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Add/Edit Program Modal -->
+<div id="programModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="programModalTitle">Add Referral Program</h3>
+            <span class="close" onclick="closeProgramModal()">&times;</span>
+        </div>
+        <form id="programForm" onsubmit="saveProgram(event)">
+            <div class="form-group">
+                <label for="programName">Program Name *</label>
+                <input type="text" id="programName" name="programName" required>
+            </div>
+            <div class="form-group">
+                <label for="programDescription">Description *</label>
+                <textarea id="programDescription" name="programDescription" rows="3" required></textarea>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="referrerReward">Referrer Reward (₹) *</label>
+                    <input type="number" id="referrerReward" name="referrerReward" min="0" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label for="referredReward">Referred Customer Reward (₹)</label>
+                    <input type="number" id="referredReward" name="referredReward" min="0" step="0.01">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="minPurchase">Minimum Purchase (₹)</label>
+                    <input type="number" id="minPurchase" name="minPurchase" min="0" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label for="maxReferrals">Max Referrals per Customer</label>
+                    <input type="number" id="maxReferrals" name="maxReferrals" min="1">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="programType">Program Type</label>
+                <select id="programType" name="programType">
+                    <option value="general">General</option>
+                    <option value="vip">VIP Only</option>
+                    <option value="seasonal">Seasonal</option>
+                    <option value="limited">Limited Time</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="programActive" name="programActive" checked>
+                    <span class="checkmark"></span>
+                    Active
+                </label>
+            </div>
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeProgramModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary">
+                    <span id="programSubmitText">Save Program</span>
+                    <span id="programSubmitLoading" style="display: none;">Saving...</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- View Program Modal -->
+<div id="viewProgramModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Program Details</h3>
+            <span class="close" onclick="closeViewProgramModal()">&times;</span>
+        </div>
+        <div class="program-details-view">
+            <div class="detail-row">
+                <div class="detail-label">Program Name:</div>
+                <div class="detail-value" id="viewProgramName">-</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Description:</div>
+                <div class="detail-value" id="viewProgramDescription">-</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Referrer Reward:</div>
+                <div class="detail-value" id="viewReferrerReward">-</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Referred Reward:</div>
+                <div class="detail-value" id="viewReferredReward">-</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Minimum Purchase:</div>
+                <div class="detail-value" id="viewMinPurchase">-</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Max Referrals:</div>
+                <div class="detail-value" id="viewMaxReferrals">-</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Program Type:</div>
+                <div class="detail-value" id="viewProgramType">-</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Status:</div>
+                <div class="detail-value" id="viewProgramStatus">-</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Total Referrals:</div>
+                <div class="detail-value" id="viewTotalReferrals">-</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Total Rewards:</div>
+                <div class="detail-value" id="viewTotalRewards">-</div>
+            </div>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="closeViewProgramModal()">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- View Referral Modal -->
+<div id="referralModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Referral Details</h3>
+            <span class="close" onclick="closeReferralModal()">&times;</span>
+        </div>
+        <div class="referral-details-view">
+            <div class="detail-row">
+                <div class="detail-label">Referrer:</div>
+                <div class="detail-value" id="viewReferrer">-</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Referred Customer:</div>
+                <div class="detail-value" id="viewReferredCustomer">-</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Program:</div>
+                <div class="detail-value" id="viewReferralProgram">-</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Status:</div>
+                <div class="detail-value" id="viewReferralStatus">-</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Reward Amount:</div>
+                <div class="detail-value" id="viewRewardAmount">-</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Referral Date:</div>
+                <div class="detail-value" id="viewReferralDate">-</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Purchase Amount:</div>
+                <div class="detail-value" id="viewPurchaseAmount">-</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Reward Processed:</div>
+                <div class="detail-value" id="viewRewardProcessed">-</div>
+            </div>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="closeReferralModal()">Close</button>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentProgramId = null;
+let currentReferralId = null;
+let programs = [
+    {
+        id: 1,
+        name: 'Welcome Friends',
+        description: 'Get ₹100 for each friend who makes their first purchase',
+        referrerReward: 100,
+        referredReward: 0,
+        minPurchase: 0,
+        maxReferrals: null,
+        type: 'general',
+        status: 'active',
+        referrals: 456,
+        rewards: 45600
+    },
+    {
+        id: 2,
+        name: 'Holiday Bonus',
+        description: 'Double rewards during festive season - ₹200 per referral',
+        referrerReward: 200,
+        referredReward: 50,
+        minPurchase: 500,
+        maxReferrals: 5,
+        type: 'seasonal',
+        status: 'active',
+        referrals: 234,
+        rewards: 46800
+    },
+    {
+        id: 3,
+        name: 'VIP Referrals',
+        description: 'Premium customers get ₹150 for high-value referrals',
+        referrerReward: 150,
+        referredReward: 0,
+        minPurchase: 1000,
+        maxReferrals: 10,
+        type: 'vip',
+        status: 'active',
+        referrals: 189,
+        rewards: 28350
+    }
+];
+
+let referrals = [
+    {
+        id: 1,
+        referrer: 'John Doe',
+        referredCustomer: 'Jane Smith',
+        program: 'Welcome Friends',
+        status: 'completed',
+        reward: 100,
+        date: '2024-01-15',
+        purchaseAmount: 2500,
+        rewardProcessed: '2024-01-16'
+    },
+    {
+        id: 2,
+        referrer: 'Alice Johnson',
+        referredCustomer: 'Bob Wilson',
+        program: 'Holiday Bonus',
+        status: 'pending',
+        reward: 200,
+        date: '2024-01-14',
+        purchaseAmount: 800,
+        rewardProcessed: null
+    },
+    {
+        id: 3,
+        referrer: 'Mike Brown',
+        referredCustomer: 'Sarah Davis',
+        program: 'VIP Referrals',
+        status: 'completed',
+        reward: 150,
+        date: '2024-01-13',
+        purchaseAmount: 3500,
+        rewardProcessed: '2024-01-14'
+    }
+];
+
+function openAddProgramModal() {
+    currentProgramId = null;
+    document.getElementById('programModalTitle').textContent = 'Add Referral Program';
+    document.getElementById('programForm').reset();
+    document.getElementById('programSubmitText').textContent = 'Save Program';
+    document.getElementById('programModal').style.display = 'block';
+}
+
+function editProgram(id) {
+    const program = programs.find(p => p.id === id);
+    if (!program) return;
+    
+    currentProgramId = id;
+    document.getElementById('programModalTitle').textContent = 'Edit Referral Program';
+    document.getElementById('programName').value = program.name;
+    document.getElementById('programDescription').value = program.description;
+    document.getElementById('referrerReward').value = program.referrerReward;
+    document.getElementById('referredReward').value = program.referredReward;
+    document.getElementById('minPurchase').value = program.minPurchase;
+    document.getElementById('maxReferrals').value = program.maxReferrals;
+    document.getElementById('programType').value = program.type;
+    document.getElementById('programActive').checked = program.status === 'active';
+    document.getElementById('programSubmitText').textContent = 'Update Program';
+    document.getElementById('programModal').style.display = 'block';
+}
+
+function closeProgramModal() {
+    document.getElementById('programModal').style.display = 'none';
+}
+
+function viewProgram(id) {
+    const program = programs.find(p => p.id === id);
+    if (!program) return;
+    
+    document.getElementById('viewProgramName').textContent = program.name;
+    document.getElementById('viewProgramDescription').textContent = program.description;
+    document.getElementById('viewReferrerReward').textContent = '₹' + program.referrerReward;
+    document.getElementById('viewReferredReward').textContent = program.referredReward ? '₹' + program.referredReward : 'None';
+    document.getElementById('viewMinPurchase').textContent = program.minPurchase ? '₹' + program.minPurchase : 'No minimum';
+    document.getElementById('viewMaxReferrals').textContent = program.maxReferrals || 'Unlimited';
+    document.getElementById('viewProgramType').textContent = program.type.charAt(0).toUpperCase() + program.type.slice(1);
+    document.getElementById('viewProgramStatus').textContent = program.status.charAt(0).toUpperCase() + program.status.slice(1);
+    document.getElementById('viewTotalReferrals').textContent = program.referrals;
+    document.getElementById('viewTotalRewards').textContent = '₹' + program.rewards;
+    
+    document.getElementById('viewProgramModal').style.display = 'block';
+}
+
+function closeViewProgramModal() {
+    document.getElementById('viewProgramModal').style.display = 'none';
+}
+
+function toggleProgram(id) {
+    const program = programs.find(p => p.id === id);
+    if (!program) return;
+    
+    program.status = program.status === 'active' ? 'inactive' : 'active';
+    renderPrograms();
+}
+
+function viewReferral(id) {
+    const referral = referrals.find(r => r.id === id);
+    if (!referral) return;
+    
+    document.getElementById('viewReferrer').textContent = referral.referrer;
+    document.getElementById('viewReferredCustomer').textContent = referral.referredCustomer;
+    document.getElementById('viewReferralProgram').textContent = referral.program;
+    document.getElementById('viewReferralStatus').textContent = referral.status.charAt(0).toUpperCase() + referral.status.slice(1);
+    document.getElementById('viewRewardAmount').textContent = '₹' + referral.reward;
+    document.getElementById('viewReferralDate').textContent = referral.date;
+    document.getElementById('viewPurchaseAmount').textContent = '₹' + referral.purchaseAmount;
+    document.getElementById('viewRewardProcessed').textContent = referral.rewardProcessed || 'Not processed';
+    
+    document.getElementById('referralModal').style.display = 'block';
+}
+
+function closeReferralModal() {
+    document.getElementById('referralModal').style.display = 'none';
+}
+
+function processReward(id) {
+    const referral = referrals.find(r => r.id === id);
+    if (!referral) return;
+    
+    referral.rewardProcessed = new Date().toISOString().split('T')[0];
+    referral.status = 'completed';
+    renderReferrals();
+}
+
+function saveProgram(event) {
+    event.preventDefault();
+    
+    const formData = new FormData(event.target);
+    const programData = {
+        name: formData.get('programName'),
+        description: formData.get('programDescription'),
+        referrerReward: parseFloat(formData.get('referrerReward')),
+        referredReward: parseFloat(formData.get('referredReward')) || 0,
+        minPurchase: parseFloat(formData.get('minPurchase')) || 0,
+        maxReferrals: parseInt(formData.get('maxReferrals')) || null,
+        type: formData.get('programType'),
+        status: formData.get('programActive') ? 'active' : 'inactive'
+    };
+    
+    if (currentProgramId) {
+        // Edit existing
+        const index = programs.findIndex(p => p.id === currentProgramId);
+        if (index !== -1) {
+            programs[index] = { ...programs[index], ...programData };
+        }
+    } else {
+        // Add new
+        const newId = Math.max(...programs.map(p => p.id), 0) + 1;
+        programs.push({
+            id: newId,
+            ...programData,
+            referrals: 0,
+            rewards: 0
+        });
+    }
+    
+    renderPrograms();
+    closeProgramModal();
+}
+
+function renderPrograms() {
+    const grid = document.querySelector('.programs-grid');
+    if (!grid) return;
+    
+    grid.innerHTML = '';
+    
+    programs.forEach(program => {
+        const card = document.createElement('div');
+        card.className = 'program-card';
+        card.innerHTML = `
+            <div class="program-header">
+                <div class="program-icon">
+                    <i class="fas fa-${program.type === 'vip' ? 'crown' : program.type === 'seasonal' ? 'gift' : 'star'}"></i>
+                </div>
+                <div class="program-info">
+                    <h4>${program.name}</h4>
+                    <p>${program.description}</p>
+                </div>
+                <div class="program-status">
+                    <span class="status-badge ${program.status}">${program.status.charAt(0).toUpperCase() + program.status.slice(1)}</span>
+                </div>
+            </div>
+            <div class="program-stats">
+                <div class="stat-item">
+                    <span class="stat-label">Referrals</span>
+                    <span class="stat-value">${program.referrals}</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Rewards</span>
+                    <span class="stat-value">₹${program.rewards.toLocaleString()}</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Conversion</span>
+                    <span class="stat-value">${((program.referrals / 1000) * 100).toFixed(1)}%</span>
+                </div>
+            </div>
+            <div class="program-actions">
+                <button class="btn btn-sm btn-secondary" onclick="viewProgram(${program.id})">View</button>
+                <button class="btn btn-sm btn-primary" onclick="editProgram(${program.id})">Edit</button>
+                <button class="btn btn-sm btn-outline" onclick="toggleProgram(${program.id})">${program.status === 'active' ? 'Pause' : 'Activate'}</button>
+            </div>
+        `;
+        grid.appendChild(card);
+    });
+}
+
+function renderReferrals() {
+    const tbody = document.getElementById('referralsTable');
+    if (!tbody) return;
+    
+    tbody.innerHTML = '';
+    
+    referrals.forEach(referral => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td>${referral.referrer}</td>
+            <td>${referral.referredCustomer}</td>
+            <td>${referral.program}</td>
+            <td><span class="status-badge ${referral.status}">${referral.status.charAt(0).toUpperCase() + referral.status.slice(1)}</span></td>
+            <td>₹${referral.reward}</td>
+            <td>${referral.date}</td>
+            <td class="actions">
+                <button class="btn-icon" onclick="viewReferral(${referral.id})" title="View">
+                    <i class="fas fa-eye"></i>
+                </button>
+                <button class="btn-icon" onclick="processReward(${referral.id})" title="Process Reward">
+                    <i class="fas fa-gift"></i>
+                </button>
+            </td>
+        `;
+        tbody.appendChild(row);
+    });
+}
+
+function exportReferrals() {
+    const csvContent = "data:text/csv;charset=utf-8," +
+        "Referrer,Referred Customer,Program,Status,Reward,Date,Purchase Amount,Reward Processed\n" +
+        referrals.map(referral => 
+            `${referral.referrer},${referral.referredCustomer},${referral.program},${referral.status},₹${referral.reward},${referral.date},₹${referral.purchaseAmount},${referral.rewardProcessed || 'Not processed'}`
+        ).join("\n");
+    
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", "referrals.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+// Close modals when clicking outside
+window.onclick = function(event) {
+    const modals = document.querySelectorAll('.modal');
+    modals.forEach(modal => {
+        if (event.target === modal) {
+            modal.style.display = 'none';
+        }
+    });
+}
+
+// Initialize
+document.addEventListener('DOMContentLoaded', function() {
+    renderPrograms();
+    renderReferrals();
+});
+</script>
+{% endblock %}
+

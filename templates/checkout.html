@@ -1,0 +1,334 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Checkout - Errix Originals{% endblock %}
+
+{% block extra_css %}
+<style>
+/* --- Container & Layout --- */
+.checkout-container {
+    display: flex;
+    gap: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+.checkout-form, .order-summary {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 2rem;
+    border-radius: 12px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.checkout-form { flex: 2; }
+.order-summary { flex: 1; position: sticky; top: 2rem; }
+
+/* --- Header --- */
+.checkout-header { text-align: center; margin-bottom: 2rem; }
+.checkout-header h1 { color: #fff; font-size: 2.5rem; margin-bottom: 0.5rem; }
+.checkout-header p { color: rgba(255,255,255,0.7); font-size: 1.1rem; }
+
+/* --- Form --- */
+.form-section { margin-bottom: 2rem; }
+.form-section h3 {
+    color: #fff; font-size: 1.3rem; margin-bottom: 1rem;
+    display: flex; align-items: center; gap: 0.5rem;
+}
+.form-section h3 i { color: #4CAF50; }
+
+.form-row { display: flex; gap: 1rem; margin-bottom: 1rem; }
+.form-group { flex: 1; margin-bottom: 1rem; }
+.form-group label { display: block; color: #fff; margin-bottom: 0.5rem; font-weight: 500; }
+.form-group input, .form-group select, .form-group textarea {
+    width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.1); color: #fff; font-size: 1rem; transition: all 0.3s;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    outline: none; border-color: #4CAF50; background: rgba(255,255,255,0.15);
+}
+.form-group input::placeholder, .form-group textarea::placeholder { color: rgba(255,255,255,0.5); }
+
+.back-link { color: rgba(255,255,255,0.7); text-decoration: none; margin-bottom: 1rem; display: inline-block; }
+.back-link:hover { color: #4CAF50; }
+
+/* --- Order Summary --- */
+.summary-title { color: #fff; font-size: 1.5rem; margin-bottom: 1.5rem; text-align: center; }
+.product-item { display: flex; align-items: center; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid rgba(255,255,255,0.1); }
+.product-image { width: 50px; height: 50px; object-fit: cover; border-radius: 8px; }
+.product-details { flex: 1; }
+.product-name { font-weight: 600; color: #fff; margin-bottom: 0.25rem; }
+.product-price { font-size: 0.9rem; color: rgba(255,255,255,0.7); }
+.product-total { font-weight: 600; color: #fff; }
+
+.summary-item { display: flex; justify-content: space-between; padding: 0.75rem 0; border-bottom: 1px solid rgba(255,255,255,0.1); color: rgba(255,255,255,0.8); }
+.summary-item.total { font-size: 1.2rem; font-weight: 700; color: #fff; border-top: 2px solid rgba(255,255,255,0.2); margin-top: 1rem; padding-top: 1rem; }
+.shipping-note { font-size: 0.9rem; color: #4CAF50; font-style: italic; }
+
+/* --- Buttons --- */
+.place-order-btn {
+    width: 100%; padding: 1rem; border: none; border-radius: 8px;
+    background: linear-gradient(135deg, #4CAF50, #45a049);
+    color: #fff; font-size: 1.1rem; font-weight: 600;
+    cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 0.5rem;
+    transition: all 0.3s ease; margin-top: 1rem;
+}
+.place-order-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(76,175,80,0.3); }
+.place-order-btn:disabled { opacity: 0.7; cursor: not-allowed; transform: none; }
+.back-to-cart { display: inline-block; margin-top: 1rem; text-decoration: none; color: rgba(255,255,255,0.7); text-align: center; width: 100%; }
+.back-to-cart:hover { color: #4CAF50; }
+
+/* --- Empty Cart --- */
+.empty-cart { text-align: center; padding: 2rem; color: rgba(255,255,255,0.7); }
+.empty-cart i { font-size: 3rem; margin-bottom: 1rem; color: rgba(255,255,255,0.5); }
+.empty-cart p { margin-bottom: 1rem; font-size: 1.1rem; }
+
+/* --- Notifications --- */
+.notification {
+    position: fixed; top: 20px; right: 20px;
+    padding: 1rem 1.5rem; border-radius: 8px; color: #fff; font-weight: 500; z-index: 1000;
+    transform: translateX(400px); transition: transform 0.3s ease; max-width: 300px;
+}
+.notification.show { transform: translateX(0); }
+.notification.error { background: #f44336; }
+.notification:not(.error) { background: #4CAF50; }
+
+/* --- Mobile --- */
+@media(max-width:768px) {
+    .checkout-container { flex-direction: column; gap: 2rem; padding: 1rem; }
+    .checkout-form, .order-summary { width: 100%; }
+    .form-row { flex-direction: column; }
+    .checkout-header h1 { font-size: 2rem; }
+    .order-summary { position: static; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container" style="margin-top:150px;">
+    <div class="checkout-header">
+        <h1>Checkout</h1>
+        <p>Complete your purchase</p>
+    </div>
+
+    <div id="notification" class="notification"></div>
+
+    <div class="checkout-container">
+        <div class="checkout-form">
+            <a href="{% url 'index' %}" class="back-link">← Back to Shop</a>
+            <form id="checkout-form">{% csrf_token %}
+                <!-- Customer Info -->
+                <div class="form-section">
+                    <h3><i class="fas fa-user"></i> Customer Information</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="name">Full Name *</label>
+                            <input type="text" id="name" name="name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Email *</label>
+                            <input type="email" id="email" name="email" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="phone">Phone Number *</label>
+                        <input type="tel" id="phone" name="phone" required>
+                    </div>
+                </div>
+
+                <!-- Shipping Info -->
+                <div class="form-section">
+                    <h3><i class="fas fa-map-marker-alt"></i> Shipping Address</h3>
+                    <div class="form-group">
+                        <label for="address">Street Address *</label>
+                        <input type="text" id="address" name="address" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="city">City *</label>
+                            <input type="text" id="city" name="city" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="state">State *</label>
+                            <input type="text" id="state" name="state" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="postal_code">Postal Code *</label>
+                        <input type="text" id="postal_code" name="postal_code" required>
+                    </div>
+                </div>
+
+                <!-- Notes -->
+                <div class="form-section">
+                    <h3><i class="fas fa-comment"></i> Additional Notes</h3>
+                    <div class="form-group">
+                        <label for="notes">Order Notes (Optional)</label>
+                        <textarea id="notes" name="notes" rows="3" placeholder="Any special instructions..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Payment Method -->
+                <div class="form-section">
+                    <h3><i class="fas fa-credit-card"></i> Payment Information</h3>
+                    <div class="form-group">
+                        <label for="payment_method">Payment Method</label>
+                        <select id="payment_method" name="payment_method" required onchange="togglePaymentFields()">
+                            <option value="">Select payment method</option>
+                            <option value="monnify">Card / Bank Transfer (Monnify)</option>
+                            <option value="pay_on_delivery">Pay on Delivery</option>
+                        </select>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="order-summary">
+            <h3 class="summary-title">Order Summary</h3>
+            {% if cart_items %}
+                {% for item in cart_items %}
+                <div class="product-item">
+                    <img src="{% if item.product.image %}{{ item.product.image.url }}{% else %}{% static 'product-images/default-product.jpg' %}{% endif %}" 
+                         class="product-image" alt="{{ item.product.name }}">
+                    <div class="product-details">
+                        <div class="product-name">{{ item.product.name }}</div>
+                        <div class="product-price">₦{{ item.product.price|floatformat:2 }} × {{ item.quantity }}</div>
+                    </div>
+                    <div class="product-total">₦{{ item.total_price|floatformat:2 }}</div>
+                </div>
+                {% endfor %}
+                
+                <div class="summary-item shipping">
+                    <span>Shipping:</span>
+                    <span id="shipping-cost">₦0</span>
+                </div>
+
+                <div class="summary-item total">
+                    <span>Total:</span>
+                    <span id="total-cost">₦{{ total_price|floatformat:2 }}</span>
+                </div>
+
+                <button class="place-order-btn" onclick="placeOrder()" id="place-order-btn">
+                    <i class="fas fa-check"></i> Place Order
+                </button>
+
+                <a href="{% url 'cart_page' %}" class="back-to-cart">← Back to Cart</a>
+            {% else %}
+                <div class="empty-cart">
+                    <i class="fas fa-shopping-cart"></i>
+                    <p>Your cart is empty</p>
+                    <a href="{% url 'shop_page' %}" class="btn-primary">Continue Shopping</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+
+
+
+
+const totalPrice = {{ total_price|floatformat:2 }};
+const shippingCostEl = document.getElementById('shipping-cost');
+const totalCostEl = document.getElementById('total-cost');
+
+function updateShipping() {
+    const city = document.getElementById('city').value.toLowerCase();
+    const state = document.getElementById('state').value.toLowerCase();
+    let shipping = 0;
+
+    if (city.includes('abuja') || state.includes('fct')) {
+        shipping = totalPrice < 100000 ? 6000 : 0;
+    } else if (city.includes('lagos') || state.includes('lagos')) {
+        shipping = totalPrice < 100000 ? 10000 : 0;
+    } else if (['port harcourt','ibadan','kano','enugu'].includes(city) || ['rivers','oyo','kano','enugu'].includes(state)) {
+        shipping = totalPrice < 100000 ? 11000 : 0;
+    } else if (city || state) {
+        shipping = totalPrice < 100000 ? 15000 : 0;
+    }
+
+    shippingCostEl.textContent = shipping === 0 ? 'Free' : `₦${shipping.toFixed(2)}`;
+    totalCostEl.textContent = `₦${(parseFloat(totalPrice) + shipping).toFixed(2)}`;
+}
+
+document.getElementById('city').addEventListener('input', updateShipping);
+document.getElementById('state').addEventListener('input', updateShipping);
+
+function showNotification(msg, error=false){
+    const n=document.getElementById('notification');
+    n.textContent=msg;
+    n.className=`notification ${error?'error':''} show`;
+    setTimeout(()=>n.classList.remove('show'),5000);
+}
+
+function togglePaymentFields(){
+    // Optional: handle dynamic fields for Monnify if needed
+}
+
+function placeOrder() {
+    const form = document.getElementById('checkout-form');
+    const btn = document.getElementById('place-order-btn');
+
+    if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+    }
+
+    // Disable button and show loading
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+
+    const formData = new FormData(form);
+    const data = {
+        customer: {
+            name: formData.get('name'),
+            email: formData.get('email'),
+            phone: formData.get('phone'),
+            address: formData.get('address'),
+            city: formData.get('city'),
+            state: formData.get('state'),
+            postal_code: formData.get('postal_code')
+        },
+        notes: formData.get('notes'),
+        payment_method: formData.get('payment_method')
+    };
+
+    if (data.payment_method === 'monnify') {
+        // Call backend to initialize Monnify payment
+        fetch('/api/monnify/initialize-payment/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            },
+            body: JSON.stringify(data)
+        })
+        .then(res => res.json())
+        .then(res => {
+            if (res.success && res.checkout_url) {
+                showNotification('Redirecting to payment gateway...');
+                window.location.href = res.checkout_url; // Redirect to Monnify
+            } else {
+                showNotification(res.message || 'Payment initialization failed', true);
+                resetOrderButton();
+            }
+        })
+        .catch(() => {
+            showNotification('Network error', true);
+            resetOrderButton();
+        });
+    } else {
+        // Handle pay-on-delivery
+        processCheckout(data);
+    }
+}
+
+function resetOrderButton() {
+    const btn = document.getElementById('place-order-btn');
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-check"></i> Place Order';
+}
+
+</script>
+{% endblock %}

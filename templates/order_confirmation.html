@@ -1,0 +1,380 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Order Confirmation - Errix Originals{% endblock %}
+
+{% block extra_css %}
+<style>
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .confirmation-header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding-top: 2rem;
+        }
+        
+        .confirmation-header .success-icon {
+            font-size: 4rem;
+            color: #4CAF50;
+            margin-bottom: 1rem;
+            animation: bounce 0.6s ease-in-out;
+        }
+        
+        .confirmation-header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .confirmation-header p {
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .order-details {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .order-details h2 {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: #4CAF50;
+            border-bottom: 2px solid rgba(76, 175, 80, 0.3);
+            padding-bottom: 0.5rem;
+        }
+        
+        .order-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .info-group h3 {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .info-group p {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.95rem;
+        }
+        
+        .order-items {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .order-items h3 {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            margin-bottom: 1rem;
+        }
+        
+        .item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .item-image {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .item-details {
+            flex: 1;
+        }
+        
+        .item-name {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+        
+        .item-price {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+        }
+        
+        .item-total {
+            font-weight: 600;
+            color: #4CAF50;
+        }
+        
+        .order-summary {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            padding: 0.5rem 0;
+        }
+        
+        .summary-row.total {
+            border-top: 2px solid rgba(76, 175, 80, 0.3);
+            padding-top: 1rem;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #4CAF50;
+        }
+        
+        .next-steps {
+            background: rgba(76, 175, 80, 0.1);
+            border: 1px solid rgba(76, 175, 80, 0.3);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .next-steps h3 {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            color: #4CAF50;
+        }
+        
+        .next-steps ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .next-steps li {
+            margin-bottom: 0.5rem;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+        
+        .next-steps li:before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: #4CAF50;
+            font-weight: bold;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1rem;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: #ffffff;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(76, 175, 80, 0.4);
+        }
+        
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateY(0);
+            }
+            40% {
+                transform: translateY(-10px);
+            }
+            60% {
+                transform: translateY(-5px);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .order-info {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .container {
+                padding: 1rem;
+            }
+        }
+    </style>
+    {% endblock %}
+{% block content %}
+<div class="container">
+        {% if success %}
+        <div class="confirmation-header">
+            <div class="success-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h1>Order Confirmed!</h1>
+            <p>Thank you for your purchase. Your order has been successfully placed.</p>
+        </div>
+        {% else %}
+        <div class="confirmation-header">
+            <div class="success-icon" style="color:#ff4d4d;">
+                <i class="fas fa-times-circle"></i>
+            </div>
+            <h1 style="background: linear-gradient(135deg,#ff4d4d,#d63031);
+                -webkit-background-clip:text;
+                -webkit-text-fill-color:transparent;">
+                Payment Failed
+            </h1>
+            <p>Your payment could not be verified. Please try again.</p>
+        </div>
+        {% endif %}
+        
+        {% if success %}
+        <div class="order-details">
+            <h2><i class="fas fa-receipt"></i> Order Details</h2>
+            
+            <div class="order-info">
+                <div class="info-group">
+                    <h3>Order Number</h3>
+                    <p>#{{ order.id }}</p>
+                </div>
+                <div class="info-group">
+                    <h3>Order Date</h3>
+                    <p>{{ order.created_at|date:"F j, Y" }}</p>
+                </div>
+                <div class="info-group">
+                    <h3>Customer</h3>
+                    <p>{{ order.customer.name }}</p>
+                </div>
+                <div class="info-group">
+                    <h3>Email</h3>
+                    <p>{{ order.customer.email }}</p>
+                </div>
+                <div class="info-group">
+                    <h3>Phone</h3>
+                    <p>{{ order.customer.phone }}</p>
+                </div>
+                <div class="info-group">
+                    <h3>Status</h3>
+                    <p style="color: #4CAF50; font-weight: 600;">{{ order.status|title }}</p>
+                </div>
+            </div>
+            
+            <div class="order-items">
+                <h3><i class="fas fa-shopping-bag"></i> Items Ordered</h3>
+                
+                {% for item in order_items %}
+                <div class="item">
+                    <img src="{% if item.product.image %}{{ item.product.image.url }}{% else %}{% static 'product-images/default-product.jpg' %}{% endif %}" 
+                         alt="{{ item.product.name }}" class="item-image">
+                    <div class="item-details">
+                        <div class="item-name">{{ item.product.name }}</div>
+                        <div class="item-price">₦{{ item.price|floatformat:2 }} × {{ item.quantity }}</div>
+                    </div>
+                    <div class="item-total">₦{{ item.price|floatformat:2 }} × {{ item.quantity }}/div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div class="order-summary">
+                <h3><i class="fas fa-calculator"></i> Order Summary</h3>
+                
+                <div class="summary-row">
+                    <span>Items ({{ order_items|length }}):</span>
+                    <span>₦{{ order.total_amount|floatformat:2 }}</span>
+                </div>
+                
+                <div class="summary-row">
+                    <span>Shipping:</span>
+                    <span>Free</span>
+                </div>
+                
+                <div class="summary-row total">
+                    <span>Total:</span>
+                    <span>₦{{ order.total_amount|floatformat:2 }}</span>
+                </div>
+            </div>
+            
+            <div class="next-steps">
+                <h3><i class="fas fa-info-circle"></i> What Happens Next?</h3>
+                <ul>
+                    <li>You'll receive an email confirmation shortly</li>
+                    <li>Our team will process your order within 24 hours</li>
+                    <li>You'll be contacted for delivery arrangements</li>
+                    <li>Your order will be delivered within 3-5 business days</li>
+                </ul>
+            </div>
+        </div>
+        {% endif %}
+        
+        <div class="action-buttons">
+            {% if success %}
+                <a href="{% url 'index' %}" class="btn btn-primary">
+                    <i class="fas fa-shopping-bag"></i> Continue Shopping
+                </a>
+                <a href="{% url 'custom_admin:dashboard' %}" class="btn btn-secondary">
+                    <i class="fas fa-user"></i> View Orders
+                </a>    
+            {% else %}
+                <a href="{% url 'checkout_page' %}" class="btn btn-primary">
+                    <i class="fas fa-redo"></i> Try Payment Again
+                </a>
+
+                <a href="{% url 'index' %}" class="btn btn-secondary">
+                    <i class="fas fa-home"></i> Back to Home
+                </a>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}
+
+
+

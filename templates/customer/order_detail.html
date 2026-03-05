@@ -1,0 +1,522 @@
+{% extends 'customer/base.html' %}
+{% load static %}
+
+{% block customer_title %}Order Details{% endblock %}
+
+{% block customer_content %}
+<div class="order-detail-dashboard">
+  <!-- Back to Dashboard Button -->
+  <div class="back-navigation">
+    <a href="{% url 'customer:dashboard' %}" class="btn btn-outline">
+      <i class="fas fa-arrow-left"></i> Back to Dashboard
+    </a>
+  </div>
+
+  <!-- Order Header -->
+  <div class="order-header">
+    <div class="order-info">
+      <h2><i class="fas fa-shopping-bag"></i> Order #{{ order.order_id }}</h2>
+      <p class="order-date">Placed on {{ order.created_at|date:"F j, Y" }}</p>
+      <div class="order-status-badge {{ order.status|lower }}">
+        <i class="fas fa-circle"></i>
+        {{ order.get_status_display }}
+      </div>
+    </div>
+    
+    <div class="order-actions">
+      <button class="btn-primary" onclick="downloadInvoice()">
+        <i class="fas fa-download"></i> Download Invoice
+      </button>
+      <button class="btn-secondary" onclick="printOrder()">
+        <i class="fas fa-print"></i> Print Order
+      </button>
+      {% if order.status == 'pending' or order.status == 'processing' %}
+        <button class="btn-danger" onclick="cancelOrder()">
+          <i class="fas fa-times"></i> Cancel Order
+        </button>
+      {% endif %}
+      {% if order.status == 'delivered' %}
+        <button class="btn-secondary" onclick="requestReturn()">
+          <i class="fas fa-undo"></i> Request Return
+        </button>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Order Summary -->
+  <div class="order-summary">
+    <div class="summary-grid">
+      <div class="summary-card">
+        <div class="summary-icon">
+          <i class="fas fa-calendar-alt"></i>
+        </div>
+        <div class="summary-content">
+          <h4>Order Date</h4>
+          <p>{{ order.created_at|date:"F j, Y" }}</p>
+        </div>
+      </div>
+      
+      <div class="summary-card">
+        <div class="summary-icon">
+          <i class="fas fa-clock"></i>
+        </div>
+        <div class="summary-content">
+          <h4>Order Time</h4>
+          <p>{{ order.created_at|date:"g:i A" }}</p>
+        </div>
+      </div>
+      
+      <div class="summary-card">
+        <div class="summary-icon">
+          <i class="fas fa-shipping-fast"></i>
+        </div>
+        <div class="summary-content">
+          <h4>Shipping Method</h4>
+          <p>{{ order.shipping_method|default:"Standard Shipping" }}</p>
+        </div>
+      </div>
+      
+      <div class="summary-card">
+        <div class="summary-icon">
+          <i class="fas fa-credit-card"></i>
+        </div>
+        <div class="summary-content">
+          <h4>Payment Method</h4>
+          <p>{{ order.payment_method|default:"Credit Card" }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Order Items -->
+  <div class="order-items-section">
+    <h3><i class="fas fa-box"></i> Order Items</h3>
+    <div class="order-items-list">
+      {% for item in order.items.all %}
+      <div class="order-item-card">
+        <div class="item-image">
+          {% if item.product.image %}
+            <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">
+          {% else %}
+            <div class="placeholder-image">
+              <i class="fas fa-image"></i>
+            </div>
+          {% endif %}
+        </div>
+        
+        <div class="item-details">
+          <h4 class="item-name">{{ item.product.name }}</h4>
+          <p class="item-category">{{ item.product.category.name }}</p>
+          <div class="item-meta">
+            <span class="item-quantity">Qty: {{ item.quantity }}</span>
+            <span class="item-price">${{ item.price }}</span>
+          </div>
+          {% if item.product.description %}
+            <p class="item-description">{{ item.product.description|truncatewords:20 }}</p>
+          {% endif %}
+        </div>
+        
+        <div class="item-actions">
+          <button class="btn-secondary" onclick="buyAgain('{{ item.product.id }}')">
+            <i class="fas fa-shopping-cart"></i> Buy Again
+          </button>
+          <button class="btn-secondary" onclick="addToWishlist('{{ item.product.id }}')">
+            <i class="fas fa-heart"></i> Add to Wishlist
+          </button>
+          {% if order.status == 'delivered' %}
+            <button class="btn-primary" onclick="writeReview('{{ item.product.id }}')">
+              <i class="fas fa-star"></i> Write Review
+            </button>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Order Timeline -->
+  <div class="order-timeline-section">
+    <h3><i class="fas fa-history"></i> Order Timeline</h3>
+    <div class="timeline">
+      <div class="timeline-item completed">
+        <div class="timeline-icon">
+          <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="timeline-content">
+          <h4>Order Placed</h4>
+          <p>Your order has been successfully placed</p>
+          <span class="timeline-date">{{ order.created_at|date:"M j, g:i A" }}</span>
+        </div>
+      </div>
+      
+      {% if order.status != 'pending' %}
+      <div class="timeline-item completed">
+        <div class="timeline-icon">
+          <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="timeline-content">
+          <h4>Order Confirmed</h4>
+          <p>Your order has been confirmed and is being processed</p>
+          <span class="timeline-date">{{ order.updated_at|date:"M j, g:i A" }}</span>
+        </div>
+      </div>
+      {% endif %}
+      
+      {% if order.status == 'processing' or order.status == 'shipped' or order.status == 'delivered' %}
+      <div class="timeline-item {% if order.status == 'processing' %}active{% else %}completed{% endif %}">
+        <div class="timeline-icon">
+          <i class="fas fa-cog"></i>
+        </div>
+        <div class="timeline-content">
+          <h4>Processing</h4>
+          <p>Your order is being prepared for shipment</p>
+          <span class="timeline-date">{{ order.updated_at|date:"M j, g:i A" }}</span>
+        </div>
+      </div>
+      {% endif %}
+      
+      {% if order.status == 'shipped' or order.status == 'delivered' %}
+      <div class="timeline-item {% if order.status == 'shipped' %}active{% else %}completed{% endif %}">
+        <div class="timeline-icon">
+          <i class="fas fa-shipping-fast"></i>
+        </div>
+        <div class="timeline-content">
+          <h4>Shipped</h4>
+          <p>Your order has been shipped</p>
+          {% if order.tracking_number %}
+            <p class="tracking-info">Tracking: {{ order.tracking_number }}</p>
+          {% endif %}
+          <span class="timeline-date">{{ order.shipped_at|date:"M j, g:i A"|default:"TBD" }}</span>
+        </div>
+      </div>
+      {% endif %}
+      
+      {% if order.status == 'delivered' %}
+      <div class="timeline-item completed">
+        <div class="timeline-icon">
+          <i class="fas fa-home"></i>
+        </div>
+        <div class="timeline-content">
+          <h4>Delivered</h4>
+          <p>Your order has been delivered</p>
+          <span class="timeline-date">{{ order.delivered_at|date:"M j, g:i A"|default:"TBD" }}</span>
+        </div>
+      </div>
+      {% endif %}
+      
+      {% if order.status == 'cancelled' %}
+      <div class="timeline-item cancelled">
+        <div class="timeline-icon">
+          <i class="fas fa-times-circle"></i>
+        </div>
+        <div class="timeline-content">
+          <h4>Cancelled</h4>
+          <p>Your order has been cancelled</p>
+          {% if order.cancellation_reason %}
+            <p class="cancellation-reason">Reason: {{ order.cancellation_reason }}</p>
+          {% endif %}
+          <span class="timeline-date">{{ order.updated_at|date:"M j, g:i A" }}</span>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Order Details -->
+  <div class="order-details-section">
+    <div class="details-grid">
+      <!-- Billing Information -->
+      <div class="detail-card">
+        <h4><i class="fas fa-credit-card"></i> Billing Information</h4>
+        <div class="detail-content">
+          <p><strong>{{ order.billing_address.full_name|default:"N/A" }}</strong></p>
+          <p>{{ order.billing_address.street_address|default:"N/A" }}</p>
+          {% if order.billing_address.address_line_2 %}
+            <p>{{ order.billing_address.address_line_2 }}</p>
+          {% endif %}
+          <p>{{ order.billing_address.city|default:"N/A" }}, {{ order.billing_address.state|default:"N/A" }} {{ order.billing_address.zip_code|default:"N/A" }}</p>
+          <p>{{ order.billing_address.country|default:"N/A" }}</p>
+          <p>Phone: {{ order.billing_address.phone|default:"N/A" }}</p>
+        </div>
+      </div>
+      
+      <!-- Shipping Information -->
+      <div class="detail-card">
+        <h4><i class="fas fa-shipping-fast"></i> Shipping Information</h4>
+        <div class="detail-content">
+          <p><strong>{{ order.shipping_address.full_name|default:"N/A" }}</strong></p>
+          <p>{{ order.shipping_address.street_address|default:"N/A" }}</p>
+          {% if order.shipping_address.address_line_2 %}
+            <p>{{ order.shipping_address.address_line_2 }}</p>
+          {% endif %}
+          <p>{{ order.shipping_address.city|default:"N/A" }}, {{ order.shipping_address.state|default:"N/A" }} {{ order.shipping_address.zip_code|default:"N/A" }}</p>
+          <p>{{ order.shipping_address.country|default:"N/A" }}</p>
+          <p>Phone: {{ order.shipping_address.phone|default:"N/A" }}</p>
+        </div>
+      </div>
+      
+      <!-- Payment Information -->
+      <div class="detail-card">
+        <h4><i class="fas fa-credit-card"></i> Payment Information</h4>
+        <div class="detail-content">
+          <p><strong>Payment Method:</strong> {{ order.payment_method|default:"Credit Card" }}</p>
+          <p><strong>Payment Status:</strong> 
+            <span class="payment-status {{ order.payment_status|lower }}">
+              {{ order.get_payment_status_display|default:"Pending" }}
+            </span>
+          </p>
+          {% if order.transaction_id %}
+            <p><strong>Transaction ID:</strong> {{ order.transaction_id }}</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Order Summary -->
+  <div class="order-summary-section">
+    <h3><i class="fas fa-calculator"></i> Order Summary</h3>
+    <div class="summary-table">
+      <div class="summary-row">
+        <span>Subtotal:</span>
+        <span>${{ order.subtotal }}</span>
+      </div>
+      {% if order.shipping_cost > 0 %}
+      <div class="summary-row">
+        <span>Shipping:</span>
+        <span>${{ order.shipping_cost }}</span>
+      </div>
+      {% endif %}
+      {% if order.tax_amount > 0 %}
+      <div class="summary-row">
+        <span>Tax:</span>
+        <span>${{ order.tax_amount }}</span>
+      </div>
+      {% endif %}
+      {% if order.discount_amount > 0 %}
+      <div class="summary-row discount">
+        <span>Discount:</span>
+        <span>-${{ order.discount_amount }}</span>
+      </div>
+      {% endif %}
+      <div class="summary-row total">
+        <span><strong>Total:</strong></span>
+        <span><strong>${{ order.total_amount }}</strong></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Order Notes -->
+  {% if order.notes %}
+  <div class="order-notes-section">
+    <h3><i class="fas fa-sticky-note"></i> Order Notes</h3>
+    <div class="notes-content">
+      <p>{{ order.notes }}</p>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Related Actions -->
+  <div class="related-actions">
+    <h3><i class="fas fa-lightbulb"></i> What's Next?</h3>
+    <div class="actions-grid">
+      <div class="action-card">
+        <div class="action-icon">
+          <i class="fas fa-shopping-cart"></i>
+        </div>
+        <h4>Shop More</h4>
+        <p>Discover our latest products and collections</p>
+        <a href="{% url 'shop' %}" class="btn-primary">Browse Products</a>
+      </div>
+      
+      <div class="action-card">
+        <div class="action-icon">
+          <i class="fas fa-heart"></i>
+        </div>
+        <h4>Add to Wishlist</h4>
+        <p>Save items you love for later purchase</p>
+        <a href="{% url 'customer:wishlist' %}" class="btn-secondary">View Wishlist</a>
+      </div>
+      
+      <div class="action-card">
+        <div class="action-icon">
+          <i class="fas fa-headset"></i>
+        </div>
+        <h4>Need Help?</h4>
+        <p>Contact our support team for assistance</p>
+        <a href="{% url 'customer:support' %}" class="btn-secondary">Get Support</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Cancel Order Modal -->
+<div class="modal" id="cancelOrderModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>Cancel Order</h3>
+      <button class="modal-close" onclick="closeCancelModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p>Are you sure you want to cancel this order? This action cannot be undone.</p>
+      <form id="cancelOrderForm">
+        <div class="form-group">
+          <label for="cancellationReason">Reason for cancellation:</label>
+          <select id="cancellationReason" name="reason" required>
+            <option value="">Select a reason</option>
+            <option value="changed_mind">Changed my mind</option>
+            <option value="found_better_price">Found a better price elsewhere</option>
+            <option value="duplicate_order">Duplicate order</option>
+            <option value="shipping_too_long">Shipping will take too long</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        
+        <div class="form-group" id="otherReasonGroup" style="display: none;">
+          <label for="otherReason">Please specify:</label>
+          <textarea id="otherReason" name="other_reason" rows="3" placeholder="Please provide more details..."></textarea>
+        </div>
+        
+        <div class="form-actions">
+          <button type="button" class="btn-secondary" onclick="closeCancelModal()">Keep Order</button>
+          <button type="submit" class="btn-danger">Cancel Order</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Return Request Modal -->
+<div class="modal" id="returnRequestModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>Request Return</h3>
+      <button class="modal-close" onclick="closeReturnModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p>Please provide details about your return request.</p>
+      <form id="returnRequestForm">
+        <div class="form-group">
+          <label for="returnReason">Reason for return:</label>
+          <select id="returnReason" name="reason" required>
+            <option value="">Select a reason</option>
+            <option value="defective">Product is defective</option>
+            <option value="wrong_item">Wrong item received</option>
+            <option value="not_as_described">Not as described</option>
+            <option value="size_issue">Size doesn't fit</option>
+            <option value="changed_mind">Changed my mind</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label for="returnDescription">Description:</label>
+          <textarea id="returnDescription" name="description" rows="4" required placeholder="Please describe the issue or reason for return..."></textarea>
+        </div>
+        
+        <div class="form-group">
+          <label for="returnPreference">Return preference:</label>
+          <select id="returnPreference" name="preference" required>
+            <option value="">Select preference</option>
+            <option value="refund">Refund</option>
+            <option value="exchange">Exchange for different item</option>
+            <option value="replacement">Replacement of same item</option>
+          </select>
+        </div>
+        
+        <div class="form-actions">
+          <button type="button" class="btn-secondary" onclick="closeReturnModal()">Cancel</button>
+          <button type="submit" class="btn-primary">Submit Request</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+// Order actions
+function downloadInvoice() {
+  // Handle invoice download
+  console.log('Downloading invoice for order:', '{{ order.order_id }}');
+}
+
+function printOrder() {
+  window.print();
+}
+
+function cancelOrder() {
+  document.getElementById('cancelOrderModal').style.display = 'block';
+}
+
+function closeCancelModal() {
+  document.getElementById('cancelOrderModal').style.display = 'none';
+  document.getElementById('cancelOrderForm').reset();
+}
+
+function requestReturn() {
+  document.getElementById('returnRequestModal').style.display = 'block';
+}
+
+function closeReturnModal() {
+  document.getElementById('returnRequestModal').style.display = 'none';
+  document.getElementById('returnRequestForm').reset();
+}
+
+// Product actions
+function buyAgain(productId) {
+  // Add product to cart
+  console.log('Adding product to cart:', productId);
+}
+
+function addToWishlist(productId) {
+  // Add product to wishlist
+  console.log('Adding product to wishlist:', productId);
+}
+
+function writeReview(productId) {
+  // Open review form
+  console.log('Opening review form for product:', productId);
+}
+
+// Form submissions
+document.getElementById('cancelOrderForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  // Handle order cancellation
+  console.log('Cancelling order...');
+  closeCancelModal();
+});
+
+document.getElementById('returnRequestForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  // Handle return request
+  console.log('Submitting return request...');
+  closeReturnModal();
+});
+
+// Dynamic form behavior
+document.getElementById('cancellationReason').addEventListener('change', function() {
+  const otherGroup = document.getElementById('otherReasonGroup');
+  if (this.value === 'other') {
+    otherGroup.style.display = 'block';
+  } else {
+    otherGroup.style.display = 'none';
+  }
+});
+
+document.getElementById('returnReason').addEventListener('change', function() {
+  const otherGroup = document.getElementById('otherReasonGroup');
+  if (this.value === 'other') {
+    otherGroup.style.display = 'block';
+  } else {
+    otherGroup.style.display = 'none';
+  }
+});
+
+// Close modals when clicking outside
+window.onclick = function(event) {
+  if (event.target.classList.contains('modal')) {
+    event.target.style.display = 'none';
+  }
+}
+</script>
+{% endblock %}

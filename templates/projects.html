@@ -1,0 +1,444 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<!-- Premium Page Header -->
+<div class="page-header">
+  <div class="floating-element"></div>
+  <div class="floating-element"></div>
+  <div class="floating-element"></div>
+  <h1>Our Projects</h1>
+  <p class="subtitle">Transforming communities through education and empowerment</p>
+</div>
+
+<!-- Projects Container -->
+<div class="projects-container">
+  <!-- Featured Project -->
+  <div class="featured-project">
+    <div class="project-image">
+      <img src="{% static 'product-images/education-initiative.jpg' %}" alt="Girl Child Education Initiative">
+    </div>
+    <div class="project-content">
+      <h2>Girl Child Education Initiative</h2>
+      <p>Our flagship program supporting girls' education across Nigeria. Every purchase contributes to school supplies, uniforms, and educational resources for underprivileged girls.</p>
+      <div class="project-stats">
+        <div class="stat">
+          <span class="stat-number">500+</span>
+          <span class="stat-label">Girls Supported</span>
+        </div>
+        <div class="stat">
+          <span class="stat-number">15</span>
+          <span class="stat-label">Communities</span>
+        </div>
+        <div class="stat">
+          <span class="stat-number">₦2.5M</span>
+          <span class="stat-label">Invested</span>
+        </div>
+      </div>
+      <a href="{% url 'donate_page' %}" class="btn-primary">
+        <i class="fas fa-heart"></i> Support This Project
+      </a>
+    </div>
+  </div>
+
+  <!-- Projects Grid -->
+  <div class="projects-grid">
+    <div class="project-card">
+      <div class="project-icon">🎨</div>
+      <h3>Artisan Training Program</h3>
+      <p>Empowering local artisans with skills training, tools, and market access to create sustainable livelihoods.</p>
+      <div class="project-progress">
+        <div class="progress-bar">
+          <div class="progress-fill" style="width: 75%"></div>
+        </div>
+        <span class="progress-text">75% Complete</span>
+      </div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-icon">🏫</div>
+      <h3>School Infrastructure</h3>
+      <p>Building and renovating school facilities to provide better learning environments for children.</p>
+      <div class="project-progress">
+        <div class="progress-bar">
+          <div class="progress-fill" style="width: 60%"></div>
+        </div>
+        <span class="progress-text">60% Complete</span>
+      </div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-icon">💧</div>
+      <h3>Clean Water Access</h3>
+      <p>Providing clean drinking water to rural communities through well construction and water purification systems.</p>
+      <div class="project-progress">
+        <div class="progress-bar">
+          <div class="progress-fill" style="width: 45%"></div>
+        </div>
+        <span class="progress-text">45% Complete</span>
+      </div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-icon">🌱</div>
+      <h3>Sustainable Farming</h3>
+      <p>Teaching sustainable farming techniques to help communities become self-sufficient in food production.</p>
+      <div class="project-progress">
+        <div class="progress-bar">
+          <div class="progress-fill" style="width: 30%"></div>
+        </div>
+        <sPan class="progress-text">30% Complete</sPan>
+      </div>
+    </div>
+  </div>
+
+  <!-- Impact Stories Carousel -->
+  <div class="impact-stories">
+    <h2>Impact Stories</h2>
+    <p class="stories-subtitle">See the real results we've delivered for our community</p>
+    
+    <!-- Impact Carousel -->
+    <div class="impact-carousel-container" id="projectsImpactGallery">
+      <div class="impact-carousel">
+        {% if featured_impacts %}
+          {% for impact in featured_impacts %}
+          <div class="impact-carousel-slide">
+            <div class="impact-carousel-image">
+              {% if impact.image %}
+                <img src="{{ impact.image.url }}" alt="{{ impact.title }}" loading="lazy" style="width: 100%; height: 100%; object-fit: fill !important; max-width: 100%; max-height: 100%; max-width: 100%;">
+              {% else %}
+                <div class="impact-carousel-placeholder">
+                  <i class="fas fa-image"></i>
+                </div>
+              {% endif %}
+              <div class="impact-carousel-overlay">
+                <div class="impact-category">{{ impact.get_category_display }}</div>
+                <div class="impact-title">{{ impact.title }}</div>
+                <div class="impact-preview">{{ impact.description|truncatewords:15 }}</div>
+              </div>
+            </div>
+            <div class="impact-carousel-info">
+              <div class="impact-meta">
+                {% if impact.client_name %}
+                  <span class="client-name"><i class="fas fa-user"></i> {{ impact.client_name }}</span>
+                {% endif %}
+                <span class="impact-date"><i class="fas fa-calendar"></i> {{ impact.impact_date|date:"M d, Y" }}</span>
+              </div>
+              {% if impact.project_value %}
+                <div class="impact-value">${{ impact.project_value|floatformat:0 }}</div>
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <!-- Fallback when no database impacts exist -->
+          <div class="impact-carousel-slide">
+            <div class="impact-carousel-image">
+              <div class="impact-carousel-placeholder">
+                <i class="fas fa-image"></i>
+              </div>
+              <div class="impact-carousel-overlay">
+                <div class="impact-category">Community Impact</div>
+                <div class="impact-title">Building Our Portfolio</div>
+                <div class="impact-preview">We're documenting our community impact and achievements.</div>
+              </div>
+            </div>
+            <div class="impact-carousel-info">
+              <div class="impact-meta">
+                <span class="client-name"><i class="fas fa-user"></i> Community</span>
+                <span class="impact-date"><i class="fas fa-calendar"></i> Coming Soon</span>
+              </div>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+      
+      <!-- Carousel Navigation -->
+      <button class="carousel-nav carousel-prev" onclick="moveProjectsCarousel(-1)">
+        <i class="fas fa-chevron-left"></i>
+      </button>
+      <button class="carousel-nav carousel-next" onclick="moveProjectsCarousel(1)">
+        <i class="fas fa-chevron-right"></i>
+      </button>
+      
+      <!-- Carousel Indicators -->
+      <div class="carousel-indicators">
+        {% if featured_impacts %}
+          {% for impact in featured_impacts %}
+          <span class="carousel-indicator" onclick="goToProjectsSlide({{ forloop.counter0 }})"></span>
+          {% endfor %}
+        {% else %}
+          <span class="carousel-indicator" onclick="goToProjectsSlide(0)"></span>
+        {% endif %}
+      </div>
+    </div>
+    
+    <div class="view-all-impacts">
+      <a href="{% url 'projects_page' %}" class="view-all-btn">
+        <i class="fas fa-eye"></i> View All Our Work
+      </a>
+    </div>
+  </div>
+
+  <!-- Call to Action -->
+  <div class="cta-section">
+    <h2>Join Us in Making a Difference</h2>
+    <p>Every purchase, every donation, every step forward helps us create lasting change in communities across Nigeria.</p>
+    <div class="cta-buttons">
+      <a href="{% url 'donate_page' %}" class="btn-primary">
+        <i class="fas fa-heart"></i> Donate Now
+      </a>
+      <a href="{% url 'shop_page' %}" class="btn-secondary">
+        <i class="fas fa-shopping-bag"></i> Shop with Purpose
+      </a>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Carousel wrapper */
+  .impact-carousel-container {
+    position: relative;
+    overflow: hidden; /* Hide extra slides */
+    width: 100%;
+  }
+
+  .impact-carousel-image {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 10; /* cinematic, premium */
+    overflow: hidden;
+    border-radius: 16px;
+    background: #0f0f0f;
+  }
+
+  .impact-carousel-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain; /* preserves image */
+    padding: 12px;       /* premium breathing space */
+  }
+
+  .impact-carousel-overlay {
+    background: linear-gradient(
+      to top,
+      rgba(0, 0, 0, 0.75),
+      rgba(0, 0, 0, 0.25),
+      transparent
+    );
+    backdrop-filter: blur(2px);
+  }
+
+  .impact-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+
+  .impact-preview {
+    font-size: 0.9rem;
+    opacity: 0.85;
+    line-height: 1.4;
+  }
+
+  .impact-carousel-slide {
+    transition: transform 0.4s ease, box-shadow 0.4s ease;
+    flex: 0 0 100%;          /* Each slide takes 100% of container */
+    max-width: 100%;
+  }
+
+  .impact-carousel-slide:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+  }
+
+  /* Carousel slides row */
+  .impact-carousel {
+    display: flex;           /* Align slides in a row */
+    transition: transform 0.5s ease-in-out; /* Smooth slide transition */
+    width: 100%;             /* Full width wrapper */
+  }
+
+  /* Base nav button style */
+  .carousel-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(10px);
+    color: #fff;
+
+    z-index: 10;
+    transition: all 0.3s ease;
+  }
+
+  /* Left button */
+  .carousel-prev {
+    left: 16px;
+  }
+
+  /* Right button */
+  .carousel-next {
+    right: 16px;
+  }
+
+  /* Hover effect */
+  .carousel-nav:hover {
+    background: rgba(255, 255, 255, 0.18);
+    transform: translateY(-50%) scale(1.08);
+  }
+
+  /* Icon sizing */
+  .carousel-nav i {
+    font-size: 14px;
+  }
+  /* Carousel indicators */
+  .carousel-indicator {
+    width: 8px;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    transition: all 0.3s ease;
+  }
+
+  .carousel-indicator.active {
+    width: 20px;
+    border-radius: 10px;
+    background: white;
+  }
+</style>
+
+
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  // Projects Impact Carousel Functionality
+  let projectsCurrentSlide = 0;
+  let projectsTotalSlides = 0;
+
+  // Initialize carousel when page loads
+  document.addEventListener('DOMContentLoaded', function() {
+    initializeProjectsCarousel();
+  });
+
+  function initializeProjectsCarousel() {
+    const carousel = document.querySelector('#projectsImpactGallery .impact-carousel');
+    const slides = document.querySelectorAll('#projectsImpactGallery .impact-carousel-slide');
+    const indicators = document.querySelectorAll('#projectsImpactGallery .carousel-indicator');
+
+    if (!carousel || slides.length === 0) return;
+
+    projectsTotalSlides = slides.length;
+
+    // Set initial active indicator
+    if (indicators.length > 0) {
+      indicators[0].classList.add('active');
+    }
+
+    // Auto-advance carousel every 5 seconds
+    setInterval(autoAdvanceProjectsCarousel, 30000);
+  }
+
+  function moveProjectsCarousel(direction) {
+    const carousel = document.querySelector('#projectsImpactGallery .impact-carousel');
+    const indicators = document.querySelectorAll('#projectsImpactGallery .carousel-indicator');
+
+    if (!carousel) return;
+
+    if (direction === 1) {
+      projectsCurrentSlide = (projectsCurrentSlide + 1) % projectsTotalSlides;
+    } else {
+      projectsCurrentSlide = (projectsCurrentSlide - 1 + projectsTotalSlides) % projectsTotalSlides;
+    }
+
+    carousel.style.transform = `translateX(-${projectsCurrentSlide * 100}%)`;
+
+    indicators.forEach((indicator, index) => {
+      indicator.classList.toggle('active', index === projectsCurrentSlide);
+    });
+  }
+
+  function goToProjectsSlide(slideIndex) {
+    const carousel = document.querySelector('#projectsImpactGallery .impact-carousel');
+    const indicators = document.querySelectorAll('#projectsImpactGallery .carousel-indicator');
+    
+    if (!carousel || slideIndex < 0 || slideIndex >= projectsTotalSlides) return;
+    
+    projectsCurrentSlide = slideIndex;
+    
+    // Update carousel position
+    carousel.style.transform = `translateX(-${projectsCurrentSlide * 100}%)`;
+    
+    // Update active indicator
+    indicators.forEach((indicator, index) => {
+      indicator.classList.toggle('active', index === projectsCurrentSlide);
+    });
+  }
+  
+  function autoAdvanceProjectsCarousel() {
+    moveProjectsCarousel(1);
+  }
+  
+  // Impact Details Modal Function
+  function showImpactDetails(id, title, description, clientName, projectValue, impactDate) {
+    // Remove existing modal if any
+    const existingModal = document.getElementById('impactModal');
+    if (existingModal) {
+      existingModal.remove();
+    }
+    
+    const modalHTML = `
+      <div id="impactModal" class="impact-modal">
+        <div class="impact-modal-content">
+          <span class="close-modal" onclick="closeImpactModal()">&times;</span>
+          <h2>${title}</h2>
+          <div class="impact-modal-body">
+            <p><strong>Description:</strong> ${description}</p>
+            ${clientName ? `<p><strong>Client:</strong> ${clientName}</p>` : ''}
+            ${projectValue ? `<p><strong>Project Value:</strong> $${projectValue}</p>` : ''}
+            <p><strong>Date:</strong> ${impactDate}</p>
+          </div>
+        </div>
+      </div>
+    `;
+    
+    // Add modal to page
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+    
+    // Show modal with animation
+    setTimeout(() => {
+      document.getElementById('impactModal').classList.add('show');
+    }, 10);
+  }
+  
+  function closeImpactModal() {
+    const modal = document.getElementById('impactModal');
+    if (modal) {
+      modal.classList.remove('show');
+      setTimeout(() => {
+        modal.remove();
+      }, 300);
+    }
+  }
+  
+  // Close modal when clicking outside
+  document.addEventListener('click', function(event) {
+    const modal = document.getElementById('impactModal');
+    if (modal && event.target === modal) {
+      closeImpactModal();
+    }
+  });
+</script>
+{% endblock %}

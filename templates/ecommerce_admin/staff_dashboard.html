@@ -1,0 +1,274 @@
+{% extends 'ecommerce_admin/staff_base.html' %}
+{% load static %}
+
+{% block title %}Staff Dashboard{% endblock %}
+{% block page_title %}Staff Dashboard{% endblock %}
+
+{% block content %}
+<div class="staff-dashboard">
+    <!-- Quick Stats -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-boxes"></i>
+            </div>
+            <div class="stat-content">
+                <h3>{{ total_products }}</h3>
+                <p>Total Products</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div class="stat-content">
+                <h3>{{ low_stock_count }}</h3>
+                <p>Low Stock Items</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-headset"></i>
+            </div>
+            <div class="stat-content">
+                <h3>{{ pending_support }}</h3>
+                <p>Pending Support</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-shopping-cart"></i>
+            </div>
+            <div class="stat-content">
+                <h3>{{ pending_orders }}</h3>
+                <p>Pending Orders</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stock Management Section -->
+    <div class="dashboard-section">
+        <div class="section-header">
+            <h2><i class="fas fa-boxes"></i> Stock Management</h2>
+                            <a href="{% url 'staff:products' %}" class="btn btn-primary">Manage All Products</a>
+        </div>
+        
+        <div class="stock-overview">
+            <div class="stock-alerts">
+                <h3>Stock Alerts</h3>
+                {% if low_stock_products %}
+                    <div class="alert-list">
+                        {% for product in low_stock_products %}
+                        <div class="alert-item low-stock">
+                            <div class="alert-icon">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                            <div class="alert-content">
+                                <h4>{{ product.name }}</h4>
+                                <p>Current Stock: {{ product.stock_quantity }} | Threshold: 10</p>
+                            </div>
+                            <div class="alert-actions">
+                                <a href="{% url 'staff:products' %}" class="btn btn-sm btn-outline">Update Stock</a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="no-alerts">No low stock alerts at the moment.</p>
+                {% endif %}
+            </div>
+            
+            <div class="stock-actions">
+                <h3>Quick Actions</h3>
+                <div class="action-buttons">
+                    <a href="{% url 'staff:products' %}" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Add New Product
+                    </a>
+                    <a href="{% url 'staff:products' %}" class="btn btn-secondary">
+                        <i class="fas fa-edit"></i> Bulk Stock Update
+                    </a>
+                    <a href="{% url 'staff:products' %}" class="btn btn-outline">
+                        <i class="fas fa-chart-bar"></i> Stock Report
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Customer Support Section -->
+    <div class="dashboard-section">
+        <div class="section-header">
+            <h2><i class="fas fa-headset"></i> Customer Support</h2>
+            <a href="{% url 'staff:support_tickets' %}" class="btn btn-primary">View All Tickets</a>
+        </div>
+        
+        <div class="support-overview">
+            <div class="support-stats">
+                <div class="stat-item">
+                    <span class="stat-number">{{ new_tickets }}</span>
+                    <span class="stat-label">New Tickets</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">{{ in_progress_tickets }}</span>
+                    <span class="stat-label">In Progress</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">{{ resolved_tickets }}</span>
+                    <span class="stat-label">Resolved Today</span>
+                </div>
+            </div>
+            
+            {% if recent_tickets %}
+            <div class="recent-tickets">
+                <h3>Recent Support Tickets</h3>
+                <div class="ticket-list">
+                    {% for ticket in recent_tickets %}
+                    <div class="ticket-item priority-{{ ticket.priority }}">
+                        <div class="ticket-header">
+                            <span class="ticket-id">#{{ ticket.id }}</span>
+                            <span class="ticket-priority {{ ticket.priority }}">{{ ticket.get_priority_display }}</span>
+                            <span class="ticket-status {{ ticket.status }}">{{ ticket.get_status_display }}</span>
+                        </div>
+                        <div class="ticket-content">
+                            <h4>{{ ticket.subject }}</h4>
+                            <p>{{ ticket.message|truncatechars:100 }}</p>
+                            <div class="ticket-meta">
+                                <span><i class="fas fa-user"></i> {{ ticket.customer_name }}</span>
+                                <span><i class="fas fa-clock"></i> {{ ticket.created_at|timesince }} ago</span>
+                            </div>
+                        </div>
+                        <div class="ticket-actions">
+                            <a href="{% url 'staff:support_tickets' %}" class="btn btn-sm btn-outline">View</a>
+                            <a href="{% url 'staff:support_tickets' %}" class="btn btn-sm btn-primary">Reply</a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Order Management Section -->
+    <div class="dashboard-section">
+        <div class="section-header">
+            <h2><i class="fas fa-shopping-cart"></i> Order Management</h2>
+            <a href="{% url 'staff:products' %}" class="btn btn-primary">View All Orders</a>
+        </div>
+        
+        <div class="order-overview">
+            <div class="order-stats">
+                <div class="stat-item">
+                    <span class="stat-number">{{ new_orders }}</span>
+                    <span class="stat-label">New Orders</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">{{ processing_orders }}</span>
+                    <span class="stat-label">Processing</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">{{ shipped_orders }}</span>
+                    <span class="stat-label">Shipped Today</span>
+                </div>
+            </div>
+            
+            {% if recent_orders %}
+            <div class="recent-orders">
+                <h3>Recent Orders</h3>
+                <div class="order-list">
+                    {% for order in recent_orders %}
+                    <div class="order-item status-{{ order.status }}">
+                        <div class="order-header">
+                            <span class="order-id">{{ order.order_id }}</span>
+                            <span class="order-status {{ order.status }}">{{ order.get_status_display }}</span>
+                            <span class="order-amount">₦{{ order.total_amount|floatformat:2 }}</span>
+                        </div>
+                        <div class="order-content">
+                            <h4>{{ order.customer_name }}</h4>
+                            <p>{{ order.items.count }} item(s) | {{ order.created_at|timesince }} ago</p>
+                            <div class="order-items-preview">
+                                {% for item in order.items.all|slice:":3" %}
+                                <span class="item-preview">{{ item.product_name }} ({{ item.quantity }})</span>
+                                {% endfor %}
+                                {% if order.items.count > 3 %}
+                                <span class="item-preview">+{{ order.items.count|add:"-3" }} more</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="order-actions">
+                            <a href="{% url 'staff:products' %}" class="btn btn-sm btn-outline">View</a>
+                            <a href="{% url 'staff:products' %}" class="btn btn-sm btn-primary">Update</a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Quick Actions Panel -->
+    <div class="dashboard-section">
+        <div class="section-header">
+            <h2><i class="fas fa-bolt"></i> Quick Actions</h2>
+        </div>
+        
+        <div class="quick-actions-grid">
+            <div class="action-card">
+                <div class="action-icon">
+                    <i class="fas fa-plus-circle"></i>
+                </div>
+                <h3>Add Product</h3>
+                <p>Create a new product listing</p>
+                <a href="{% url 'staff:products' %}" class="btn btn-primary">Get Started</a>
+            </div>
+            
+            <div class="action-card">
+                <div class="action-icon">
+                    <i class="fas fa-box"></i>
+                </div>
+                <h3>Update Stock</h3>
+                <p>Bulk update product quantities</p>
+                <a href="{% url 'staff:products' %}" class="btn btn-secondary">Update Now</a>
+            </div>
+            
+            <div class="action-card">
+                <div class="action-icon">
+                    <i class="fas fa-headset"></i>
+                </div>
+                <h3>Support Tickets</h3>
+                <p>Handle customer inquiries</p>
+                <a href="{% url 'staff:support_tickets' %}" class="btn btn-primary">View Tickets</a>
+            </div>
+            
+            <div class="action-card">
+                <div class="action-icon">
+                    <i class="fas fa-shipping-fast"></i>
+                </div>
+                <h3>Process Orders</h3>
+                <p>Update order statuses</p>
+                <a href="{% url 'staff:products' %}" class="btn btn-secondary">Manage Orders</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Auto-refresh dashboard every 5 minutes
+    setInterval(function() {
+        location.reload();
+    }, 300000);
+    
+    // Real-time notifications for new orders and support tickets
+    function checkForUpdates() {
+        // This would typically use WebSockets or Server-Sent Events
+        // For now, we'll just show a simple notification
+        console.log('Checking for updates...');
+    }
+    
+    // Check for updates every 30 seconds
+    setInterval(checkForUpdates, 30000);
+</script>
+{% endblock %}

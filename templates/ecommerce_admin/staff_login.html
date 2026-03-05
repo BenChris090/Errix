@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Staff Login - Errix Originals{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <h1>Staff Access</h1>
+    <p>Manage stock, orders & customer support</p>
+  </div>
+</div>
+
+<div class="content-container">
+  <div class="section">
+    <div class="section-header">
+      <h2>Staff Login</h2>
+      <p>Authorized staff only</p>
+    </div>
+
+    <div class="form-container">
+
+      {% if error_message %}
+        <div class="messages">
+          <div class="message error">
+            {{ error_message }}
+          </div>
+        </div>
+      {% endif %}
+
+      {% if success_message %}
+        <div class="messages">
+          <div class="message success">
+            {{ success_message }}
+          </div>
+        </div>
+      {% endif %}
+
+      <form method="post" class="staff-form">
+        {% csrf_token %}
+
+        <div class="form-group">
+          <label for="username">Staff ID *</label>
+          <input
+            type="text"
+            id="username"
+            name="username"
+            placeholder="Enter your staff ID"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password *</label>
+          <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Enter your password"
+            required
+          >
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn-primary">
+            Sign In
+          </button>
+        </div>
+      </form>
+
+      <div class="form-actions">
+        <div class="divider">
+          <span>other access</span>
+        </div>
+
+        <div class="social-login">
+          <a href="{% url 'admin_login' %}" class="btn-primary">
+            <i class="fas fa-user-shield"></i>
+            Admin Login
+          </a>
+
+          <a href="{% url 'index' %}" class="btn-secondary">
+            <i class="fas fa-store"></i>
+            Back to Store
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<style>    
+    .section {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 20px;
+      padding: 3rem;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(20px);
+    }
+    
+    .staff-form {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .form-group label {
+      margin-bottom: 0.75rem;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      opacity: 0.9;
+      color: #ffffff;
+    }
+
+    .form-group input {
+      padding: 1rem 1.25rem;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      font-size: 1rem;
+      color: #ffffff;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      transition: all 0.3s ease;
+    }
+    
+    .form-actions {
+      display: flex;
+      gap: 1.5rem;
+      justify-content: center;
+      margin-top: 2rem;
+    }
+</style>
+{% endblock %}

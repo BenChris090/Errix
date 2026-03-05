@@ -1,0 +1,307 @@
+{% extends 'ecommerce_admin/base.html' %}
+{% load static %}
+
+{% block title %}Add New Impact - Errix Originals Admin{% endblock %}
+
+{% block content %}
+<div class="admin-content">
+    <div class="edit-impact-container">
+        <!-- Form Header -->
+        <div class="form-header">
+            <h1><i class="fas fa-plus-circle"></i> Add New Impact</h1>
+            <p>Create a new impact entry to showcase your achievements and success stories</p>
+        </div>
+        
+        <!-- Impact Form -->
+        <form method="POST" enctype="multipart/form-data" class="impact-form" id="impactForm">
+            {% csrf_token %}
+            
+            <!-- Basic Information Section -->
+            <div class="form-section">
+                <h3 class="section-title">
+                    <i class="fas fa-info-circle"></i>
+                    Basic Information
+                </h3>
+                
+                <div class="form-group">
+                    <label for="{{ form.title.id_for_label }}" class="form-label">
+                        <i class="fas fa-heading"></i> Impact Title *
+                    </label>
+                    {{ form.title }}
+                    {% if form.title.help_text %}
+                        <div class="help-text">{{ form.title.help_text }}</div>
+                    {% endif %}
+                    {% if form.title.errors %}
+                        <div class="form-validation error">{{ form.title.errors.0 }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.description.id_for_label }}" class="form-label">
+                        <i class="fas fa-align-left"></i> Description *
+                    </label>
+                    {{ form.description }}
+                    {% if form.description.help_text %}
+                        <div class="help-text">{{ form.description.help_text }}</div>
+                    {% endif %}
+                    {% if form.description.errors %}
+                        <div class="form-validation error">{{ form.description.errors.0 }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.category.id_for_label }}" class="form-label">
+                        <i class="fas fa-tags"></i> Category *
+                    </label>
+                    {{ form.category }}
+                    {% if form.category.help_text %}
+                        <div class="help-text">{{ form.category.help_text }}</div>
+                    {% endif %}
+                    {% if form.category.errors %}
+                        <div class="form-validation error">{{ form.category.errors.0 }}</div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Visual & Media Section -->
+            <div class="form-section">
+                <h3 class="section-title">
+                    <i class="fas fa-image"></i>
+                    Visual Representation
+                </h3>
+                
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-upload"></i> Impact Image *
+                    </label>
+                    <div class="image-upload-section" id="imageUpload">
+                        <div class="upload-icon">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                        </div>
+                        <div class="upload-text">Click to upload or drag & drop</div>
+                        <div class="upload-hint">PNG, JPG, GIF up to 10MB</div>
+                        {{ form.image }}
+                    </div>
+                    <img id="imagePreview" class="image-preview" alt="Preview" style="display: none;">
+                    {% if form.image.errors %}
+                        <div class="form-validation error">{{ form.image.errors.0 }}</div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Project Details Section -->
+            <div class="form-section">
+                <h3 class="section-title">
+                    <i class="fas fa-project-diagram"></i>
+                    Project Details
+                </h3>
+                
+                <div class="form-group">
+                    <label for="{{ form.impact_date.id_for_label }}" class="form-label">
+                        <i class="fas fa-calendar-alt"></i> Impact Date *
+                    </label>
+                    {{ form.impact_date }}
+                    {% if form.impact_date.help_text %}
+                        <div class="help-text">{{ form.impact_date.help_text }}</div>
+                    {% endif %}
+                    {% if form.impact_date.errors %}
+                        <div class="form-validation error">{{ form.impact_date.errors.0 }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.client_name.id_for_label }}" class="form-label">
+                        <i class="fas fa-user-tie"></i> Client/Organization
+                    </label>
+                    {{ form.client_name }}
+                    {% if form.client_name.help_text %}
+                        <div class="help-text">{{ form.client_name.help_text }}</div>
+                    {% endif %}
+                    {% if form.client_name.errors %}
+                        <div class="form-validation error">{{ form.client_name.errors.0 }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.project_value.id_for_label }}" class="form-label">
+                        <i class="fas fa-dollar-sign"></i> Project Value
+                    </label>
+                    {{ form.project_value }}
+                    {% if form.project_value.help_text %}
+                        <div class="help-text">{{ form.project_value.help_text }}</div>
+                    {% endif %}
+                    {% if form.project_value.errors %}
+                        <div class="form-validation error">{{ form.project_value.errors.0 }}</div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Metrics & Settings Section -->
+            <div class="form-section">
+                <h3 class="section-title">
+                    <i class="fas fa-chart-line"></i>
+                    Metrics & Settings
+                </h3>
+                
+                <div class="metrics-section">
+                    <h4>Key Performance Indicators</h4>
+                    <div class="metrics-grid" id="metricsGrid">
+                        <div class="metric-input">
+                            <input type="text" placeholder="Metric name (e.g., Revenue Increase)" class="metric-name">
+                            <input type="text" placeholder="Value (e.g., 25%)" class="metric-value">
+                        </div>
+                    </div>
+                    <button type="button" class="add-metric-btn" id="addMetricBtn">
+                        <i class="fas fa-plus"></i> Add Another Metric
+                    </button>
+                </div>
+                
+                <div class="form-group" style="margin-top: 1.5rem;">
+                    <label for="{{ form.is_featured.id_for_label }}" class="form-label">
+                        <i class="fas fa-star"></i> Featured Impact
+                    </label>
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        {{ form.is_featured }}
+                        <span style="color: #fff;">Feature this impact on your main showcase</span>
+                    </div>
+                    {% if form.is_featured.help_text %}
+                        <div class="help-text">{{ form.is_featured.help_text }}</div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Form Progress -->
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            
+            <!-- Form Actions -->
+            <div class="form-actions">
+                <a href="{% url 'custom_admin:recent_impact' %}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i>
+                    Cancel
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i>
+                    Create Impact
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('impactForm');
+    const imageUpload = document.getElementById('imageUpload');
+    const imageInput = document.querySelector('input[type="file"]');
+    const imagePreview = document.getElementById('imagePreview');
+    const progressFill = document.getElementById('progressFill');
+    const addMetricBtn = document.getElementById('addMetricBtn');
+    const metricsGrid = document.getElementById('metricsGrid');
+    
+    // Image upload handling
+    imageUpload.addEventListener('click', () => imageInput.click());
+    
+    imageUpload.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        imageUpload.classList.add('dragover');
+    });
+    
+    imageUpload.addEventListener('dragleave', () => {
+        imageUpload.classList.remove('dragover');
+    });
+    
+    imageUpload.addEventListener('drop', (e) => {
+        e.preventDefault();
+        imageUpload.classList.remove('dragover');
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            imageInput.files = files;
+            handleImagePreview(files[0]);
+        }
+    });
+    
+    imageInput.addEventListener('change', (e) => {
+        if (e.target.files.length > 0) {
+            handleImagePreview(e.target.files[0]);
+        }
+    });
+    
+    function handleImagePreview(file) {
+        if (file.type.startsWith('image/')) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                imagePreview.src = e.target.result;
+                imagePreview.style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+    
+    // Metrics handling
+    addMetricBtn.addEventListener('click', () => {
+        const metricInput = document.createElement('div');
+        metricInput.className = 'metric-input';
+        metricInput.innerHTML = `
+            <input type="text" placeholder="Metric name" class="metric-name">
+            <input type="text" placeholder="Value" class="metric-value">
+            <button type="button" class="remove-metric-btn" onclick="this.parentElement.remove()">
+                <i class="fas fa-times"></i>
+            </button>
+        `;
+        metricsGrid.appendChild(metricInput);
+    });
+    
+    // Form progress tracking
+    const formFields = form.querySelectorAll('input, textarea, select');
+    formFields.forEach(field => {
+        field.addEventListener('input', updateProgress);
+        field.addEventListener('change', updateProgress);
+    });
+    
+    function updateProgress() {
+        const filledFields = Array.from(formFields).filter(field => {
+            if (field.type === 'file') return field.files.length > 0;
+            if (field.type === 'checkbox') return field.checked;
+            return field.value.trim() !== '';
+        }).length;
+        
+        const progress = (filledFields / formFields.length) * 100;
+        progressFill.style.width = progress + '%';
+    }
+    
+    // Form submission
+    form.addEventListener('submit', function(e) {
+        // Collect metrics data
+        const metrics = {};
+        const metricInputs = document.querySelectorAll('.metric-input');
+        metricInputs.forEach(input => {
+            const name = input.querySelector('.metric-name').value.trim();
+            const value = input.querySelector('.metric-value').value.trim();
+            if (name && value) {
+                metrics[name] = value;
+            }
+        });
+        
+        // Add metrics to hidden field
+        const metricsField = document.querySelector('input[name="metrics_json"]');
+        if (metricsField) {
+            metricsField.value = JSON.stringify(metrics);
+        }
+        
+        // Show loading state
+        const submitBtn = form.querySelector('button[type="submit"]');
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating...';
+        submitBtn.disabled = true;
+    });
+    
+    // Initialize progress
+    updateProgress();
+});
+</script>
+{% endblock %}
+
+

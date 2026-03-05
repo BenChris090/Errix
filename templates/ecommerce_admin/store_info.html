@@ -1,0 +1,391 @@
+{% extends 'ecommerce_admin/base.html' %}
+{% load static %}
+
+{% block title %}Store Information{% endblock %}
+{% block page_title %}Store Information{% endblock %}
+
+{% block content %}
+<div class="store-info-container">
+    <!-- Header Section -->
+    <div class="page-header">
+        <div class="header-content">
+            <h2>🏪 Store Information</h2>
+            <p>Manage your store details, branding, and business information</p>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-primary" onclick="openEditModal()">
+                <i class="fas fa-edit"></i> Edit Store Info
+            </button>
+        </div>
+    </div>
+
+    <!-- Store Overview -->
+    <div class="store-overview">
+        <div class="store-card">
+            <div class="store-header">
+                <div class="store-logo-section">
+                    {% if store_info.logo %}
+                        <img src="{{ store_info.logo.url }}" alt="Store Logo" class="store-logo">
+                    {% else %}
+                        <div class="store-logo-placeholder">
+                            <i class="fas fa-store"></i>
+                        </div>
+                    {% endif %}
+                    <div class="store-basic-info">
+                        <h3>{{ store_info.store_name|default:"Store Name Not Set" }}</h3>
+                        <p class="store-description">{{ store_info.store_description|default:"No description available" }}</p>
+                    </div>
+                </div>
+                <div class="store-status">
+                    <span class="status-indicator active"></span>
+                    <span class="status-text">Active</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Information Sections -->
+    <div class="info-sections">
+        <!-- Contact Information -->
+        <div class="info-section">
+            <div class="section-header">
+                <h3><i class="fas fa-address-book"></i> Contact Information</h3>
+            </div>
+            <div class="section-content">
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="info-label">Email</span>
+                        <span class="info-value">{{ store_info.contact_email|default:"Not set" }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Phone</span>
+                        <span class="info-value">{{ store_info.contact_phone|default:"Not set" }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Address</span>
+                        <span class="info-value">{{ store_info.address|default:"Not set" }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">City</span>
+                        <span class="info-value">{{ store_info.city|default:"Not set" }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">State</span>
+                        <span class="info-value">{{ store_info.state|default:"Not set" }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Country</span>
+                        <span class="info-value">{{ store_info.country|default:"Not set" }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Postal Code</span>
+                        <span class="info-value">{{ store_info.postal_code|default:"Not set" }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Branding & Customization -->
+        <div class="info-section">
+            <div class="section-header">
+                <h3><i class="fas fa-palette"></i> Branding & Customization</h3>
+            </div>
+            <div class="section-content">
+                <div class="branding-grid">
+                    <div class="color-scheme">
+                        <h4>Color Scheme</h4>
+                        <div class="color-preview">
+                            <div class="color-item">
+                                <span class="color-label">Primary Color</span>
+                                <div class="color-box" style="background-color: {{ store_info.primary_color|default:'#000000' }}"></div>
+                                <span class="color-value">{{ store_info.primary_color|default:"#000000" }}</span>
+                            </div>
+                            <div class="color-item">
+                                <span class="color-label">Secondary Color</span>
+                                <div class="color-box" style="background-color: {{ store_info.secondary_color|default:'#ffffff' }}"></div>
+                                <span class="color-value">{{ store_info.secondary_color|default:"#ffffff" }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="favicon-section">
+                        <h4>Favicon</h4>
+                        {% if store_info.favicon %}
+                            <img src="{{ store_info.favicon.url }}" alt="Favicon" class="favicon-preview">
+                        {% else %}
+                            <div class="favicon-placeholder">
+                                <i class="fas fa-image"></i>
+                                <span>No favicon set</span>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Business Hours -->
+        <div class="info-section">
+            <div class="section-header">
+                <h3><i class="fas fa-clock"></i> Business Hours</h3>
+            </div>
+            <div class="section-content">
+                {% if store_info.business_hours %}
+                    <div class="business-hours">
+                        {% for day, hours in store_info.business_hours.items %}
+                        <div class="day-row">
+                            <span class="day-name">{{ day|title }}</span>
+                            <span class="day-hours">{{ hours }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="no-data">
+                        <i class="fas fa-clock"></i>
+                        <p>Business hours not configured</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Social Media -->
+        <div class="info-section">
+            <div class="section-header">
+                <h3><i class="fas fa-share-alt"></i> Social Media</h3>
+            </div>
+            <div class="section-content">
+                {% if store_info.social_media %}
+                    <div class="social-media-grid">
+                        {% for platform, url in store_info.social_media.items %}
+                        <div class="social-item">
+                            <i class="fab fa-{{ platform }}"></i>
+                            <span class="platform-name">{{ platform|title }}</span>
+                            <a href="{{ url }}" target="_blank" class="social-link">{{ url }}</a>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="no-data">
+                        <i class="fas fa-share-alt"></i>
+                        <p>Social media links not configured</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Store Information Modal -->
+<div id="editStoreModal" class="modal">
+    <div class="modal-content large-modal">
+        <div class="modal-header">
+            <h3>Edit Store Information</h3>
+            <span class="close" onclick="closeModal()">&times;</span>
+        </div>
+        <form id="storeInfoForm" class="modal-form">
+            <div class="form-section">
+                <h4>Basic Information</h4>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="storeName">Store Name *</label>
+                        <input type="text" id="storeName" name="store_name" value="{{ store_info.store_name|default:'' }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="storeDescription">Store Description</label>
+                        <textarea id="storeDescription" name="store_description" rows="3">{{ store_info.store_description|default:'' }}</textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h4>Contact Information</h4>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="contactEmail">Contact Email *</label>
+                        <input type="email" id="contactEmail" name="contact_email" value="{{ store_info.contact_email|default:'' }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="contactPhone">Contact Phone</label>
+                        <input type="tel" id="contactPhone" name="contact_phone" value="{{ store_info.contact_phone|default:'' }}">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h4>Address</h4>
+                <div class="form-group">
+                    <label for="address">Street Address</label>
+                    <textarea id="address" name="address" rows="2">{{ store_info.address|default:'' }}</textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="city">City</label>
+                        <input type="text" id="city" name="city" value="{{ store_info.city|default:'' }}">
+                    </div>
+                    <div class="form-group">
+                        <label for="state">State/Province</label>
+                        <input type="text" id="state" name="state" value="{{ store_info.state|default:'' }}">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="country">Country</label>
+                        <input type="text" id="country" name="country" value="{{ store_info.country|default:'Nigeria' }}">
+                    </div>
+                    <div class="form-group">
+                        <label for="postalCode">Postal Code</label>
+                        <input type="text" id="postalCode" name="postal_code" value="{{ store_info.postal_code|default:'' }}">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h4>Branding</h4>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="primaryColor">Primary Color</label>
+                        <input type="color" id="primaryColor" name="primary_color" value="{{ store_info.primary_color|default:'#000000' }}">
+                    </div>
+                    <div class="form-group">
+                        <label for="secondaryColor">Secondary Color</label>
+                        <input type="color" id="secondaryColor" name="secondary_color" value="{{ store_info.secondary_color|default:'#ffffff' }}">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="storeLogo">Store Logo</label>
+                        <input type="file" id="storeLogo" name="logo" accept="image/*">
+                        {% if store_info.logo %}
+                        <small class="current-file">Current: {{ store_info.logo.name }}</small>
+                        {% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="storeFavicon">Favicon</label>
+                        <input type="file" id="storeFavicon" name="favicon" accept="image/*">
+                        {% if store_info.favicon %}
+                        <small class="current-file">Current: {{ store_info.favicon.name }}</small>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h4>Business Hours</h4>
+                <div class="business-hours-form">
+                    <div class="hours-row">
+                        <span class="day-label">Monday</span>
+                        <input type="time" name="business_hours_monday_start" value="{{ store_info.business_hours.monday.start|default:'' }}">
+                        <span class="time-separator">to</span>
+                        <input type="time" name="business_hours_monday_end" value="{{ store_info.business_hours.monday.end|default:'' }}">
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="business_hours_monday_closed" {% if store_info.business_hours.monday.closed %}checked{% endif %}>
+                            Closed
+                        </label>
+                    </div>
+                    <!-- Repeat for other days -->
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h4>Social Media</h4>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="facebookUrl">Facebook URL</label>
+                        <input type="url" id="facebookUrl" name="social_media_facebook" value="{{ store_info.social_media.facebook|default:'' }}">
+                    </div>
+                    <div class="form-group">
+                        <label for="twitterUrl">Twitter URL</label>
+                        <input type="url" id="twitterUrl" name="social_media_twitter" value="{{ store_info.social_media.twitter|default:'' }}">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="instagramUrl">Instagram URL</label>
+                        <input type="url" id="instagramUrl" name="social_media_instagram" value="{{ store_info.social_media.instagram|default:'' }}">
+                    </div>
+                    <div class="form-group">
+                        <label for="linkedinUrl">LinkedIn URL</label>
+                        <input type="url" id="linkedinUrl" name="social_media_linkedin" value="{{ store_info.social_media.linkedin|default:'' }}">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary">
+                    <span class="btn-text">Save Changes</span>
+                    <span class="btn-loading" style="display: none;">
+                        <i class="fas fa-spinner fa-spin"></i> Saving...
+                    </span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function openEditModal() {
+    document.getElementById('editStoreModal').style.display = 'block';
+}
+
+function closeModal() {
+    document.getElementById('editStoreModal').style.display = 'none';
+}
+
+// Form submission
+document.getElementById('storeInfoForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    const submitBtn = this.querySelector('button[type="submit"]');
+    const btnText = submitBtn.querySelector('.btn-text');
+    const btnLoading = submitBtn.querySelector('.btn-loading');
+    
+    btnText.style.display = 'none';
+    btnLoading.style.display = 'inline-block';
+    
+    fetch('/custom-admin/store-info/update/', {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken')
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        } else {
+            alert('Error saving store information: ' + data.error);
+        }
+    })
+    .finally(() => {
+        btnText.style.display = 'inline-block';
+        btnLoading.style.display = 'none';
+    });
+});
+
+// Utility function to get CSRF token
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+// Close modal when clicking outside
+window.onclick = function(event) {
+    const modal = document.getElementById('editStoreModal');
+    if (event.target === modal) {
+        closeModal();
+    }
+}
+</script>
+{% endblock %}
+

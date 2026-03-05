@@ -1,0 +1,291 @@
+{% extends 'customer/base.html' %}
+{% load static %}
+
+{% block customer_title %}Ticket #{{ ticket.ticket_number }}{% endblock %}
+
+{% block customer_content %}
+<div class="ticket-detail-dashboard">
+  <!-- Back to Dashboard Button -->
+  <div class="back-navigation">
+    <a href="{% url 'customer:dashboard' %}" class="btn btn-outline">
+      <i class="fas fa-arrow-left"></i> Back to Dashboard
+    </a>
+  </div>
+
+  <!-- Back to Support Button -->
+  <div class="back-navigation">
+    <a href="{% url 'customer:support' %}" class="btn btn-outline">
+      <i class="fas fa-arrow-left"></i> Back to Support
+    </a>
+  </div>
+
+  <!-- Ticket Header -->
+  <div class="ticket-header">
+    <div class="ticket-title">
+      <h1>{{ ticket.subject }}</h1>
+      <div class="ticket-meta">
+        <span class="ticket-number">#{{ ticket.ticket_number }}</span>
+        <span class="ticket-status {{ ticket.status }}">{{ ticket.get_status_display }}</span>
+        <span class="ticket-priority {{ ticket.priority }}">{{ ticket.priority|title }}</span>
+        <span class="ticket-date">Created {{ ticket.created_at|date:"M d, Y" }}</span>
+      </div>
+    </div>
+    
+    <div class="ticket-actions">
+      {% if ticket.status != 'closed' and ticket.status != 'resolved' %}
+        <button class="btn-primary" onclick="openReplyModal()">
+          <i class="fas fa-reply"></i> Reply
+        </button>
+      {% else %}
+        <button class="btn-secondary" onclick="reopenTicket()">
+          <i class="fas fa-redo"></i> Reopen
+        </button>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Ticket Details -->
+  <div class="ticket-details">
+    <div class="detail-section">
+      <h3>Category</h3>
+      <p>{{ ticket.category|title }}</p>
+    </div>
+    
+    {% if ticket.assigned_to %}
+    <div class="detail-section">
+      <h3>Assigned To</h3>
+      <p>{{ ticket.assigned_to.get_full_name|default:ticket.assigned_to.username }}</p>
+    </div>
+    {% endif %}
+    
+    <div class="detail-section">
+      <h3>Last Updated</h3>
+      <p>{{ ticket.updated_at|date:"M d, Y H:i" }}</p>
+    </div>
+  </div>
+
+  <!-- Conversation Thread -->
+  <div class="conversation-thread">
+    <h3>Conversation</h3>
+    
+    <!-- Original Message -->
+    <div class="message original-message">
+      <div class="message-header">
+        <div class="message-author">
+          <i class="fas fa-user"></i>
+          <span>{{ ticket.customer.full_name|default:ticket.customer.email }}</span>
+        </div>
+        <div class="message-time">{{ ticket.created_at|date:"M d, Y H:i" }}</div>
+      </div>
+      <div class="message-content">
+        {{ ticket.message|linebreaks }}
+      </div>
+    </div>
+
+    <!-- Replies -->
+    {% for reply in replies %}
+    <div class="message reply-message {% if reply.staff_member %}staff-reply{% else %}customer-reply{% endif %}">
+      <div class="message-header">
+        <div class="message-author">
+          {% if reply.staff_member %}
+            <i class="fas fa-user-tie"></i>
+            <span>{{ reply.staff_member.get_full_name|default:reply.staff_member.username }} (Staff)</span>
+          {% else %}
+            <i class="fas fa-user"></i>
+            <span>{{ ticket.customer.full_name|default:ticket.customer.email }}</span>
+          {% endif %}
+        </div>
+        <div class="message-time">{{ reply.created_at|date:"M d, Y H:i" }}</div>
+      </div>
+      <div class="message-content">
+        {{ reply.message|linebreaks }}
+      </div>
+    </div>
+    {% endfor %}
+
+    <!-- No Replies Yet -->
+    {% if not replies %}
+    <div class="no-replies">
+      <p>No replies yet. Staff will respond to your ticket soon.</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Quick Actions -->
+  {% if ticket.status != 'closed' and ticket.status != 'resolved' %}
+  <div class="quick-actions">
+    <button class="btn-primary" onclick="openReplyModal()">
+      <i class="fas fa-reply"></i> Add Reply
+    </button>
+    <button class="btn-secondary" onclick="closeTicket()">
+      <i class="fas fa-check"></i> Mark as Resolved
+    </button>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Reply Modal -->
+<div class="modal" id="replyModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>Reply to Ticket</h3>
+      <button class="modal-close" onclick="closeReplyModal()">&times;</button>
+    </div>
+    <form class="reply-form" id="replyForm">
+      <div class="form-group">
+        <label for="replyMessage">Your Reply *</label>
+        <textarea id="replyMessage" name="message" rows="4" required placeholder="Type your reply here..."></textarea>
+      </div>
+      
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" onclick="closeReplyModal()">Cancel</button>
+        <button type="submit" class="btn-primary">Send Reply</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+// Ticket detail functionality
+function openReplyModal() {
+  document.getElementById('replyModal').style.display = 'block';
+}
+
+function closeReplyModal() {
+  document.getElementById('replyModal').style.display = 'none';
+  document.getElementById('replyForm').reset();
+}
+
+function reopenTicket() {
+  if (confirm('Are you sure you want to reopen this ticket?')) {
+    // Send request to reopen ticket
+    fetch(`{% url 'customer:support' %}ticket/{{ ticket.id }}/reopen/`, {
+      method: 'POST',
+      headers: {
+        'X-CSRFToken': getCookie('csrftoken')
+      }
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        showNotification(data.message, false);
+        setTimeout(() => location.reload(), 1500);
+      } else {
+        showNotification(data.message, true);
+      }
+    })
+    .catch(error => {
+      console.error('Error:', error);
+      showNotification('Error reopening ticket', true);
+    });
+  }
+}
+
+function closeTicket() {
+  if (confirm('Are you sure you want to mark this ticket as resolved?')) {
+    // Send request to close ticket
+    fetch(`{% url 'customer:support' %}ticket/{{ ticket.id }}/close/`, {
+      method: 'POST',
+      headers: {
+        'X-CSRFToken': getCookie('csrftoken')
+      }
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        showNotification(data.message, false);
+        setTimeout(() => location.reload(), 1500);
+      } else {
+        showNotification(data.message, true);
+      }
+    })
+    .catch(error => {
+      console.error('Error:', error);
+      showNotification('Error closing ticket', true);
+    });
+  }
+}
+
+// Form submission handler
+document.getElementById('replyForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  
+  const formData = new FormData(this);
+  
+  // Show loading state
+  const submitBtn = this.querySelector('button[type="submit"]');
+  const originalText = submitBtn.textContent;
+  submitBtn.textContent = 'Sending...';
+  submitBtn.disabled = true;
+  
+  fetch('{% url "customer:ticket_reply" ticket.id %}', {
+    method: 'POST',
+    body: formData,
+    headers: {
+      'X-CSRFToken': getCookie('csrftoken')
+    }
+  })
+  .then(response => response.json())
+  .then(data => {
+    if (data.success) {
+      showNotification(data.message, false);
+      closeReplyModal();
+      // Reload page to show new reply
+      setTimeout(() => location.reload(), 1500);
+    } else {
+      showNotification(data.message, true);
+    }
+  })
+  .catch(error => {
+    console.error('Error:', error);
+    showNotification('Error sending reply. Please try again.', true);
+  })
+  .finally(() => {
+    submitBtn.textContent = originalText;
+    submitBtn.disabled = false;
+  });
+});
+
+// Utility functions
+function showNotification(message, isError = false) {
+  // Create notification element
+  const notification = document.createElement('div');
+  notification.className = `notification ${isError ? 'error' : 'success'}`;
+  notification.textContent = message;
+  
+  // Add to page
+  document.body.appendChild(notification);
+  
+  // Show notification
+  setTimeout(() => notification.classList.add('show'), 100);
+  
+  // Remove after 5 seconds
+  setTimeout(() => {
+    notification.classList.remove('show');
+    setTimeout(() => notification.remove(), 300);
+  }, 5000);
+}
+
+function getCookie(name) {
+  let cookieValue = null;
+  if (document.cookie && document.cookie !== '') {
+    const cookies = document.cookie.split(';');
+    for (let i = 0; i < cookies.length; i++) {
+      const cookie = cookies[i].trim();
+      if (cookie.substring(0, name.length + 1) === (name + '=')) {
+        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+        break;
+      }
+    }
+  }
+  return cookieValue;
+}
+
+// Close modals when clicking outside
+window.onclick = function(event) {
+  if (event.target.classList.contains('modal')) {
+    event.target.style.display = 'none';
+  }
+}
+</script>
+{% endblock %}

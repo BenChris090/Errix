@@ -1,0 +1,293 @@
+{% extends 'customer/base.html' %}
+{% load static %}
+
+{% block title %}Customer Dashboard - Errix Originals{% endblock %}
+
+{% block content %}
+<div class="admin-container customer-dashboard">
+  <!-- Error Messages -->
+  {% if messages %}
+    <div class="messages">
+      {% for message in messages %}
+        <div class="message {% if message.tags %}{{ message.tags }}{% endif %}">
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+  
+  <!-- Dashboard Header -->
+  <div class="dashboard-header">
+    <h1>Welcome back, {{ customer.first_name|default:customer.email }}!</h1>
+    <p>Manage your orders, support tickets, and account settings</p>
+  </div>
+
+  <!-- Quick Stats -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon active">
+        <i class="fas fa-shopping-bag"></i>
+      </div>
+      <div class="stat-content">
+        <h3>{{ orders_count|default:0 }}</h3>
+        <p>Total Orders</p>
+      </div>
+    </div>
+    
+    <div class="stat-card">
+      <div class="stat-icon">
+        <i class="fas fa-heart"></i>
+      </div>
+      <div class="stat-content">
+        <h3>{{ wishlist_count|default:0 }}</h3>
+        <p>Wishlist Items</p>
+      </div>
+    </div>
+    
+    <div class="stat-card">
+      <div class="stat-icon scheduled">
+        <i class="fas fa-ticket-alt"></i>
+      </div>
+      <div class="stat-content">
+        <h3>{{ support_tickets_count|default:0 }}</h3>
+        <p>Support Tickets</p>
+      </div>
+    </div>
+    
+    <div class="stat-card">
+      <div class="stat-icon completed">
+        <i class="fas fa-star"></i>
+      </div>
+      <div class="stat-content">
+        <h3>{{ total_spent|default:0|floatformat:2 }}</h3>
+        <p>Total Spent (₦)</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content Grid -->
+  <div class="dashboard-grid">
+    <!-- Recent Orders -->
+    <div class="dashboard-section">
+      <div class="section-header">
+        <h2><i class="fas fa-shopping-bag"></i> Recent Orders</h2>
+        <a href="{% url 'customer:orders' %}" class="btn btn-outline">View All</a>
+      </div>
+      
+      {% if recent_orders %}
+        <div class="card-grid">
+          {% for order in recent_orders %}
+            <div class="card">
+              <div class="card-header">
+                <div class="order-info">
+                  <h4>Order #{{ order.id }}</h4>
+                  <span class="badge badge-{{ order.status|lower }}">{{ order.get_status_display }}</span>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="order-details">
+                  <p><strong>Date:</strong> {{ order.created_at|date:"M d, Y" }}</p>
+                  <p><strong>Total:</strong> ₦{{ order.total_amount|floatformat:2 }}</p>
+                </div>
+              </div>
+              <div class="card-actions">
+                <a href="{% url 'customer:order_detail' order.id %}" class="btn btn-secondary">View Details</a>
+                {% if order.status == 'pending' %}
+                  <button class="btn btn-danger" onclick="cancelOrder('{{ order.id }}')">Cancel Order</button>
+                {% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <div class="stat-icon">
+            <i class="fas fa-shopping-bag"></i>
+          </div>
+          <h3>No Orders Yet</h3>
+          <p>Start shopping to see your orders here</p>
+          <a href="{% url 'shop_page' %}" class="btn btn-primary">Start Shopping</a>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Support Tickets -->
+    <div class="dashboard-section">
+      <div class="section-header">
+        <h2><i class="fas fa-ticket-alt"></i> Support Tickets</h2>
+        <a href="{% url 'customer:support' %}" class="btn btn-primary">New Ticket</a>
+      </div>
+      
+      {% if support_tickets %}
+        <div class="tickets-list">
+          {% for ticket in support_tickets %}
+            <div class="ticket-card">
+              <div class="ticket-header">
+                <div class="ticket-subject">{{ ticket.subject }}</div>
+                <div class="ticket-status {{ ticket.status|lower }}">{{ ticket.get_status_display }}</div>
+              </div>
+              <div class="ticket-details">
+                <div class="ticket-date">{{ ticket.created_at|date:"M d, Y" }}</div>
+                <div class="ticket-priority {{ ticket.priority|lower }}">{{ ticket.get_priority_display }}</div>
+              </div>
+              <div class="ticket-actions">
+                <a href="{% url 'customer:ticket_detail' ticket.id %}" class="btn btn-secondary">View</a>
+                {% if ticket.status == 'open' %}
+                  <a href="{% url 'customer:ticket_detail' ticket.id %}" class="btn btn-primary">Reply</a>
+                {% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <i class="fas fa-ticket-alt"></i>
+          <h3>No Support Tickets</h3>
+          <p>Need help? Create a support ticket</p>
+          <a href="{% url 'customer:support' %}" class="btn btn-primary">Create Ticket</a>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Wishlist -->
+    <div class="dashboard-section">
+      <div class="section-header">
+        <h2><i class="fas fa-heart"></i> Wishlist</h2>
+        <a href="{% url 'customer:wishlist' %}" class="btn btn-outline">View All</a>
+      </div>
+      
+      {% if wishlist_items %}
+        <div class="card-grid">
+          {% for item in wishlist_items %}
+            <div class="card">
+              <div class="card-header">
+                <h4>{{ item.product.name }}</h4>
+                <span class="badge badge-active">Wishlist</span>
+              </div>
+              <div class="card-body">
+                <div class="item-image">
+                  {% if item.product.image %}
+                    <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" style="width: 100%; height: 150px; object-fit: cover; border-radius: 8px;">
+                  {% else %}
+                    <div class="placeholder-image" style="width: 100%; height: 150px; background: rgba(255,255,255,0.1); border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                      <i class="fas fa-image" style="font-size: 2rem; color: rgba(255,255,255,0.5);"></i>
+                    </div>
+                  {% endif %}
+                </div>
+                <p class="price" style="font-size: 1.2rem; font-weight: 600; color: var(--primary-white); margin: 1rem 0;">₦{{ item.product.price|floatformat:2 }}</p>
+              </div>
+              <div class="card-actions">
+                <button class="btn btn-primary" onclick="addToCart('{{ item.product.id }}')">Add to Cart</button>
+                <button class="btn btn-outline" onclick="removeFromWishlist('{{ item.product.id }}')">Remove</button>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <div class="stat-icon">
+            <i class="fas fa-heart"></i>
+          </div>
+          <h3>Wishlist Empty</h3>
+          <p>Save products you love to your wishlist</p>
+          <a href="{% url 'shop_page' %}" class="btn btn-primary">Browse Products</a>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="dashboard-section">
+      <div class="section-header">
+        <h2><i class="fas fa-bolt"></i> Quick Actions</h2>
+      </div>
+      
+      <div class="stats-grid">
+        <a href="{% url 'customer:profile' %}" class="stat-card quick-action-card">
+          <div class="action-icon">
+            <i class="fas fa-user-edit"></i>
+          </div>
+          <h4>Edit Profile</h4>
+          <p>Update your personal information</p>
+        </a>
+        
+        <a href="{% url 'shop_page' %}" class="stat-card quick-action-card">
+          <div class="action-icon">
+            <i class="fas fa-shopping-cart"></i>
+          </div>
+          <h4>Continue Shopping</h4>
+          <p>Browse our latest products</p>
+        </a>
+        
+        <a href="{% url 'customer:support' %}" class="stat-card quick-action-card">
+          <div class="action-icon">
+            <i class="fas fa-headset"></i>
+          </div>
+          <h4>Get Help</h4>
+          <p>Contact customer support</p>
+        </a>
+        
+        <a href="{% url 'customer:orders' %}" class="stat-card quick-action-card">
+          <div class="action-icon">
+            <i class="fas fa-list-alt"></i>
+          </div>
+          <h4>Order History</h4>
+          <p>View all your orders</p>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Order cancellation function
+function cancelOrder(orderId) {
+  if (confirm('Are you sure you want to cancel this order?')) {
+    fetch(`/api/orders/${orderId}/cancel/`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': getCookie('csrftoken')
+      }
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        showNotification('Order cancelled successfully!');
+        setTimeout(() => location.reload(), 1500);
+      } else {
+        showNotification(data.message || 'Error cancelling order', true);
+      }
+    })
+    .catch(error => {
+      showNotification('Error cancelling order', true);
+      console.error('Error:', error);
+    });
+  }
+}
+
+// Utility functions
+function showNotification(message, isError = false) {
+  // Implementation from your existing notification system
+  console.log(message);
+}
+
+function getCookie(name) {
+  let cookieValue = null;
+  if (document.cookie && document.cookie !== '') {
+    const cookies = document.cookie.split(';');
+    for (let i = 0; i < cookies.length; i++) {
+      const cookie = cookies[i].trim();
+      if (cookie.substring(0, name.length + 1) === (name + '=')) {
+        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+        break;
+      }
+    }
+  }
+  return cookieValue;
+}
+</script>
+{% endblock %}

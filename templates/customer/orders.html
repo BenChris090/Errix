@@ -1,0 +1,397 @@
+{% extends 'customer/base.html' %}
+{% load static %}
+
+{% block title %}My Orders - Errix Originals{% endblock %}
+
+{% block content %}
+<div class="orders-page">
+  <!-- Page Header -->
+  <div class="page-header">
+    <h1>My Orders</h1>
+    <p>Track your order history and manage your purchases</p>
+  </div>
+
+  <!-- Back to Dashboard Button -->
+  <div class="back-navigation">
+    <a href="{% url 'customer:dashboard' %}" class="btn btn-outline">
+      <i class="fas fa-arrow-left"></i> Back to Dashboard
+    </a>
+  </div>
+
+  <!-- Order Filters -->
+  <div class="filters-section">
+    <div class="filter-group">
+      <label for="statusFilter">Filter by Status:</label>
+      <select id="statusFilter" onchange="filterOrders()">
+        <option value="">All Orders</option>
+        <option value="pending">Pending</option>
+        <option value="processing">Processing</option>
+        <option value="shipped">Shipped</option>
+        <option value="delivered">Delivered</option>
+        <option value="cancelled">Cancelled</option>
+        <option value="refunded">Refunded</option>
+      </select>
+    </div>
+    
+    <div class="filter-group">
+      <label for="dateFilter">Filter by Date:</label>
+      <select id="dateFilter" onchange="filterOrders()">
+        <option value="">All Time</option>
+        <option value="7">Last 7 Days</option>
+        <option value="30">Last 30 Days</option>
+        <option value="90">Last 3 Months</option>
+        <option value="365">Last Year</option>
+      </select>
+    </div>
+    
+    <div class="search-group">
+      <input type="text" id="orderSearch" placeholder="Search orders..." onkeyup="filterOrders()">
+      <i class="fas fa-search"></i>
+    </div>
+  </div>
+
+  <!-- Orders List -->
+  <div class="orders-container">
+    {% if orders %}
+      <div class="orders-grid" id="ordersGrid">
+        {% for order in orders %}
+          <div class="order-card" data-status="{{ order.status }}" data-date="{{ order.created_at|date:'Y-m-d' }}" data-id="{{ order.id }}">
+            <div class="order-header">
+              <div class="order-number">#{{ order.id }}</div>
+              <div class="order-status {{ order.status|lower }}">
+                <span class="status-dot"></span>
+                {{ order.get_status_display }}
+              </div>
+            </div>
+            
+            <div class="order-info">
+              <div class="order-date">
+                <i class="fas fa-calendar"></i>
+                {{ order.created_at|date:"M d, Y" }}
+              </div>
+              <div class="order-total">
+                <i class="fas fa-money-bill"></i>
+                ₦{{ order.total_amount|floatformat:2 }}
+              </div>
+              <div class="order-items">
+                <i class="fas fa-box"></i>
+                {{ order.items.count }} item{{ order.items.count|pluralize }}
+              </div>
+            </div>
+            
+            <div class="order-preview">
+              {% for item in order.items.all|slice:":3" %}
+                <div class="order-item-preview">
+                  {% if item.product.image %}
+                    <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">
+                  {% else %}
+                    <div class="item-placeholder">
+                      <i class="fas fa-image"></i>
+                    </div>
+                  {% endif %}
+                  <span>{{ item.product.name|truncatechars:20 }}</span>
+                </div>
+              {% endfor %}
+              {% if order.items.count > 3 %}
+                <div class="more-items">+{{ order.items.count|add:"-3" }} more</div>
+              {% endif %}
+            </div>
+            
+            <div class="order-actions">
+              <a href="{% url 'customer_order_detail' order.id %}" class="btn-primary">View Details</a>
+              {% if order.status == 'pending' %}
+                <button class="btn-secondary" onclick="cancelOrder('{{ order.id }}')">Cancel</button>
+              {% elif order.status == 'delivered' %}
+                <button class="btn-secondary" onclick="requestRefund('{{ order.id }}')">Request Refund</button>
+              {% endif %}
+            </div>
+            
+            {% if order.tracking_number %}
+              <div class="tracking-info">
+                <i class="fas fa-truck"></i>
+                <span>Tracking: {{ order.tracking_number }}</span>
+              </div>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+      
+      <!-- Pagination -->
+      {% if orders.has_other_pages %}
+        <div class="pagination">
+          {% if orders.has_previous %}
+            <a href="?page={{ orders.previous_page_number }}" class="page-link">
+              <i class="fas fa-chevron-left"></i>
+            </a>
+          {% endif %}
+          
+          {% for num in orders.paginator.page_range %}
+            {% if orders.number == num %}
+              <span class="page-link active">{{ num }}</span>
+            {% elif num > orders.number|add:'-3' and num < orders.number|add:'3' %}
+              <a href="?page={{ num }}" class="page-link">{{ num }}</a>
+            {% endif %}
+          {% endfor %}
+          
+          {% if orders.has_next %}
+            <a href="?page={{ orders.next_page_number }}" class="page-link">
+              <i class="fas fa-chevron-right"></i>
+            </a>
+          {% endif %}
+        </div>
+      {% endif %}
+      
+    {% else %}
+      <div class="empty-state">
+        <i class="fas fa-shopping-bag"></i>
+        <h3>No Orders Found</h3>
+        <p>You haven't placed any orders yet. Start shopping to see your order history here.</p>
+        <a href="{% url 'shop_page' %}" class="btn-primary">Start Shopping</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Cancel Order Confirmation Modal -->
+<div id="cancelOrderModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>Cancel Order</h3>
+      <button class="close-btn" onclick="closeCancelModal()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    
+    <div class="modal-body">
+      <p>Are you sure you want to cancel this order?</p>
+      <p><strong>Order #<span id="cancelOrderId"></span></strong></p>
+      <p>This action cannot be undone.</p>
+    </div>
+    
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeCancelModal()">Keep Order</button>
+      <button class="btn-primary" onclick="confirmCancelOrder()">Cancel Order</button>
+    </div>
+  </div>
+</div>
+
+<!-- Refund Request Modal -->
+<div id="refundModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>Request Refund</h3>
+      <button class="close-btn" onclick="closeRefundModal()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    
+    <form id="refundForm" class="refund-form">
+      <div class="form-group">
+        <label for="refundReason">Reason for Refund</label>
+        <select id="refundReason" name="reason" required>
+          <option value="">Select a reason</option>
+          <option value="defective">Product is defective</option>
+          <option value="wrong_item">Wrong item received</option>
+          <option value="damaged">Item damaged during shipping</option>
+          <option value="not_as_described">Not as described</option>
+          <option value="size_issue">Size doesn't fit</option>
+          <option value="other">Other reason</option>
+        </select>
+      </div>
+      
+      <div class="form-group">
+        <label for="refundDescription">Description</label>
+        <textarea id="refundDescription" name="description" rows="4" required placeholder="Please describe the issue in detail..."></textarea>
+      </div>
+      
+      <div class="form-group">
+        <label for="refundAmount">Refund Amount</label>
+        <input type="text" id="refundAmount" name="amount" readonly>
+        <small>Full order amount will be refunded</small>
+      </div>
+      
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" onclick="closeRefundModal()">Cancel</button>
+        <button type="submit" class="btn-primary">Submit Refund Request</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let currentCancelOrderId = null;
+let currentRefundOrderId = null;
+
+// Filter orders based on selected criteria
+function filterOrders() {
+  const statusFilter = document.getElementById('statusFilter').value;
+  const dateFilter = document.getElementById('dateFilter').value;
+  const searchTerm = document.getElementById('orderSearch').value.toLowerCase();
+  
+  const orderCards = document.querySelectorAll('.order-card');
+  
+  orderCards.forEach(card => {
+    let show = true;
+    
+    // Status filter
+    if (statusFilter && card.dataset.status !== statusFilter) {
+      show = false;
+    }
+    
+    // Date filter
+    if (dateFilter) {
+      const orderDate = new Date(card.dataset.date);
+      const today = new Date();
+      const diffTime = Math.abs(today - orderDate);
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      
+      if (diffDays > parseInt(dateFilter)) {
+        show = false;
+      }
+    }
+    
+    // Search filter
+    if (searchTerm) {
+      const orderId = card.dataset.id;
+      if (!orderId.includes(searchTerm)) {
+        show = false;
+      }
+    }
+    
+    card.style.display = show ? 'block' : 'none';
+  });
+}
+
+// Cancel order functions
+function cancelOrder(orderId) {
+  currentCancelOrderId = orderId;
+  document.getElementById('cancelOrderId').textContent = orderId;
+  document.getElementById('cancelOrderModal').style.display = 'flex';
+}
+
+function closeCancelModal() {
+  document.getElementById('cancelOrderModal').style.display = 'none';
+  currentCancelOrderId = null;
+}
+
+function confirmCancelOrder() {
+  if (!currentCancelOrderId) return;
+  
+  fetch(`/api/orders/${currentCancelOrderId}/cancel/`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-CSRFToken': getCookie('csrftoken')
+    }
+  })
+  .then(response => response.json())
+  .then(data => {
+    if (data.success) {
+      showNotification('Order cancelled successfully!');
+      closeCancelModal();
+      // Reload page to show updated status
+      setTimeout(() => location.reload(), 1500);
+    } else {
+      showNotification(data.message || 'Error cancelling order', true);
+    }
+  })
+  .catch(error => {
+    showNotification('Error cancelling order', true);
+    console.error('Error:', error);
+  });
+}
+
+// Refund request functions
+function requestRefund(orderId) {
+  currentRefundOrderId = orderId;
+  // Get order amount from the card
+  const orderCard = document.querySelector(`[data-id="${orderId}"]`);
+  const amountText = orderCard.querySelector('.order-total').textContent;
+  const amount = amountText.replace('₦', '').trim();
+  
+  document.getElementById('refundAmount').value = `₦${amount}`;
+  document.getElementById('refundModal').style.display = 'flex';
+}
+
+function closeRefundModal() {
+  document.getElementById('refundModal').style.display = 'none';
+  document.getElementById('refundForm').reset();
+  currentRefundOrderId = null;
+}
+
+// Handle refund form submission
+document.getElementById('refundForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  
+  if (!currentRefundOrderId) return;
+  
+  const formData = new FormData(this);
+  const refundData = {
+    reason: formData.get('reason'),
+    description: formData.get('description'),
+    amount: formData.get('amount').replace('₦', '')
+  };
+  
+  fetch(`/api/orders/${currentRefundOrderId}/refund/`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-CSRFToken': getCookie('csrftoken')
+    },
+    body: JSON.stringify(refundData)
+  })
+  .then(response => response.json())
+  .then(data => {
+    if (data.success) {
+      showNotification('Refund request submitted successfully!');
+      closeRefundModal();
+      // Reload page to show updated status
+      setTimeout(() => location.reload(), 1500);
+    } else {
+      showNotification(data.message || 'Error submitting refund request', true);
+    }
+  })
+  .catch(error => {
+    showNotification('Error submitting refund request', true);
+    console.error('Error:', error);
+  });
+});
+
+// Utility functions
+function showNotification(message, isError = false) {
+  // Implementation from your existing notification system
+  console.log(message);
+}
+
+function getCookie(name) {
+  let cookieValue = null;
+  if (document.cookie && document.cookie !== '') {
+    const cookies = document.cookie.split(';');
+    for (let i = 0; i < cookies.length; i++) {
+      const cookie = cookies[i].trim();
+      if (cookie.substring(0, name.length + 1) === (name + '=')) {
+        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+        break;
+      }
+    }
+  }
+  return cookieValue;
+}
+
+// Close modals when clicking outside
+window.onclick = function(event) {
+  const cancelModal = document.getElementById('cancelOrderModal');
+  const refundModal = document.getElementById('refundModal');
+  
+  if (event.target === cancelModal) {
+    closeCancelModal();
+  }
+  if (event.target === refundModal) {
+    closeRefundModal();
+  }
+}
+</script>
+{% endblock %}
+

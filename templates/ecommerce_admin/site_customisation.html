@@ -1,0 +1,478 @@
+{% extends 'ecommerce_admin/base.html' %}
+{% load static %}
+{% block title %}Site Customisation{% endblock %}
+{% block page_title %}Site Customisation{% endblock %}
+{% block content %}
+<div class="site-customisation-container">
+    <!-- Header Section -->
+    <div class="page-header">
+        <div class="header-content">
+            <h2>🎨 Site Customisation</h2>
+            <p>Customize the look, feel, and branding of your ecommerce platform</p>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-primary" onclick="saveCustomisation()">
+                <i class="fas fa-save"></i> Save Changes
+            </button>
+            <button class="btn btn-secondary" onclick="previewChanges()">
+                <i class="fas fa-eye"></i> Preview
+            </button>
+        </div>
+    </div>
+
+    <!-- Customisation Tabs -->
+    <div class="customisation-tabs">
+        <div class="tab-nav">
+            <button class="tab-btn active" data-tab="branding">Branding</button>
+            <button class="tab-btn" data-tab="colors">Colors</button>
+            <button class="tab-btn" data-tab="typography">Typography</button>
+            <button class="tab-btn" data-tab="layout">Layout</button>
+            <button class="tab-btn" data-tab="content">Content</button>
+        </div>
+
+        <!-- Branding Tab -->
+        <div class="tab-content active" id="branding">
+            <div class="customisation-section">
+                <h3><i class="fas fa-palette"></i> Brand Identity</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="site_logo">Site Logo</label>
+                        <div class="logo-upload">
+                            <div class="logo-preview" id="logoPreview">
+                                <img src="{% static 'img/logo-placeholder.png' %}" alt="Logo Preview" id="logoImage">
+                            </div>
+                            <input type="file" id="site_logo" name="site_logo" accept="image/*" onchange="previewLogo(this)">
+                            <button type="button" class="btn btn-outline" onclick="document.getElementById('site_logo').click()">
+                                <i class="fas fa-upload"></i> Upload Logo
+                            </button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="site_favicon">Favicon</label>
+                        <div class="favicon-upload">
+                            <div class="favicon-preview" id="faviconPreview">
+                                <img src="{% static 'img/favicon-placeholder.png' %}" alt="Favicon Preview" id="faviconImage">
+                            </div>
+                            <input type="file" id="site_favicon" name="site_favicon" accept="image/*" onchange="previewFavicon(this)">
+                            <button type="button" class="btn btn-outline" onclick="document.getElementById('site_favicon').click()">
+                                <i class="fas fa-upload"></i> Upload Favicon
+                            </button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="brand_name">Brand Name</label>
+                        <input type="text" id="brand_name" name="brand_name" value="Errix Originals" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="brand_tagline">Brand Tagline</label>
+                        <input type="text" id="brand_tagline" name="brand_tagline" value="Authentic Craftsmanship, Premium Quality" class="form-control">
+                    </div>
+                </div>
+            </div>
+
+            <div class="customisation-section">
+                <h3><i class="fas fa-images"></i> Hero Section</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="hero_title">Hero Title</label>
+                        <input type="text" id="hero_title" name="hero_title" value="Discover Handcrafted Excellence" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="hero_subtitle">Hero Subtitle</label>
+                        <textarea id="hero_subtitle" name="hero_subtitle" class="form-control" rows="2">Premium handmade products crafted with passion and dedication</textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="hero_image">Hero Background Image</label>
+                        <div class="image-upload">
+                            <div class="image-preview" id="heroImagePreview">
+                                <img src="{% static 'img/hero-placeholder.jpg' %}" alt="Hero Image Preview" id="heroImage">
+                            </div>
+                            <input type="file" id="hero_image" name="hero_image" accept="image/*" onchange="previewHeroImage(this)">
+                            <button type="button" class="btn btn-outline" onclick="document.getElementById('hero_image').click()">
+                                <i class="fas fa-upload"></i> Upload Image
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Colors Tab -->
+        <div class="tab-content" id="colors">
+            <div class="customisation-section">
+                <h3><i class="fas fa-palette"></i> Color Scheme</h3>
+                <div class="color-scheme">
+                    <div class="color-item">
+                        <label for="primary_color">Primary Color</label>
+                        <div class="color-picker">
+                            <input type="color" id="primary_color" name="primary_color" value="#2563eb">
+                            <span class="color-value">#2563eb</span>
+                        </div>
+                    </div>
+                    <div class="color-item">
+                        <label for="secondary_color">Secondary Color</label>
+                        <div class="color-picker">
+                            <input type="color" id="secondary_color" name="secondary_color" value="#7c3aed">
+                            <span class="color-value">#7c3aed</span>
+                        </div>
+                    </div>
+                    <div class="color-item">
+                        <label for="accent_color">Accent Color</label>
+                        <div class="color-picker">
+                            <input type="color" id="accent_color" name="accent_color" value="#f59e0b">
+                            <span class="color-value">#f59e0b</span>
+                        </div>
+                    </div>
+                    <div class="color-item">
+                        <label for="success_color">Success Color</label>
+                        <div class="color-picker">
+                            <input type="color" id="success_color" name="success_color" value="#10b981">
+                            <span class="color-value">#10b981</span>
+                        </div>
+                    </div>
+                    <div class="color-item">
+                        <label for="warning_color">Warning Color</label>
+                        <div class="color-picker">
+                            <input type="color" id="warning_color" name="warning_color" value="#f59e0b">
+                            <span class="color-value">#f59e0b</span>
+                        </div>
+                    </div>
+                    <div class="color-item">
+                        <label for="error_color">Error Color</label>
+                        <div class="color-picker">
+                            <input type="color" id="error_color" name="error_color" value="#ef4444">
+                            <span class="color-value">#ef4444</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="customisation-section">
+                <h3><i class="fas fa-brush"></i> Background & Borders</h3>
+                <div class="form-grid">
+                    <div class="color-item">
+                        <label for="background_color">Background Color</label>
+                        <div class="color-picker">
+                            <input type="color" id="background_color" name="background_color" value="#ffffff">
+                            <span class="color-value">#ffffff</span>
+                        </div>
+                    </div>
+                    <div class="color-item">
+                        <label for="surface_color">Surface Color</label>
+                        <div class="color-picker">
+                            <input type="color" id="surface_color" name="surface_color" value="#f8fafc">
+                            <span class="color-value">#f8fafc</span>
+                        </div>
+                    </div>
+                    <div class="color-item">
+                        <label for="border_color">Border Color</label>
+                        <div class="color-picker">
+                            <input type="color" id="border_color" name="border_color" value="#e2e8f0">
+                            <span class="color-value">#e2e8f0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Typography Tab -->
+        <div class="tab-content" id="typography">
+            <div class="customisation-section">
+                <h3><i class="fas fa-font"></i> Font Settings</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="heading_font">Heading Font</label>
+                        <select id="heading_font" name="heading_font" class="form-control">
+                            <option value="Inter" selected>Inter</option>
+                            <option value="Poppins">Poppins</option>
+                            <option value="Roboto">Roboto</option>
+                            <option value="Open Sans">Open Sans</option>
+                            <option value="Montserrat">Montserrat</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="body_font">Body Font</label>
+                        <select id="body_font" name="body_font" class="form-control">
+                            <option value="Inter" selected>Inter</option>
+                            <option value="Poppins">Poppins</option>
+                            <option value="Roboto">Roboto</option>
+                            <option value="Open Sans">Open Sans</option>
+                            <option value="Source Sans Pro">Source Sans Pro</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="base_font_size">Base Font Size (px)</label>
+                        <input type="number" id="base_font_size" name="base_font_size" value="16" class="form-control" min="12" max="20">
+                    </div>
+                    <div class="form-group">
+                        <label for="line_height">Line Height</label>
+                        <input type="number" id="line_height" name="line_height" value="1.6" class="form-control" min="1.2" max="2.0" step="0.1">
+                    </div>
+                </div>
+            </div>
+
+            <div class="customisation-section">
+                <h3><i class="fas fa-text-height"></i> Font Weights</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="heading_weight">Heading Weight</label>
+                        <select id="heading_weight" name="heading_weight" class="form-control">
+                            <option value="600" selected>600 (Semi-bold)</option>
+                            <option value="700">700 (Bold)</option>
+                            <option value="800">800 (Extra-bold)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="body_weight">Body Weight</label>
+                        <select id="body_weight" name="body_weight" class="form-control">
+                            <option value="400" selected>400 (Regular)</option>
+                            <option value="500">500 (Medium)</option>
+                            <option value="600">600 (Semi-bold)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Layout Tab -->
+        <div class="tab-content" id="layout">
+            <div class="customisation-section">
+                <h3><i class="fas fa-columns"></i> Page Layout</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="container_width">Container Width</label>
+                        <select id="container_width" name="container_width" class="form-control">
+                            <option value="1200" selected>1200px (Default)</option>
+                            <option value="1400">1400px (Wide)</option>
+                            <option value="1000">1000px (Narrow)</option>
+                            <option value="fluid">Fluid (100%)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="sidebar_position">Sidebar Position</label>
+                        <select id="sidebar_position" name="sidebar_position" class="form-control">
+                            <option value="left" selected>Left</option>
+                            <option value="right">Right</option>
+                            <option value="none">No Sidebar</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="grid_columns">Product Grid Columns</label>
+                        <select id="grid_columns" name="grid_columns" class="form-control">
+                            <option value="3" selected>3 Columns</option>
+                            <option value="4">4 Columns</option>
+                            <option value="5">5 Columns</option>
+                            <option value="6">6 Columns</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="card_style">Card Style</label>
+                        <select id="card_style" name="card_style" class="form-control">
+                            <option value="elevated" selected>Elevated</option>
+                            <option value="outlined">Outlined</option>
+                            <option value="flat">Flat</option>
+                            <option value="glass">Glass Morphism</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="customisation-section">
+                <h3><i class="fas fa-mobile-alt"></i> Responsive Design</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="mobile_first">Mobile-First Design</label>
+                        <div class="toggle-switch">
+                            <input type="checkbox" id="mobile_first" name="mobile_first" checked>
+                            <label for="mobile_first"></label>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="touch_friendly">Touch-Friendly Interface</label>
+                        <div class="toggle-switch">
+                            <input type="checkbox" id="touch_friendly" name="touch_friendly" checked>
+                            <label for="touch_friendly"></label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Content Tab -->
+        <div class="tab-content" id="content">
+            <div class="customisation-section">
+                <h3><i class="fas fa-file-alt"></i> Content Blocks</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="show_announcement">Show Announcement Bar</label>
+                        <div class="toggle-switch">
+                            <input type="checkbox" id="show_announcement" name="show_announcement" checked>
+                            <label for="show_announcement"></label>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="announcement_text">Announcement Text</label>
+                        <input type="text" id="announcement_text" name="announcement_text" value="🎉 Free shipping on orders over $50! Limited time offer." class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="show_featured_products">Show Featured Products</label>
+                        <div class="toggle-switch">
+                            <input type="checkbox" id="show_featured_products" name="show_featured_products" checked>
+                            <label for="show_featured_products"></label>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="show_testimonials">Show Testimonials</label>
+                        <div class="toggle-switch">
+                            <input type="checkbox" id="show_testimonials" name="show_testimonials" checked>
+                            <label for="show_testimonials"></label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="customisation-section">
+                <h3><i class="fas fa-language"></i> Language & Localization</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="default_language">Default Language</label>
+                        <select id="default_language" name="default_language" class="form-control">
+                            <option value="en" selected>English</option>
+                            <option value="es">Spanish</option>
+                            <option value="fr">French</option>
+                            <option value="de">German</option>
+                            <option value="hi">Hindi</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="date_format">Date Format</label>
+                        <select id="date_format" name="date_format" class="form-control">
+                            <option value="MM/DD/YYYY" selected>MM/DD/YYYY</option>
+                            <option value="DD/MM/YYYY">DD/MM/YYYY</option>
+                            <option value="YYYY-MM-DD">YYYY-MM-DD</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="time_format">Time Format</label>
+                        <select id="time_format" name="time_format" class="form-control">
+                            <option value="12" selected>12-hour</option>
+                            <option value="24">24-hour</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Save Status -->
+    <div class="save-status" id="saveStatus" style="display: none;">
+        <div class="status-content">
+            <i class="fas fa-check-circle"></i>
+            <span>Customisation saved successfully!</span>
+        </div>
+    </div>
+</div>
+
+<script>
+// Tab functionality
+document.querySelectorAll('.tab-btn').forEach(button => {
+    button.addEventListener('click', () => {
+        // Remove active class from all tabs and contents
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+        
+        // Add active class to clicked tab and corresponding content
+        button.classList.add('active');
+        document.getElementById(button.dataset.tab).classList.add('active');
+    });
+});
+
+// Color picker functionality
+document.querySelectorAll('input[type="color"]').forEach(input => {
+    input.addEventListener('input', (e) => {
+        e.target.nextElementSibling.textContent = e.target.value;
+    });
+});
+
+// Image preview functions
+function previewLogo(input) {
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById('logoImage').src = e.target.result;
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+function previewFavicon(input) {
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById('faviconImage').src = e.target.result;
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+function previewHeroImage(input) {
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById('heroImage').src = e.target.result;
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+function saveCustomisation() {
+    const saveStatus = document.getElementById('saveStatus');
+    const saveButton = document.querySelector('button[onclick="saveCustomisation()"]');
+    
+    // Show loading state
+    saveButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+    saveButton.disabled = true;
+    
+    // Collect all form data
+    const formData = new FormData();
+    const inputs = document.querySelectorAll('input, select, textarea');
+    
+    inputs.forEach(input => {
+        if (input.type === 'checkbox') {
+            formData.append(input.name, input.checked);
+        } else {
+            formData.append(input.name, input.value);
+        }
+    });
+    
+    // Simulate API call
+    setTimeout(() => {
+        // Show success status
+        saveStatus.style.display = 'block';
+        saveStatus.querySelector('.status-content i').className = 'fas fa-check-circle';
+        saveStatus.querySelector('.status-content span').textContent = 'Customisation saved successfully!';
+        
+        // Reset button
+        saveButton.innerHTML = '<i class="fas fa-save"></i> Save Changes';
+        saveButton.disabled = false;
+        
+        // Hide status after 3 seconds
+        setTimeout(() => {
+            saveStatus.style.display = 'none';
+        }, 3000);
+    }, 1500);
+}
+
+function previewChanges() {
+    // In real implementation, this would open a preview window
+    alert('Preview functionality would open a new window showing the changes');
+}
+
+// Load customisation on page load
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('Loading site customisation...');
+    // In real implementation, fetch from backend
+});
+</script>
+{% endblock %}
+
